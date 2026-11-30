@@ -1,15 +1,17 @@
+@let album = this.album();
+
 @if (hasValidCover()) {
   <img
     class="album-poster"
     [src]="album.urlCover"
     [alt]="album.title"
-    [attr.loading]="lazy ? 'lazy' : 'eager'"
-    [attr.decoding]="lazy ? 'async' : 'sync'"
-    (error)="onImageError()"
+    [attr.loading]="lazy() ? 'lazy' : 'eager'"
+    [attr.decoding]="lazy() ? 'async' : 'sync'"
+    (error)="imageError.set(true)"
   />
 } @else {
   <a
-    [href]="googleImageSearchUrl(album)"
+    [href]="googleImageSearchUrl()"
     target="_blank"
     rel="noopener noreferrer"
     class="cover-placeholder"
@@ -25,7 +27,7 @@
 
 <a
   class="corner-button"
-  [href]="googleImageSearchUrl(album)"
+  [href]="googleImageSearchUrl()"
   target="_blank"
   rel="noopener noreferrer"
   title="Kein Cover vorhanden – Google Bildersuche öffnen"

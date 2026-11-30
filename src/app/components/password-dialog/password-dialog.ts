@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PasswordService } from '../../services/password.service';
 
@@ -14,7 +14,7 @@ export class PasswordDialog implements OnInit {
   protected error = signal(false);
   protected password = '';
 
-  constructor(private passwordService: PasswordService) {}
+  private readonly passwordService = inject(PasswordService);
 
   async ngOnInit(): Promise<void> {
     const authenticated = await this.passwordService.isAuthenticated();

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-icon',
@@ -7,7 +7,7 @@ import { Component, Input } from '@angular/core';
   styleUrl: './icon.scss',
 })
 export class Icon {
-  @Input() active = false;
-  @Input() cancel = false;
-  @Input() label = '';
+  readonly active = input(false);
+  readonly cancel = input(false);
+  readonly label = input('');
 }

@@ -1,12 +1,4 @@
-import {
-  Component,
-  computed,
-  ElementRef,
-  HostListener,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { Component, computed, ElementRef, inject, input, signal } from '@angular/core';
 import { AlbumFilterService } from '../../services/album-filter-service';
 import { SortOptions } from '../types';
 
@@ -38,6 +30,10 @@ export const SORT_OPTION_ITEMS: SortOptionItem[] = [
   imports: [],
   templateUrl: './sort-chip.html',
   styleUrl: './sort-chip.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape()',
+  },
 })
 export class SortChip {
   private readonly albumFilterService = inject(AlbumFilterService);
@@ -82,15 +78,13 @@ export class SortChip {
     this.albumFilterService.toggleSortDir();
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
+  protected onDocumentClick(event: MouseEvent): void {
     if (this.open() && !this.host.nativeElement.contains(event.target as Node)) {
       this.open.set(false);
     }
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
+  protected onEscape(): void {
     this.open.set(false);
   }
 }
