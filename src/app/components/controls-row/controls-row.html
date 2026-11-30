@@ -1,37 +1,8 @@
 <app-sort-chip [hiddenOptions]="filters().releaseYear ? [SortOptions.releaseYear] : []" />
 <app-rating-chip />
 
-<button
-  type="button"
-  class="filter-button"
-  aria-label="Filter albums with archival material"
-  [class.active]="filters().reissue === true"
-  [class.negative]="filters().reissue === false"
-  [attr.aria-pressed]="filters().reissue"
-  (click)="toggleFilter('reissue')"
->
-  Archival
-</button>
-<button
-  type="button"
-  class="filter-button"
-  aria-label="Filter albums listed in wire rewind"
-  [class.active]="filters().tino"
-  [attr.aria-pressed]="filters().tino"
-  (click)="toggleFilter('tino')"
->
-  Tino
-</button>
-<button
-  type="button"
-  class="filter-button"
-  aria-label="Filter albums liked by tino"
-  [class.active]="filters().wire"
-  [attr.aria-pressed]="filters().wire"
-  (click)="toggleFilter('wire')"
->
-  Wire
-</button>
+<app-filter-chip />
+
 @if (!showList) {
   <button
     type="button"
