@@ -44,7 +44,7 @@ export class AlbumFilterService {
       style: params['style'] || undefined,
       // Numerical Params
       decade: params['decade'] ? Number(params['decade']) : undefined,
-      ratingMin: params['minRating'] ? Number(params['minRating']) : undefined,
+      ratingMin: params['ratingMin'] ? Number(params['ratingMin']) : undefined,
       releaseYear: params['releaseYear'] ? Number(params['releaseYear']) : undefined,
       // Boolean Params
       favorite: params['favorite'] === 'true' ? true : undefined,

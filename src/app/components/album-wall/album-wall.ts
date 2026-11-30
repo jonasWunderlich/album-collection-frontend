@@ -158,15 +158,15 @@ export class AlbumWall {
         undefined, // fan
         p.favorite, // favorite
         p.genre, // genre
-        undefined, // hasVideo
+        p.hasVideo, // hasVideo
         undefined, // lastPlayedDateFrom
         undefined, // lastPlayedDateTo
         p.owned, // owned
         this.page(), // page
         p.publisher, // publisher
-        undefined, // rating
-        undefined, // ratingMax
-        undefined, // ratingMin
+        p.rating, // rating
+        p.ratingMax, // ratingMax
+        p.ratingMin, // ratingMin
         p.reissue, // reissue
         undefined, // releaseDateFrom
         undefined, // releaseDateTo
