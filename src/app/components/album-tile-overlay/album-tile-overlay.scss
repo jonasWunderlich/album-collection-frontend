@@ -5,7 +5,6 @@
   right: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
   padding: 8px;
   margin: 8px;
   border: 3px solid var(--text-color-dark);
@@ -42,6 +41,12 @@
       background-color: #ed490e;
     }
   }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .link-list {
@@ -124,14 +129,20 @@
 }
 
 @media (max-width: 768px) {
+  // Scroll only the inner content: a scroll container on :host would clip
+  // the Tino/Wire markers that stick out above the tile (top: -16px).
   :host {
-    gap: 2px;
-    overflow-y: scroll;
     max-height: calc(100% - 73px);
     border-width: 1.5px;
     padding: 4px;
     margin: 4px;
     font-size: 0.9em;
+  }
+
+  .content {
+    gap: 2px;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   .album-title {
