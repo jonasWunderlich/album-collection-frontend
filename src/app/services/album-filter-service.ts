@@ -3,6 +3,16 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AlbumFilter, SortOptions } from '../components/types';
 import { toSignal } from '@angular/core/rxjs-interop';
 
+const ASCENDING_BY_DEFAULT = new Set<SortOptions>([
+  SortOptions.artist,
+  SortOptions.title,
+  SortOptions.genre,
+  SortOptions.style,
+  SortOptions.country,
+  SortOptions.city,
+  SortOptions.publisher,
+]);
+
 @Injectable({ providedIn: 'root' })
 export class AlbumFilterService {
   private router = inject(Router);
@@ -15,6 +25,9 @@ export class AlbumFilterService {
   public readonly parsedQueryParams = computed(() =>
     this.parseParams(this.routeQueryParams() ?? {})
   );
+
+  /** True when the URL carries an explicit sortBy (otherwise the default sort applies). */
+  public readonly hasExplicitSort = computed(() => !!this.routeQueryParams()?.['sortBy']);
 
   private parseParams(params: Record<string, any>): AlbumFilter {
     return {
@@ -41,6 +54,24 @@ export class AlbumFilterService {
       reissue: params['reissue'] === 'true' ? true : params['reissue'] === 'false' ? false : undefined,
       wishlist: params['wishlist'] === 'true' ? true : undefined,
     };
+  }
+
+  /** Switches the sort field. Text fields start ascending, everything else descending. */
+  setSortBy(sortBy: SortOptions): void {
+    const current = this.parsedQueryParams();
+    if (current.sortBy === sortBy && this.hasExplicitSort()) {
+      return;
+    }
+    this.updateFilters({ sortBy, sortDir: ASCENDING_BY_DEFAULT.has(sortBy) ? 'asc' : 'desc' });
+  }
+
+  /** Flips only the sort direction and keeps the sort field. */
+  toggleSortDir(): void {
+    const current = this.parsedQueryParams();
+    this.updateFilters({
+      sortBy: current.sortBy,
+      sortDir: current.sortDir === 'asc' ? 'desc' : 'asc',
+    });
   }
 
   removeFilter(key: keyof AlbumFilter): void {
@@ -72,7 +103,7 @@ export class AlbumFilterService {
       if (isSameSort) {
         newFilters.sortDir = isAsc ? 'desc' : 'asc';
       } else {
-        if (newFilters.sortBy === SortOptions.artist) {
+        if (ASCENDING_BY_DEFAULT.has(newFilters.sortBy)) {
           newFilters.sortDir = 'asc';
         } else {
           newFilters.sortDir = 'desc';
