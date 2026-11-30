@@ -32,26 +32,41 @@
 >
   Wire
 </button>
-<button
-  type="button"
-  class="filter-button"
-  [class.active]="!showInfos"
-  aria-label="Show album meta data for all albums"
-  [attr.aria-pressed]="!showInfos"
-  (click)="showInfosChange.emit(!showInfos)"
->
-  𝒊
-</button>
+@if (!showList) {
+  <button
+    type="button"
+    class="filter-button info-toggle"
+    [class.info-on]="showInfos"
+    [class.info-off]="!showInfos"
+    [attr.aria-label]="showInfos ? 'Album-Infos ausblenden' : 'Album-Infos einblenden'"
+    [attr.aria-pressed]="showInfos"
+    (click)="showInfosChange.emit(!showInfos)"
+  >
+    𝒊
+  </button>
+}
 
 <button
   type="button"
   class="filter-button show-list"
-  [class.active]="showList"
-  aria-label="Show album meta data for all albums"
-  [attr.aria-pressed]="!showList"
-  (click)="showListChange.emit(!showInfos)"
+  [attr.aria-label]="showList ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen'"
+  [title]="showList ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen'"
+  (click)="showListChange.emit(!showList)"
 >
-  ☰
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    @if (showList) {
+      <!-- tile icon: switch back to the wall -->
+      <rect x="4" y="4" width="7" height="7" rx="1" />
+      <rect x="13" y="4" width="7" height="7" rx="1" />
+      <rect x="4" y="13" width="7" height="7" rx="1" />
+      <rect x="13" y="13" width="7" height="7" rx="1" />
+    } @else {
+      <!-- list icon -->
+      <rect x="4" y="5" width="16" height="2.5" rx="1" />
+      <rect x="4" y="10.75" width="16" height="2.5" rx="1" />
+      <rect x="4" y="16.5" width="16" height="2.5" rx="1" />
+    }
+  </svg>
 </button>
 
 <div class="search-container">

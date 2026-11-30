@@ -26,13 +26,20 @@
     transform: translateY(0) scale(1);
   }
 
-  &:hover {
-    background: var(--text-color-link-hover);
-    transform: translateY(0px) scale(1.1);
+  // Info toggle: yellow-orange while infos are shown, red while hidden
+  &.info-on {
+    background: var(--color-highlight);
+    color: var(--text-color-dark);
   }
 
-  &.active {
+  &.info-off {
     background: var(--text-color-link-active);
+  }
+
+  &:hover {
+    background: var(--text-color-link-hover);
+    color: var(--text-color-light);
+    transform: translateY(0px) scale(1.1);
   }
 }
 
