@@ -20,13 +20,13 @@ export const SORT_OPTION_ITEMS: SortOptionItem[] = [
   { value: SortOptions.addedDate, label: 'Added' },
   { value: SortOptions.lastPlayedDate, label: 'Played' },
   { value: SortOptions.releaseYear, label: 'Jahr' },
-  { value: SortOptions.artist, label: 'Artist' },
-  { value: SortOptions.title, label: 'Titel' },
-  { value: SortOptions.genre, label: 'Genre' },
-  { value: SortOptions.style, label: 'Style' },
-  { value: SortOptions.publisher, label: 'Label' },
-  { value: SortOptions.country, label: 'Land' },
-  { value: SortOptions.city, label: 'Stadt' },
+  // { value: SortOptions.artist, label: 'Artist' },
+  // { value: SortOptions.title, label: 'Titel' },
+  // { value: SortOptions.genre, label: 'Genre' },
+  // { value: SortOptions.style, label: 'Style' },
+  // { value: SortOptions.publisher, label: 'Label' },
+  // { value: SortOptions.country, label: 'Land' },
+  // { value: SortOptions.city, label: 'Stadt' },
 ];
 
 /**
