@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlbumFilter, SortOptions } from '../components/types';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 const ASCENDING_BY_DEFAULT = new Set<SortOptions>([
   SortOptions.artist,
@@ -13,6 +13,21 @@ const ASCENDING_BY_DEFAULT = new Set<SortOptions>([
   SortOptions.publisher,
 ]);
 
+export type RatingFilterType = 'min' | 'max' | 'equals';
+
+const RATING_PARAM: Record<RatingFilterType, 'ratingMin' | 'ratingMax' | 'rating'> = {
+  min: 'ratingMin',
+  max: 'ratingMax',
+  equals: 'rating',
+};
+
+/** Parses a numeric query param; keeps 0 (unlike a plain truthy check). */
+function toNumber(value: unknown): number | undefined {
+  if (value === undefined || value === null || value === '') return undefined;
+  const n = Number(value);
+  return Number.isNaN(n) ? undefined : n;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AlbumFilterService {
   private router = inject(Router);
@@ -23,7 +38,7 @@ export class AlbumFilterService {
   });
 
   public readonly parsedQueryParams = computed(() =>
-    this.parseParams(this.routeQueryParams() ?? {})
+    this.parseParams(this.routeQueryParams() ?? {}),
   );
 
   /** True when the URL carries an explicit sortBy (otherwise the default sort applies). */
@@ -44,14 +59,22 @@ export class AlbumFilterService {
       style: params['style'] || undefined,
       // Numerical Params
       decade: params['decade'] ? Number(params['decade']) : undefined,
-      ratingMin: params['ratingMin'] ? Number(params['ratingMin']) : undefined,
+      rating: toNumber(params['rating']),
+      ratingMax: toNumber(params['ratingMax']),
+      ratingMin: toNumber(params['ratingMin']),
       releaseYear: params['releaseYear'] ? Number(params['releaseYear']) : undefined,
       // Boolean Params
       favorite: params['favorite'] === 'true' ? true : undefined,
+      hasVideo: params['hasVideo'] === 'true' ? true : undefined,
       owned: params['owned'] === 'true' ? true : undefined,
       tino: params['tino'] === 'true' ? true : undefined,
       wire: params['wire'] === 'true' ? true : undefined,
-      reissue: params['reissue'] === 'true' ? true : params['reissue'] === 'false' ? false : undefined,
+      reissue:
+        params['reissue'] === 'true'
+          ? true
+          : params['reissue'] === 'false'
+            ? false
+            : undefined,
       wishlist: params['wishlist'] === 'true' ? true : undefined,
     };
   }
@@ -62,7 +85,10 @@ export class AlbumFilterService {
     if (current.sortBy === sortBy && this.hasExplicitSort()) {
       return;
     }
-    this.updateFilters({ sortBy, sortDir: ASCENDING_BY_DEFAULT.has(sortBy) ? 'asc' : 'desc' });
+    this.updateFilters({
+      sortBy,
+      sortDir: ASCENDING_BY_DEFAULT.has(sortBy) ? 'asc' : 'desc',
+    });
   }
 
   /** Flips only the sort direction and keeps the sort field. */
@@ -72,6 +98,20 @@ export class AlbumFilterService {
       sortBy: current.sortBy,
       sortDir: current.sortDir === 'asc' ? 'desc' : 'asc',
     });
+  }
+
+  /** Sets the one active rating filter; the other two rating params are cleared. */
+  setRatingFilter(type: RatingFilterType, value: number): void {
+    this.updateFilters({
+      rating: undefined,
+      ratingMax: undefined,
+      ratingMin: undefined,
+      [RATING_PARAM[type]]: value,
+    });
+  }
+
+  clearRatingFilter(): void {
+    this.updateFilters({ rating: undefined, ratingMax: undefined, ratingMin: undefined });
   }
 
   removeFilter(key: keyof AlbumFilter): void {

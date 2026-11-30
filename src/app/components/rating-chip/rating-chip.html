@@ -1,0 +1,72 @@
+<div class="rating-chip">
+  <button
+    type="button"
+    class="rating-type"
+    [class.open]="openMenu() === 'type'"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="openMenu() === 'type'"
+    [attr.aria-label]="'Rating-Filter: ' + label() + '. Filterart wählen'"
+    (click)="toggleMenu('type')"
+  >
+    {{ label() }}
+  </button>
+
+  @if (active()) {
+    <button
+      type="button"
+      class="rating-value"
+      [class.open]="openMenu() === 'value'"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="openMenu() === 'value'"
+      [attr.aria-label]="'Rating-Wert: ' + valueTitle(value()!) + '. Wert wählen'"
+      [title]="valueTitle(value()!)"
+      (click)="toggleMenu('value')"
+    >
+      {{ value() }}
+    </button>
+  }
+</div>
+
+@if (openMenu() === 'type') {
+  <ul class="rating-menu" role="listbox" aria-label="Rating-Filter">
+    @for (item of types; track item.value) {
+      <li>
+        <button
+          type="button"
+          role="option"
+          class="rating-option"
+          [class.selected]="item.value === type()"
+          [attr.aria-selected]="item.value === type()"
+          (click)="selectType(item.value)"
+        >
+          {{ item.label }}
+        </button>
+      </li>
+    }
+    @if (active()) {
+      <li class="separator">
+        <button type="button" class="rating-option" (click)="clear()">Kein Rating-Filter</button>
+      </li>
+    }
+  </ul>
+}
+
+@if (openMenu() === 'value') {
+  <ul class="rating-menu value-menu" role="listbox" aria-label="Rating-Wert">
+    @for (v of values; track v) {
+      <li>
+        <button
+          type="button"
+          role="option"
+          class="rating-option"
+          [class.selected]="v === value()"
+          [attr.aria-selected]="v === value()"
+          [title]="valueTitle(v)"
+          (click)="selectValue(v)"
+        >
+          {{ v }}
+        </button>
+      </li>
+    }
+  </ul>
+}
