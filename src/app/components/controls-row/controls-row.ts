@@ -1,11 +1,11 @@
 import { Component, computed, EventEmitter, inject, Input, Output } from '@angular/core';
 import { AlbumFilterService } from '../../services/album-filter-service';
-import { SortButton } from '../sort-button/sort-button';
+import { SortChip } from '../sort-chip/sort-chip';
 import { SortOptions } from '../types';
 
 @Component({
   selector: 'app-controls-row',
-  imports: [SortButton],
+  imports: [SortChip],
   templateUrl: './controls-row.html',
   styleUrl: './controls-row.scss',
 })
@@ -46,12 +46,6 @@ export class ControlsRow {
   expandSearch(): void {
     this.albumFilterService.replaceFilters({
       search: this.albumFilterService.parsedQueryParams().search,
-    });
-  }
-
-  setSort(value: SortOptions): void {
-    this.albumFilterService.updateFilters({
-      sortBy: value,
     });
   }
 

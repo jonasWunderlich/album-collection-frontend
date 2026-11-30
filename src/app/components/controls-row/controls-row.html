@@ -1,31 +1,4 @@
-<app-sort-button
-  [active]="filters().sortBy === SortOptions.rating"
-  [direction]="filters().sortDir"
-  label="Rating"
-  (click)="setSort(SortOptions.rating)"
-/>
-
-@if (!filters().releaseYear) {
-  <app-sort-button
-    [active]="filters().sortBy === SortOptions.releaseYear"
-    [direction]="filters().sortDir"
-    label="Jahr"
-    (click)="setSort(SortOptions.releaseYear)"
-  />
-}
-
-<app-sort-button
-  [active]="filters().sortBy === SortOptions.addedDate"
-  [direction]="filters().sortDir"
-  label="Added"
-  (click)="setSort(SortOptions.addedDate)"
-/>
-<app-sort-button
-  [active]="filters().sortBy === SortOptions.lastPlayedDate"
-  [direction]="filters().sortDir"
-  label="Played"
-  (click)="setSort(SortOptions.lastPlayedDate)"
-/>
+<app-sort-chip [hiddenOptions]="filters().releaseYear ? [SortOptions.releaseYear] : []" />
 
 <button
   type="button"
