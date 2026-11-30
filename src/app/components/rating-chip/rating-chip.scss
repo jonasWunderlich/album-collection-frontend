@@ -27,9 +27,16 @@
   white-space: nowrap;
   transition: background 0.3s;
 
+  // Filtering: same yellow-orange as the active boolean filters
+  .active &:not(:hover, .open) {
+    background: var(--color-highlight);
+    color: var(--text-color-dark);
+  }
+
   &:hover,
   &.open {
     background: var(--text-color-link-hover);
+    color: var(--text-color-light);
   }
 }
 

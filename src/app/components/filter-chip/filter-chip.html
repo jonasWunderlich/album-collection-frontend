@@ -1,0 +1,51 @@
+<div class="filter-chip">
+  <button
+    type="button"
+    class="filter-title"
+    [class.open]="open()"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="open()"
+    aria-label="Filter hinzufügen"
+    [disabled]="availableFilters().length === 0"
+    (click)="toggleMenu()"
+  >
+    Filter
+  </button>
+
+  @for (filter of activeFilters(); track filter.key) {
+    <div class="filter-segment" [class.falsy]="!filter.value">
+      <button
+        type="button"
+        class="filter-segment-label"
+        [attr.aria-label]="segmentLabel(filter) + '. Klicken zum Umschalten'"
+        [attr.aria-pressed]="filter.value"
+        (click)="toggle(filter)"
+      >
+        {{ segmentLabel(filter) }}
+      </button>
+      <button
+        type="button"
+        class="filter-segment-remove"
+        [attr.aria-label]="filter.label + '-Filter entfernen'"
+        [title]="filter.label + '-Filter entfernen'"
+        (click)="remove(filter.key)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 8l8 8M16 8l-8 8" />
+        </svg>
+      </button>
+    </div>
+  }
+</div>
+
+@if (open()) {
+  <ul class="filter-menu" role="listbox" aria-label="Filter hinzufügen">
+    @for (item of availableFilters(); track item.key) {
+      <li>
+        <button type="button" role="option" aria-selected="false" class="filter-option" (click)="add(item.key)">
+          {{ item.label }}
+        </button>
+      </li>
+    }
+  </ul>
+}

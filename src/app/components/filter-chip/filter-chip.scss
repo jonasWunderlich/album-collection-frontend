@@ -1,0 +1,161 @@
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+.filter-chip {
+  display: inline-flex;
+  gap: 2px;
+  height: 40px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--box-shadow-subtle);
+  background: var(--color-white);
+}
+
+.filter-title {
+  border: 0;
+  margin: 0;
+  height: 100%;
+  padding: 0 14px 0 18px;
+  cursor: pointer;
+  background: var(--text-color-link);
+  color: var(--text-color-light);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.3s;
+
+  &:only-child {
+    padding: 0 18px;
+  }
+
+  &:hover:not(:disabled),
+  &.open {
+    background: var(--text-color-link-hover);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+// One set filter: label toggles active/falsy, ✕ removes it.
+.filter-segment {
+  --segment-bg: var(--color-highlight);
+  --segment-fg: var(--text-color-dark);
+
+  display: flex;
+  align-items: center;
+  height: 100%;
+  background: var(--segment-bg);
+  color: var(--segment-fg);
+  transition:
+    background 0.3s,
+    color 0.3s;
+
+  &.falsy {
+    --segment-bg: var(--text-color-link-active);
+    --segment-fg: var(--color-white);
+  }
+
+  &:hover {
+    --segment-bg: var(--text-color-link-hover);
+    --segment-fg: var(--color-white);
+  }
+
+  &:last-child {
+    padding-right: 6px;
+  }
+}
+
+.filter-segment-label {
+  border: 0;
+  margin: 0;
+  height: 100%;
+  padding: 0 8px 0 14px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter-segment-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-right: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  // Inverted colors: dark circle on yellow, white circle on red/pink.
+  background: var(--segment-fg);
+  color: var(--segment-bg);
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    color 0.3s;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+}
+
+.filter-title:focus-visible,
+.filter-segment-label:focus-visible,
+.filter-option:focus-visible {
+  outline: 2px solid var(--text-color-dark);
+  outline-offset: -4px;
+}
+
+.filter-segment-remove:focus-visible {
+  outline: 2px solid var(--text-color-dark);
+  outline-offset: 2px;
+}
+
+.filter-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 100;
+  min-width: 140px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--color-white);
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  box-sizing: border-box;
+}
+
+.filter-option {
+  display: block;
+  width: 100%;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-color-dark);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--text-color-link-hover);
+    color: var(--text-color-light);
+  }
+}

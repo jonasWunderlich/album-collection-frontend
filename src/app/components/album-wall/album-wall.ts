@@ -155,7 +155,7 @@ export class AlbumWall {
         p.city, // city
         p.country, // country
         p.decade, // decade
-        undefined, // fan
+        p.fan, // fan
         p.favorite, // favorite
         p.genre, // genre
         p.hasVideo, // hasVideo
