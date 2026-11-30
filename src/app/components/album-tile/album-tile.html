@@ -1,3 +1,5 @@
+@let album = this.album();
+
 <span
   (click)="toggleDetails()"
   (mouseenter)="onMouseEnter()"
@@ -8,9 +10,9 @@
   (keydown.enter)="toggleDetails()"
   (keydown.space)="toggleDetails()"
 >
-  <app-album-tile-cover [album]="album" [lazy]="lazy" />
+  <app-album-tile-cover [album]="album" [lazy]="lazy()" />
 
-  <div class="meta-data" [class.visible]="showInfos || showDetails()">
+  <div class="meta-data" [class.visible]="showInfos() || showDetails()">
     <div class="top-left-icons">
       @if (album.urlVideo) {
         <a [href]="album.urlVideo" target="_blank" class="video-icon" title="Watch Video"></a>
@@ -21,7 +23,7 @@
     </div>
     <div class="top-right-icons">
       @if (album.rating) {
-        <div class="rating-circle" [attr.title]="getRating(album.rating)">
+        <div class="rating-circle" [attr.title]="ratingLabel(album.rating)">
           {{ album.rating }}
         </div>
       }

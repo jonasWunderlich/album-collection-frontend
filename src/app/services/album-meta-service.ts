@@ -1,18 +1,8 @@
-import { httpResource } from '@angular/common/http';
-import { Service } from '@angular/core';
-import { YearsAndDecadesResponse } from '../api/model/yearsAndDecadesResponse';
-import { environment } from '../../environments/environment.dev';
+import { inject, Service } from '@angular/core';
+import { AlbumApi } from '../api';
 
+/** Release years and decades that exist in the collection (for the menu). */
 @Service()
 export class AlbumMetaService {
-  private readonly apiUrl = `${environment.apiBasePath}/yearsAndDecades`;
-
-  data = httpResource<YearsAndDecadesResponse>(
-    () => {
-      return this.apiUrl;
-    },
-    {
-      defaultValue: { releaseYears: [], decades: [] },
-    },
-  );
+  readonly data = inject(AlbumApi).yearsAndDecades();
 }

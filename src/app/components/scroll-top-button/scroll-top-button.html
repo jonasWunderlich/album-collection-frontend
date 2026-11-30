@@ -2,16 +2,16 @@
   ↑
 </button>
 
-@if (!showList) {
+@if (!showList()) {
   <button
     type="button"
     class="show-infos-btn"
     [class.visible]="isVisible()"
-    [class.info-on]="showInfos"
-    [class.info-off]="!showInfos"
-    [attr.aria-label]="showInfos ? 'Album-Infos ausblenden' : 'Album-Infos einblenden'"
-    [attr.aria-pressed]="showInfos"
-    (click)="showInfosChange.emit(!showInfos)"
+    [class.info-on]="showInfos()"
+    [class.info-off]="!showInfos()"
+    [attr.aria-label]="showInfos() ? 'Album-Infos ausblenden' : 'Album-Infos einblenden'"
+    [attr.aria-pressed]="showInfos()"
+    (click)="showInfos.set(!showInfos())"
   >
     𝒊
   </button>

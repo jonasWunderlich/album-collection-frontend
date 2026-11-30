@@ -6,7 +6,7 @@ import angular from 'angular-eslint';
 export default tseslint.config(
     {
     ignores: [
-      '**/api/**',
+      'src/app/api/openapi.d.ts',
       'dist/**',
       'node_modules/**'
     ]
