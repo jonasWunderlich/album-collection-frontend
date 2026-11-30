@@ -3,20 +3,6 @@
 
 <app-filter-chip />
 
-@if (!showList) {
-  <button
-    type="button"
-    class="filter-button info-toggle"
-    [class.info-on]="showInfos"
-    [class.info-off]="!showInfos"
-    [attr.aria-label]="showInfos ? 'Album-Infos ausblenden' : 'Album-Infos einblenden'"
-    [attr.aria-pressed]="showInfos"
-    (click)="showInfosChange.emit(!showInfos)"
-  >
-    𝒊
-  </button>
-}
-
 <button
   type="button"
   class="filter-button show-list"
@@ -39,6 +25,20 @@
     }
   </svg>
 </button>
+
+@if (!showList) {
+  <button
+    type="button"
+    class="filter-button info-toggle"
+    [class.info-on]="showInfos"
+    [class.info-off]="!showInfos"
+    [attr.aria-label]="showInfos ? 'Album-Infos ausblenden' : 'Album-Infos einblenden'"
+    [attr.aria-pressed]="showInfos"
+    (click)="showInfosChange.emit(!showInfos)"
+  >
+    𝒊
+  </button>
+}
 
 <div class="search-container">
   <input
