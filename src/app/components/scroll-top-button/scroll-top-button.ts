@@ -15,6 +15,7 @@ import {
 export class ScrollTopButton {
   readonly isVisible = signal(false);
   @Input() showInfos = true;
+  @Input() showList = false;
   @Output() showInfosChange = new EventEmitter<boolean>();
 
   @HostListener('window:scroll', [])
