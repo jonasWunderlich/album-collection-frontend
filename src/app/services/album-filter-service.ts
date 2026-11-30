@@ -13,6 +13,29 @@ const ASCENDING_BY_DEFAULT = new Set<SortOptions>([
   SortOptions.publisher,
 ]);
 
+export type BooleanFilterKey =
+  'tino' | 'wire' | 'owned' | 'fan' | 'favorite' | 'wishlist' | 'hasVideo' | 'reissue';
+
+export const BOOLEAN_FILTER_KEYS: BooleanFilterKey[] = [
+  'tino',
+  'wire',
+  'owned',
+  'fan',
+  'favorite',
+  'wishlist',
+  'hasVideo',
+  'reissue',
+];
+
+const BOOLEAN_FILTER_KEY_SET = new Set<string>(BOOLEAN_FILTER_KEYS);
+
+/** 'true' → true, 'false' → false, anything else → not set. */
+function toBoolean(value: unknown): boolean | undefined {
+  if (value === 'true' || value === true) return true;
+  if (value === 'false' || value === false) return false;
+  return undefined;
+}
+
 export type RatingFilterType = 'min' | 'max' | 'equals';
 
 const RATING_PARAM: Record<RatingFilterType, 'ratingMin' | 'ratingMax' | 'rating'> = {
@@ -44,6 +67,18 @@ export class AlbumFilterService {
   /** True when the URL carries an explicit sortBy (otherwise the default sort applies). */
   public readonly hasExplicitSort = computed(() => !!this.routeQueryParams()?.['sortBy']);
 
+  /** Set boolean filters in the order their params appear in the URL (= order added). */
+  public readonly booleanFilters = computed(() => {
+    const params = this.routeQueryParams() ?? {};
+    const result: { key: BooleanFilterKey; value: boolean }[] = [];
+    for (const key of Object.keys(params)) {
+      if (!BOOLEAN_FILTER_KEY_SET.has(key)) continue;
+      const value = toBoolean(params[key]);
+      if (value !== undefined) result.push({ key: key as BooleanFilterKey, value });
+    }
+    return result;
+  });
+
   private parseParams(params: Record<string, any>): AlbumFilter {
     return {
       // Sort Params
@@ -63,19 +98,15 @@ export class AlbumFilterService {
       ratingMax: toNumber(params['ratingMax']),
       ratingMin: toNumber(params['ratingMin']),
       releaseYear: params['releaseYear'] ? Number(params['releaseYear']) : undefined,
-      // Boolean Params
-      favorite: params['favorite'] === 'true' ? true : undefined,
-      hasVideo: params['hasVideo'] === 'true' ? true : undefined,
-      owned: params['owned'] === 'true' ? true : undefined,
-      tino: params['tino'] === 'true' ? true : undefined,
-      wire: params['wire'] === 'true' ? true : undefined,
-      reissue:
-        params['reissue'] === 'true'
-          ? true
-          : params['reissue'] === 'false'
-            ? false
-            : undefined,
-      wishlist: params['wishlist'] === 'true' ? true : undefined,
+      // Boolean Params: true = only matching albums, false = exclude them
+      fan: toBoolean(params['fan']),
+      favorite: toBoolean(params['favorite']),
+      hasVideo: toBoolean(params['hasVideo']),
+      owned: toBoolean(params['owned']),
+      reissue: toBoolean(params['reissue']),
+      tino: toBoolean(params['tino']),
+      wire: toBoolean(params['wire']),
+      wishlist: toBoolean(params['wishlist']),
     };
   }
 
@@ -108,6 +139,10 @@ export class AlbumFilterService {
       ratingMin: undefined,
       [RATING_PARAM[type]]: value,
     });
+  }
+
+  setBooleanFilter(key: BooleanFilterKey, value: boolean): void {
+    this.updateFilters({ [key]: value });
   }
 
   clearRatingFilter(): void {
