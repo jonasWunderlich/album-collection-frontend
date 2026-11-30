@@ -1,11 +1,12 @@
 import { Component, computed, EventEmitter, inject, Input, Output } from '@angular/core';
 import { AlbumFilterService } from '../../services/album-filter-service';
+import { RatingChip } from '../rating-chip/rating-chip';
 import { SortChip } from '../sort-chip/sort-chip';
 import { SortOptions } from '../types';
 
 @Component({
   selector: 'app-controls-row',
-  imports: [SortChip],
+  imports: [SortChip, RatingChip],
   templateUrl: './controls-row.html',
   styleUrl: './controls-row.scss',
 })
@@ -31,7 +32,10 @@ export class ControlsRow {
       this.albumFilterService.parsedQueryParams().genre !== undefined ||
       this.albumFilterService.parsedQueryParams().style !== undefined ||
       this.albumFilterService.parsedQueryParams().city !== undefined ||
-      this.albumFilterService.parsedQueryParams().country !== undefined,
+      this.albumFilterService.parsedQueryParams().country !== undefined ||
+      this.albumFilterService.parsedQueryParams().rating !== undefined ||
+      this.albumFilterService.parsedQueryParams().ratingMax !== undefined ||
+      this.albumFilterService.parsedQueryParams().ratingMin !== undefined,
   );
 
   updateSearch(event: Event): void {
@@ -52,9 +56,9 @@ export class ControlsRow {
   toggleFilter(key: 'tino' | 'wire' | 'reissue'): void {
     const isActive = this.albumFilterService.parsedQueryParams()[key];
     let updatedValue: boolean | null = null;
-    
+
     const isUndefined = isActive == undefined || isActive == null;
-    
+
     if (isUndefined) {
       updatedValue = true;
     } else if (isActive) {

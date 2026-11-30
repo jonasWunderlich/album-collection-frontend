@@ -1,0 +1,117 @@
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+.rating-chip {
+  display: inline-flex;
+  gap: 2px;
+  height: 40px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--box-shadow-subtle);
+  background: var(--color-white);
+}
+
+.rating-type,
+.rating-value {
+  border: 0;
+  margin: 0;
+  height: 100%;
+  cursor: pointer;
+  background: var(--text-color-link);
+  color: var(--text-color-light);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.3s;
+
+  &:hover,
+  &.open {
+    background: var(--text-color-link-hover);
+  }
+}
+
+.rating-type {
+  padding: 0 14px 0 18px;
+
+  // Inactive: single pill without value side
+  &:only-child {
+    padding: 0 18px;
+  }
+}
+
+.rating-value {
+  min-width: 40px;
+  padding: 0 14px 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rating-type:focus-visible,
+.rating-value:focus-visible,
+.rating-option:focus-visible {
+  outline: 2px solid var(--text-color-dark);
+  outline-offset: -4px;
+}
+
+.rating-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 100;
+  min-width: 100%;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--color-white);
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  box-sizing: border-box;
+
+  .separator {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+  }
+}
+
+.value-menu {
+  left: auto;
+  right: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 36px);
+  gap: 2px;
+
+  .rating-option {
+    padding: 8px 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.rating-option {
+  display: block;
+  width: 100%;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-color-dark);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--text-color-link-hover);
+    color: var(--text-color-light);
+  }
+
+  &.selected {
+    background: var(--text-color-link-active);
+    color: var(--text-color-light);
+  }
+}
