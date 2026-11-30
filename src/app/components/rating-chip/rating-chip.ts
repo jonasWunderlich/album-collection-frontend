@@ -1,11 +1,4 @@
-import {
-  Component,
-  computed,
-  ElementRef,
-  HostListener,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, computed, ElementRef, inject, signal } from '@angular/core';
 import {
   AlbumFilterService,
   RatingFilterType,
@@ -37,6 +30,10 @@ export const RATING_VALUES = Array.from({ length: 11 }, (_, i) => i);
   imports: [],
   templateUrl: './rating-chip.html',
   styleUrl: './rating-chip.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape()',
+  },
 })
 export class RatingChip {
   private readonly albumFilterService = inject(AlbumFilterService);
@@ -86,15 +83,13 @@ export class RatingChip {
     this.openMenu.set(null);
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
+  protected onDocumentClick(event: MouseEvent): void {
     if (this.openMenu() && !this.host.nativeElement.contains(event.target as Node)) {
       this.openMenu.set(null);
     }
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
+  protected onEscape(): void {
     this.openMenu.set(null);
   }
 }

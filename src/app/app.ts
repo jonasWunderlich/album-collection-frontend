@@ -1,7 +1,7 @@
-import { Component, signal } from '@angular/core';
-import { AlbumWall } from "./components/album-wall/album-wall";
-import { PasswordDialog } from "./components/password-dialog/password-dialog";
-import { PasswordService } from "./services/password.service";
+import { Component, inject } from '@angular/core';
+import { AlbumWall } from './components/album-wall/album-wall';
+import { PasswordDialog } from './components/password-dialog/password-dialog';
+import { PasswordService } from './services/password.service';
 
 @Component({
   selector: 'app-root',
@@ -10,10 +10,5 @@ import { PasswordService } from "./services/password.service";
   styleUrl: './app.scss',
 })
 export class App {
-  protected readonly title = signal('myMusic');
-  protected readonly authenticated;
-
-  constructor(private passwordService: PasswordService) {
-    this.authenticated = this.passwordService.authenticated;
-  }
+  protected readonly authenticated = inject(PasswordService).authenticated;
 }

@@ -1,0 +1,441 @@
+{
+  "openapi" : "3.1.0",
+  "tags" : [ {
+    "name" : "Albums",
+    "description" : "Operations on the album collection"
+  }, {
+    "name" : "YearsAndDecades",
+    "description" : "Operations on the album collection"
+  } ],
+  "components" : {
+    "schemas" : {
+      "Album" : {
+        "type" : "object",
+        "properties" : {
+          "albumArtist" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "artist" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "releaseYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "releaseDate" : {
+            "type" : "string"
+          },
+          "addedDate" : {
+            "type" : "string"
+          },
+          "lastPlayedDate" : {
+            "type" : "string"
+          },
+          "publisher" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "genre" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "style" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "rating" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "reissue" : {
+            "type" : "boolean"
+          },
+          "fan" : {
+            "type" : "boolean"
+          },
+          "favorite" : {
+            "type" : "boolean"
+          },
+          "owned" : {
+            "type" : "boolean"
+          },
+          "tino" : {
+            "type" : "boolean"
+          },
+          "wire" : {
+            "type" : "boolean"
+          },
+          "wishlist" : {
+            "type" : "boolean"
+          },
+          "hidden" : {
+            "type" : "boolean"
+          },
+          "dateFirstRelease" : {
+            "type" : "string"
+          },
+          "urlAlbum" : {
+            "type" : "string"
+          },
+          "urlArtist" : {
+            "type" : "string"
+          },
+          "urlCover" : {
+            "type" : "string"
+          },
+          "urlVideo" : {
+            "type" : "string"
+          },
+          "urlWikipedia" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PagedResponseAlbum" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Album"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "YearsAndDecadesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "releaseYears" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "decades" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths" : {
+    "/albums" : {
+      "get" : {
+        "summary" : "Get albums",
+        "description" : "Returns a paginated, filterable and sortable list of albums. Albums with hidden=true are always excluded.",
+        "tags" : [ "Albums" ],
+        "parameters" : [ {
+          "description" : "Filter added date from (ISO yyyy-MM-dd, inclusive)",
+          "name" : "addedDateFrom",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter added date to (ISO yyyy-MM-dd, inclusive)",
+          "name" : "addedDateTo",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by album artist (contains in array, case-insensitive)",
+          "name" : "albumArtist",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by artist name (contains, case-insensitive)",
+          "name" : "artist",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by city (contains, case-insensitive)",
+          "name" : "city",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by country (contains, case-insensitive)",
+          "name" : "country",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by decade of years",
+          "name" : "decade",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Filter by fan flag",
+          "name" : "fan",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter by favorite flag",
+          "name" : "favorite",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter by genre (contains in array, case-insensitive)",
+          "name" : "genre",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by hasVideo flag",
+          "name" : "hasVideo",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter last played date from (ISO yyyy-MM-dd, inclusive)",
+          "name" : "lastPlayedDateFrom",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter last played date to (ISO yyyy-MM-dd, inclusive)",
+          "name" : "lastPlayedDateTo",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by owned flag",
+          "name" : "owned",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Page index (0-based)",
+          "name" : "page",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "description" : "Filter by publisher (contains in array, case-insensitive)",
+          "name" : "publisher",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by exact rating (takes precedence over ratingMin/Max)",
+          "name" : "rating",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Filter by maximum rating (inclusive)",
+          "name" : "ratingMax",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Filter by minimum rating (inclusive)",
+          "name" : "ratingMin",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Filter by reissue flag",
+          "name" : "reissue",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter release date from (ISO yyyy-MM-dd, inclusive)",
+          "name" : "releaseDateFrom",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter release date to (ISO yyyy-MM-dd, inclusive)",
+          "name" : "releaseDateTo",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by exact release year",
+          "name" : "releaseYear",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Filter by text string (contains, case-insensitive)",
+          "name" : "search",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Page size",
+          "name" : "size",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        }, {
+          "description" : "Sort field: artist | albumArtist | title | releaseYear | releaseDate | addedDate | lastPlayedDate | country | city | rating",
+          "name" : "sortBy",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Sort direction: asc | desc (default: asc)",
+          "name" : "sortDir",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "default" : "asc"
+          }
+        }, {
+          "description" : "Filter by style (contains in array, case-insensitive)",
+          "name" : "style",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by tino flag",
+          "name" : "tino",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter by album title (contains, case-insensitive)",
+          "name" : "title",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by wire flag",
+          "name" : "wire",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter by wishlist flag",
+          "name" : "wishlist",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedResponseAlbum"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/yearsAndDecades" : {
+      "get" : {
+        "summary" : "Get all found years and corresponding decades",
+        "description" : "Returns a two lists of years and decades.",
+        "tags" : [ "YearsAndDecades" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/YearsAndDecadesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "info" : {
+    "title" : "Albums API",
+    "version" : "1.0.0",
+    "description" : "Backend API for the HSS music collection"
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ]
+}

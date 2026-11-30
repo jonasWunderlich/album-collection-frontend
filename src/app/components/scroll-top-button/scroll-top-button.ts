@@ -1,25 +1,20 @@
-import {
-  Component,
-  EventEmitter,
-  HostListener,
-  Input,
-  Output,
-  signal,
-} from '@angular/core';
+import { Component, input, model, signal } from '@angular/core';
+
 @Component({
   selector: 'app-scroll-top-button',
   imports: [],
   templateUrl: './scroll-top-button.html',
   styleUrl: './scroll-top-button.scss',
+  host: {
+    '(window:scroll)': 'onWindowScroll()',
+  },
 })
 export class ScrollTopButton {
   readonly isVisible = signal(false);
-  @Input() showInfos = true;
-  @Input() showList = false;
-  @Output() showInfosChange = new EventEmitter<boolean>();
+  readonly showInfos = model(true);
+  readonly showList = input(false);
 
-  @HostListener('window:scroll', [])
-  onWindowScroll(): void {
+  protected onWindowScroll(): void {
     const scrollPosition =
       window.scrollY ||
       document.documentElement.scrollTop ||

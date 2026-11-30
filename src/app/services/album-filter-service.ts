@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Service } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlbumFilter, SortOptions } from '../components/types';
@@ -51,7 +51,7 @@ function toNumber(value: unknown): number | undefined {
   return Number.isNaN(n) ? undefined : n;
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AlbumFilterService {
   private router = inject(Router);
   private route = inject(ActivatedRoute);

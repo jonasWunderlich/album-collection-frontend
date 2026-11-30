@@ -1,51 +1,141 @@
 import { Location } from '@angular/common';
 import {
+  afterRenderEffect,
   Component,
-  HostListener,
   computed,
   effect,
   inject,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AlbumsService } from '../../api/api/albums.service';
-import { Album } from '../../api/model/album';
+import { Album, AlbumApi, PagedResponseAlbum } from '../../backend';
 import { AlbumFilterService } from '../../services/album-filter-service';
+import { CURRENT_YEAR } from '../../shared/dates';
 import { AlbumListItem } from '../album-list-item/album-list-item';
 import { AlbumTile } from '../album-tile/album-tile';
 import { ControlsRow } from '../controls-row/controls-row';
 import { Nav } from '../nav/nav';
 import { ScrollTopButton } from '../scroll-top-button/scroll-top-button';
 
+/** Load the next page when the user is this close (px) to the end of the page. */
+const SCROLL_THRESHOLD = 500;
+
 @Component({
   selector: 'app-album-wall',
   imports: [AlbumTile, ControlsRow, Nav, ScrollTopButton, AlbumListItem],
   templateUrl: './album-wall.html',
   styleUrl: './album-wall.scss',
+  host: {
+    '(document:keydown)': 'onKeydown($event)',
+    '(window:scroll)': 'loadMoreIfNearBottom()',
+  },
 })
 export class AlbumWall {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-
+  private readonly location = inject(Location);
   private readonly albumFilterService = inject(AlbumFilterService);
-  private readonly albumService = inject(AlbumsService);
+  private readonly albumApi = inject(AlbumApi);
 
-  readonly albums = signal<Album[]>([]);
-  readonly page = signal<number>(0);
-  readonly isLoading = signal<boolean>(false);
-  readonly isLastPage = signal<boolean>(false);
-  readonly showList = signal<boolean>(false);
-  readonly showInfos = signal(false);
   readonly pageSize = 40;
+  readonly showList = signal(false);
+  readonly showInfos = signal(false);
 
+  /** False until the default filters have been put into an empty URL. */
   private readonly initialised = signal(false);
-  private readonly filterParams = computed(() => {
-    return this.albumFilterService.parsedQueryParams();
+  private readonly filterParams = this.albumFilterService.parsedQueryParams;
+
+  /** Index of the page being shown last. Starts at 0 again whenever the filters change. */
+  private readonly page = linkedSignal({
+    source: this.filterParams,
+    computation: () => 0,
   });
 
-  @HostListener('document:keydown', ['$event'])
-  handleKeyboardEvent(event: KeyboardEvent): void {
+  /** The current page, loaded from the backend. Aborts outdated requests by itself. */
+  private readonly pageResource = this.albumApi.albums(() =>
+    this.initialised()
+      ? { ...this.filterParams(), page: this.page(), size: this.pageSize }
+      : undefined,
+  );
+
+  /** All albums loaded so far for the current filters (page 0 … page). */
+  readonly albums = linkedSignal<
+    { page: number; response?: PagedResponseAlbum },
+    Album[]
+  >({
+    source: () => ({
+      page: this.page(),
+      response: this.pageResource.hasValue() ? this.pageResource.value() : undefined,
+    }),
+    computation: ({ page, response }, previous) => {
+      const loadedBefore = page === 0 ? [] : (previous?.value ?? []);
+      if (!response || response === previous?.source.response) {
+        return loadedBefore;
+      }
+      return [...loadedBefore, ...(response.content ?? [])];
+    },
+  });
+
+  readonly isLoading = this.pageResource.isLoading;
+
+  readonly isLastPage = computed(() => {
+    if (!this.pageResource.hasValue()) {
+      return false;
+    }
+    const response = this.pageResource.value();
+    const totalPages = response.totalPages ?? 0;
+    const currentPage = response.page ?? this.page();
+    return totalPages > 0
+      ? currentPage >= totalPages - 1
+      : (response.content?.length ?? 0) < this.pageSize;
+  });
+
+  readonly showBackButton = computed(
+    () =>
+      window.history.length > 1 &&
+      !this.filterParams().releaseYear &&
+      !this.filterParams().decade &&
+      this.albums().length > 0,
+  );
+
+  constructor() {
+    if (Object.keys(this.route.snapshot.queryParams).length === 0) {
+      this.router
+        .navigate([], {
+          relativeTo: this.route,
+          queryParams: {
+            releaseYear: CURRENT_YEAR,
+            sortBy: 'addedDate',
+            sortDir: 'desc',
+          },
+          replaceUrl: true,
+        })
+        .then(() => this.initialised.set(true));
+    } else {
+      this.initialised.set(true);
+    }
+
+    effect(() => {
+      const error = this.pageResource.error();
+      if (error) {
+        console.error('Error fetching albums:', error);
+      }
+    });
+
+    // After each render: if the albums don't fill the screen yet, load the next page.
+    afterRenderEffect(() => {
+      this.albums();
+      untracked(() => this.loadMoreIfNearBottom());
+    });
+  }
+
+  goBack(): void {
+    this.location.back();
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement;
     if (
       target.tagName === 'INPUT' ||
@@ -54,159 +144,31 @@ export class AlbumWall {
     ) {
       return;
     }
-
     if (event.key === 'i' || event.key === 'I') {
       event.preventDefault();
-      this.showInfos.set(!this.showInfos());
-    }
-    else if (event.key === 'l' || event.key === 'L') {
+      this.showInfos.update(show => !show);
+    } else if (event.key === 'l' || event.key === 'L') {
       event.preventDefault();
-      this.showList.set(!this.showList());
+      this.showList.update(show => !show);
     }
   }
 
-  private readonly location = inject(Location);
-
-  readonly showBackButton = computed(() => {
-    return (
-      window.history.length > 1 &&
-      !this.filterParams().releaseYear &&
-      !this.filterParams().decade &&
-      this.albums().length > 0
-    );
-  });
-
-  goBack(): void {
-    this.location.back();
-  }
-
-  private resetAndFetch() {
-    this.page.set(0);
-    this.isLastPage.set(false);
-    this.albums.set([]);
-    this.fetchAlbums();
-  }
-
-  constructor() {
-    const params = this.route.snapshot.queryParams;
-
-    if (Object.keys(params).length === 0) {
-      this.router
-        .navigate([], {
-          relativeTo: this.route,
-          queryParams: {
-            releaseYear: new Date().getFullYear(),
-            sortBy: 'addedDate',
-            sortDir: 'desc',
-          },
-          replaceUrl: true,
-        })
-        .then(() => {
-          this.initialised.set(true);
-        });
-    } else {
-      this.initialised.set(true);
-    }
-
-    effect(() => {
-      if (!this.initialised()) {
-        return;
-      }
-
-      this.filterParams();
-
-      untracked(() => {
-        this.resetAndFetch();
-      });
-    });
-  }
-
-  // Lauscht auf Scroll-Events im Fenster
-  @HostListener('window:scroll', [])
-  onWindowScroll(): void {
-    this.checkAndFetch();
-  }
-
-  private checkAndFetch(): void {
-    if (this.isLoading() || this.isLastPage()) return;
-
-    const threshold = 500; // Lade nach, wenn man sich 500px dem Ende nähert
+  protected loadMoreIfNearBottom(): void {
     const scrollPosition = window.innerHeight + window.scrollY;
     const documentHeight = document.documentElement.scrollHeight;
-
-    // Wenn der Abstand zum Ende kleiner/gleich dem Threshold ist (oder Bildschirm leer)
-    if (documentHeight - scrollPosition <= threshold) {
-      this.fetchAlbums();
+    if (documentHeight - scrollPosition <= SCROLL_THRESHOLD) {
+      this.loadMore();
     }
   }
 
-  fetchAlbums(): void {
-    if (this.isLoading() || this.isLastPage()) return;
-
-    this.isLoading.set(true);
-    const p = this.filterParams();
-
-    this.albumService
-      .albumsGet(
-        undefined, // addedDateFrom
-        undefined, // addedDateTo
-        p.albumArtist, // albumArtist
-        undefined, // artist
-        p.city, // city
-        p.country, // country
-        p.decade, // decade
-        p.fan, // fan
-        p.favorite, // favorite
-        p.genre, // genre
-        p.hasVideo, // hasVideo
-        undefined, // lastPlayedDateFrom
-        undefined, // lastPlayedDateTo
-        p.owned, // owned
-        this.page(), // page
-        p.publisher, // publisher
-        p.rating, // rating
-        p.ratingMax, // ratingMax
-        p.ratingMin, // ratingMin
-        p.reissue, // reissue
-        undefined, // releaseDateFrom
-        undefined, // releaseDateTo
-        p.releaseYear, // releaseYear
-        p.search, // search
-        this.pageSize, // size
-        p.sortBy, // sortBy
-        p.sortDir, // sortDir
-        p.style, // style
-        p.tino, // tino
-        undefined, // title
-        p.wire, // wire
-        p.wishlist, // wishlist
-      )
-      .subscribe({
-        next: pageAlbum => {
-          const newContent = pageAlbum.content || [];
-          const totalPages = pageAlbum.totalPages ?? 0;
-          const currentPage = pageAlbum.page ?? this.page();
-
-          this.albums.update(prev => [...prev, ...newContent]);
-
-          const lastPageReached =
-            totalPages > 0
-              ? currentPage >= totalPages - 1
-              : newContent.length < this.pageSize;
-
-          this.isLastPage.set(lastPageReached);
-          this.page.update(page => page + 1);
-          this.isLoading.set(false);
-
-          // Direkt nach dem Rendern prüfen, ob der Bildschirm immer noch nicht voll ist
-          setTimeout(() => {
-            this.checkAndFetch();
-          });
-        },
-        error: err => {
-          console.error('Error fetching albums:', err);
-          this.isLoading.set(false);
-        },
-      });
+  private loadMore(): void {
+    if (this.isLoading() || this.isLastPage()) {
+      return;
+    }
+    if (this.pageResource.status() === 'error') {
+      this.pageResource.reload(); // retry the page that failed
+    } else if (this.pageResource.hasValue()) {
+      this.page.update(page => page + 1);
+    }
   }
 }

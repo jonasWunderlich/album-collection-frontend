@@ -1,11 +1,4 @@
-import {
-  Component,
-  computed,
-  ElementRef,
-  HostListener,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, computed, ElementRef, inject, signal } from '@angular/core';
 import {
   AlbumFilterService,
   BooleanFilterKey,
@@ -43,6 +36,10 @@ export interface ActiveBooleanFilter extends BooleanFilterItem {
   imports: [],
   templateUrl: './filter-chip.html',
   styleUrl: './filter-chip.scss',
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'onEscape()',
+  },
 })
 export class FilterChip {
   private readonly albumFilterService = inject(AlbumFilterService);
@@ -84,15 +81,13 @@ export class FilterChip {
     this.albumFilterService.removeFilter(key);
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
+  protected onDocumentClick(event: MouseEvent): void {
     if (this.open() && !this.host.nativeElement.contains(event.target as Node)) {
       this.open.set(false);
     }
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
+  protected onEscape(): void {
     this.open.set(false);
   }
 }

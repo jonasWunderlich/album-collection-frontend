@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, inject, Input, Output } from '@angular/core';
+import { Component, computed, inject, model } from '@angular/core';
 import { AlbumFilterService } from '../../services/album-filter-service';
 import { FilterChip } from '../filter-chip/filter-chip';
 import { RatingChip } from '../rating-chip/rating-chip';
@@ -15,10 +15,8 @@ export class ControlsRow {
   private readonly albumFilterService = inject(AlbumFilterService);
   readonly SortOptions = SortOptions;
 
-  @Input() showInfos = true;
-  @Input() showList = false;
-  @Output() showInfosChange = new EventEmitter<boolean>();
-  @Output() showListChange = new EventEmitter<boolean>();
+  readonly showInfos = model(true);
+  readonly showList = model(false);
 
   readonly filters = computed(() => this.albumFilterService.parsedQueryParams());
   readonly hasFilters = computed(() => {

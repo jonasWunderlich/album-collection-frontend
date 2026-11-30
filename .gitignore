@@ -43,8 +43,6 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# Generated API
-src/app/api
 
 # Placeholder stuff
 public/placeholder.png
@@ -52,3 +50,6 @@ public/cover
 
 # Password config (local only – do NOT commit!)
 src/password.config.ts
+
+# Old openapi-generator client (no longer used, can be deleted locally)
+src/app/api

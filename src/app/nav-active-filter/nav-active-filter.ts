@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { Icon } from '../components/icon/icon';
 
 @Component({
@@ -8,9 +8,9 @@ import { Icon } from '../components/icon/icon';
   styleUrl: './nav-active-filter.scss',
 })
 export class NavActiveFilter {
-  @Input() label!: string;
-  @Input() filter?: string | number;
-  @Output() clickRest = new EventEmitter<boolean>();
+  readonly label = input<string>();
+  readonly filter = input<string | number>();
+  readonly clickRest = output<boolean>();
 
   reset() {
     this.clickRest.emit(true);

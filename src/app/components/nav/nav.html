@@ -1,5 +1,9 @@
 <nav>
-  <app-album-tile-filter-link filter="releaseYear" value="2026" title="Records 2026" [noUnderline]="true"
+  <app-album-tile-filter-link
+    filter="releaseYear"
+    [value]="currentYear"
+    [title]="'Records ' + currentYear"
+    [noUnderline]="true"
     ><span class="home">🗞️</span></app-album-tile-filter-link
   >
 
@@ -104,24 +108,24 @@
 
   <button
     class="open-menu-dialog-btn"
-    (click)="menuHidden = !menuHidden"
-    [class.active]="!menuHidden"
+    (click)="menuHidden.set(!menuHidden())"
+    [class.active]="!menuHidden()"
     title="Open Menu Options"
   >
     🪩
   </button>
 </nav>
 
-@if (!menuHidden) {
+@if (!menuHidden()) {
   <div class="menu-dialog">
     <h2 class="menu-dialog-title">Listen</h2>
     <div class="columns">
-      <a [routerLink]="['/']" [queryParams]="{}" (click)="menuHidden = true">Alles</a>
-      <a [routerLink]="['/']" [queryParams]="{ owned: true }" (click)="menuHidden = true">Sammlung</a>
-      <a [routerLink]="['/']" [queryParams]="{ favorite: true }" (click)="menuHidden = true">Favoriten</a>
-      <a [routerLink]="['/']" [queryParams]="{ wishlist: true }" (click)="menuHidden = true">Wunschliste</a>
-      <a [routerLink]="['/']" [queryParams]="{ wishlist: true }" (click)="menuHidden = true">Wunschliste</a>
-      <a [routerLink]="['/']" [queryParams]="{ albumArtist: 'Wunderlich', hidden: true }" (click)="menuHidden = true"
+      <a [routerLink]="['/']" [queryParams]="{}" (click)="menuHidden.set(true)">Alles</a>
+      <a [routerLink]="['/']" [queryParams]="{ owned: true }" (click)="menuHidden.set(true)">Sammlung</a>
+      <a [routerLink]="['/']" [queryParams]="{ favorite: true }" (click)="menuHidden.set(true)">Favoriten</a>
+      <a [routerLink]="['/']" [queryParams]="{ wishlist: true }" (click)="menuHidden.set(true)">Wunschliste</a>
+      <a [routerLink]="['/']" [queryParams]="{ wishlist: true }" (click)="menuHidden.set(true)">Wunschliste</a>
+      <a [routerLink]="['/']" [queryParams]="{ albumArtist: 'Wunderlich', hidden: true }" (click)="menuHidden.set(true)"
         >Sampler</a
       >
     </div>

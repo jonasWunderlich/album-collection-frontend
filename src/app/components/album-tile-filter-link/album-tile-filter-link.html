@@ -1,10 +1,10 @@
-@if (value) {
+@if (value()) {
   <a
     (click)="setFilter(); $event.stopPropagation()"
     (keydown.enter)="setFilter(); $event.stopPropagation()"
     tabindex="0"
-    [attr.alt]="title"
-    [class.no-underline]="noUnderline"
+    [attr.alt]="title()"
+    [class.no-underline]="noUnderline()"
   >
     <ng-content />
   </a>

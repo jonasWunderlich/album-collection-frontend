@@ -1,5 +1,6 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { AlbumFilterService } from '../../services/album-filter-service';
+import { CURRENT_YEAR } from '../../shared/dates';
 import { AlbumFilter, SortOptions } from '../types';
 
 @Component({
@@ -11,17 +12,17 @@ import { AlbumFilter, SortOptions } from '../types';
 export class AlbumTileFilterLink {
   private readonly albumFilterService = inject(AlbumFilterService);
 
-  @Input() filter!: string;
-  @Input() title?: string;
-  @Input() noUnderline = false;
-  @Input() value?: string | number;
-  @Input() sortBy?: SortOptions;
+  readonly filter = input.required<string>();
+  readonly title = input<string>();
+  readonly noUnderline = input(false);
+  readonly value = input<string | number>();
 
   setFilter(): void {
-    if (this.value) {
+    const value = this.value();
+    if (value) {
       this.albumFilterService.replaceFilters({
-        [this.filter]: this.value,
-        ...this.getDefaultSorting(this.filter, this.value),
+        [this.filter()]: value,
+        ...this.getDefaultSorting(this.filter(), value),
       });
     }
   }
@@ -29,7 +30,7 @@ export class AlbumTileFilterLink {
   getDefaultSorting(filter: string, value?: string | number): Partial<AlbumFilter> {
     switch (filter) {
       case SortOptions.releaseYear:
-        if (value && value == 2026) {
+        if (value && Number(value) === CURRENT_YEAR) {
           return {
             sortBy: SortOptions.addedDate,
             sortDir: 'desc',

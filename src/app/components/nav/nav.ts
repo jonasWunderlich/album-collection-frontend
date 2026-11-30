@@ -1,8 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NavActiveFilter } from '../../nav-active-filter/nav-active-filter';
 import { AlbumFilterService } from '../../services/album-filter-service';
 import { AlbumMetaService } from '../../services/album-meta-service';
+import { CURRENT_DECADE, CURRENT_YEAR } from '../../shared/dates';
 import { AlbumTileFilterLink } from '../album-tile-filter-link/album-tile-filter-link';
 import { Icon } from '../icon/icon';
 import { SortOptions } from '../types';
@@ -16,12 +17,10 @@ import { SortOptions } from '../types';
 export class Nav {
   readonly yearsAndDecades = inject(AlbumMetaService).data;
   readonly albumFilterService = inject(AlbumFilterService);
-  menuHidden = true;
-  showLegend = false;
+  readonly menuHidden = signal(true);
+  readonly currentYear = CURRENT_YEAR;
 
-  public readonly filterParams = computed(() => {
-    return this.albumFilterService.parsedQueryParams();
-  });
+  public readonly filterParams = this.albumFilterService.parsedQueryParams;
 
   public readonly prevYear = computed(() => {
     const y = this.filterParams().releaseYear;
@@ -30,7 +29,7 @@ export class Nav {
 
   public readonly nextYear = computed(() => {
     const y = this.filterParams().releaseYear;
-    return y && y < 2026 ? y + 1 : undefined;
+    return y && y < CURRENT_YEAR ? y + 1 : undefined;
   });
 
   public readonly prevDecade = computed(() => {
@@ -40,7 +39,7 @@ export class Nav {
 
   public readonly nextDecade = computed(() => {
     const d = this.filterParams().decade;
-    return d && d < 2020 ? d + 10 : undefined;
+    return d && d < CURRENT_DECADE ? d + 10 : undefined;
   });
 
   setReleaseYear(value?: string | number): void {
@@ -49,14 +48,15 @@ export class Nav {
     }
 
     const releaseYear = Number(value);
-    const sortBy = releaseYear === 2026 ? SortOptions.addedDate : SortOptions.rating;
+    const sortBy =
+      releaseYear === CURRENT_YEAR ? SortOptions.addedDate : SortOptions.rating;
 
     this.albumFilterService.replaceFilters({
       releaseYear,
       sortBy,
       sortDir: 'desc',
     });
-    this.menuHidden = true;
+    this.menuHidden.set(true);
   }
 
   setDecade(decade?: number | string): void {
@@ -69,7 +69,7 @@ export class Nav {
       sortBy: SortOptions.rating,
       sortDir: 'desc',
     });
-    this.menuHidden = true;
+    this.menuHidden.set(true);
   }
 
   resetFilters(filter: string) {

@@ -6,12 +6,12 @@
 <button
   type="button"
   class="filter-button show-list"
-  [attr.aria-label]="showList ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen'"
-  [title]="showList ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen'"
-  (click)="showListChange.emit(!showList)"
+  [attr.aria-label]="showList() ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen'"
+  [title]="showList() ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen'"
+  (click)="showList.set(!showList())"
 >
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    @if (showList) {
+    @if (showList()) {
       <!-- tile icon: switch back to the wall -->
       <rect x="4" y="4" width="7" height="7" rx="1" />
       <rect x="13" y="4" width="7" height="7" rx="1" />
@@ -26,15 +26,15 @@
   </svg>
 </button>
 
-@if (!showList) {
+@if (!showList()) {
   <button
     type="button"
     class="filter-button info-toggle"
-    [class.info-on]="showInfos"
-    [class.info-off]="!showInfos"
-    [attr.aria-label]="showInfos ? 'Album-Infos ausblenden' : 'Album-Infos einblenden'"
-    [attr.aria-pressed]="showInfos"
-    (click)="showInfosChange.emit(!showInfos)"
+    [class.info-on]="showInfos()"
+    [class.info-off]="!showInfos()"
+    [attr.aria-label]="showInfos() ? 'Album-Infos ausblenden' : 'Album-Infos einblenden'"
+    [attr.aria-pressed]="showInfos()"
+    (click)="showInfos.set(!showInfos())"
   >
     𝒊
   </button>

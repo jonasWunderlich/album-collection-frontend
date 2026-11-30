@@ -1,11 +1,6 @@
 <app-nav />
 
-<app-controls-row
-  [showInfos]="showInfos()"
-  (showInfosChange)="showInfos.set(!showInfos())"
-  [showList]="showList()"
-  (showListChange)="showList.set(!showList())"
-/>
+<app-controls-row [(showInfos)]="showInfos" [(showList)]="showList" />
 
 <div class="grid-container">
   @if (showList()) {
@@ -35,19 +30,12 @@
       }
     </div>
   }
-
-  <!-- Triggert das Nachladen, wenn es im Viewport sichtbar wird -->
-  <div #scrollAnchor class="scroll-anchor"></div>
 </div>
 
 @if (isLoading()) {
   <div class="loading-spinner">Loading more albums...</div>
 }
 
-<app-scroll-top-button
-  [showInfos]="showInfos()"
-  [showList]="showList()"
-  (showInfosChange)="showInfos.set(!showInfos())"
-/>
+<app-scroll-top-button [(showInfos)]="showInfos" [showList]="showList()" />
 
 <app-nav />

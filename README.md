@@ -4,6 +4,35 @@ This is the Angular frontend for my Music Collection Application.
 
 It is a further development of a static website originally generated using a Python crawler script.
 
+## Development
+
+```bash
+npm ci
+npm start        # dev server on http://localhost:4200, talks to the backend on http://localhost:8080
+npm test         # unit tests (Vitest)
+npm run build    # production build (uses src/environments/environment.ts)
+```
+
+`src/password.config.ts` is not committed. If it is missing, `npm start`, `npm test` and `npm run build`
+create a placeholder with a random password so the project still compiles.
+
+### Backend API
+
+The frontend only uses TypeScript types generated from the backend's OpenAPI spec; requests go through
+Angular's `httpResource` (see `src/app/backend/album-api.ts`). Both the spec (`openapi/openapi.json`) and the
+generated types (`src/app/backend/generated/openapi.d.ts`) are committed, so a fresh clone builds without the backend.
+
+When the backend API changes:
+
+```bash
+# in the backend: mvn package   (writes target/generated-docs/openapi.json)
+npm run api:update               # copies ../Quarkus/target/generated-docs/openapi.json and regenerates the types
+npm run api:update -- <path>     # same, from another location
+```
+
+The backend URL comes from `src/environments/environment.ts` (production) and
+`environment.development.ts` (`ng serve`); `apiBaseUrlInterceptor` puts it in front of every relative API URL.
+
 ## Connected Projects
 
 ### Pyhton Crawler
