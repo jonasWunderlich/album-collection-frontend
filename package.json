@@ -10,7 +10,7 @@
     "watch": "ng build --watch --configuration development",
     "pretest": "node scripts/ensure-password-config.mjs",
     "test": "ng test",
-    "api:generate": "openapi-typescript openapi/openapi.json -o src/app/api/openapi.d.ts",
+    "api:generate": "openapi-typescript openapi/openapi.json -o src/app/backend/generated/openapi.d.ts",
     "api:update": "node scripts/update-api.mjs",
     "format:check": "prettier --check \"src/**/*.{ts,html,scss,css,json}\"",
     "format:fix": "prettier --write \"src/**/*.{ts,html,scss,css,json}\"",

@@ -1,5 +1,5 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
-import { Album } from '../../api';
+import { Album } from '../../backend';
 
 @Component({
   selector: 'app-album-tile-cover',

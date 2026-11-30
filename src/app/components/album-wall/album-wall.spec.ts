@@ -6,7 +6,7 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { testAlbum } from '../../../testing/test-album';
-import { PagedResponseAlbum } from '../../api';
+import { PagedResponseAlbum } from '../../backend';
 import { AlbumWall } from './album-wall';
 
 function page(index: number, totalPages: number, titles: string[]): PagedResponseAlbum {

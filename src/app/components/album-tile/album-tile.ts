@@ -1,5 +1,5 @@
 import { Component, input, signal } from '@angular/core';
-import { Album } from '../../api';
+import { Album } from '../../backend';
 import { ratingLabel } from '../../shared/rating-label';
 import { AlbumTileCover } from '../album-tile-cover/album-tile-cover';
 import { AlbumTileOverlay } from '../album-tile-overlay/album-tile-overlay';

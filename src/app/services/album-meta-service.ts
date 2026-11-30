@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { AlbumApi } from '../api';
+import { AlbumApi } from '../backend';
 
 /** Release years and decades that exist in the collection (for the menu). */
 @Service()

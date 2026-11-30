@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { Album } from '../../api';
+import { Album } from '../../backend';
 import { AlbumTileFilterLink } from '../album-tile-filter-link/album-tile-filter-link';
 
 @Component({

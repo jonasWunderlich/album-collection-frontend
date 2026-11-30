@@ -10,7 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Album, AlbumApi, PagedResponseAlbum } from '../../api';
+import { Album, AlbumApi, PagedResponseAlbum } from '../../backend';
 import { AlbumFilterService } from '../../services/album-filter-service';
 import { CURRENT_YEAR } from '../../shared/dates';
 import { AlbumListItem } from '../album-list-item/album-list-item';

@@ -1,4 +1,4 @@
-import type { components, paths } from './openapi';
+import type { components, paths } from './generated/openapi';
 
 // Friendly names for the types generated from openapi/openapi.json (npm run api:generate).
 

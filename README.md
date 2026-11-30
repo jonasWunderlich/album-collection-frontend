@@ -19,8 +19,8 @@ create a placeholder with a random password so the project still compiles.
 ### Backend API
 
 The frontend only uses TypeScript types generated from the backend's OpenAPI spec; requests go through
-Angular's `httpResource` (see `src/app/api/album-api.ts`). Both the spec (`openapi/openapi.json`) and the
-generated types (`src/app/api/openapi.d.ts`) are committed, so a fresh clone builds without the backend.
+Angular's `httpResource` (see `src/app/backend/album-api.ts`). Both the spec (`openapi/openapi.json`) and the
+generated types (`src/app/backend/generated/openapi.d.ts`) are committed, so a fresh clone builds without the backend.
 
 When the backend API changes:
 
