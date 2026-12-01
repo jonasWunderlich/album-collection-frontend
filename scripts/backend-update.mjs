@@ -1,8 +1,8 @@
 // Copies the OpenAPI spec exported by the Quarkus build into this repo and
 // regenerates the TypeScript types from it.
 //
-//   npm run api:update                       # reads ../Quarkus/target/generated-docs/openapi.json
-//   npm run api:update -- path/to/openapi.json
+//   npm run backend:update                     # reads ../Quarkus/target/generated-docs/openapi.json
+//   npm run backend:update -- path/to/openapi.json
 //
 // The copied spec (openapi/openapi.json) and the generated types
 // (src/app/backend/generated/openapi.d.ts) are committed, so a fresh clone builds without the backend.
@@ -20,7 +20,7 @@ if (!existsSync(source)) {
 
 copyFileSync(source, target);
 console.log(`Copied ${source} → ${target}`);
-execFileSync('npm', ['run', 'api:generate'], {
+execFileSync('npm', ['run', 'backend:types'], {
   stdio: 'inherit',
   shell: process.platform === 'win32',
 });
