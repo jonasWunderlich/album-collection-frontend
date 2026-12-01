@@ -4,6 +4,64 @@
  */
 
 export interface paths {
+    "/albumArtist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get album artist details
+         * @description Returns the details of an album artist from albumArtists.json. Either 'name' or 'discogsId' must be given; 'discogsId' takes precedence if both are set.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Discogs id of the album artist */
+                    discogsId?: string;
+                    /** @description Album artist name (exact match, case-insensitive) */
+                    name?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Album artist entry as stored in the JSON file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": Record<string, never>;
+                    };
+                };
+                /** @description Neither 'name' nor 'discogsId' given */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Album artist not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/albums": {
         parameters: {
             query?: never;
@@ -108,6 +166,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/publisher": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get publisher details
+         * @description Returns the details of a publisher (label) from publisher.json. Either 'name' or 'discogsId' must be given; 'discogsId' takes precedence if both are set.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Discogs id of the publisher */
+                    discogsId?: string;
+                    /** @description Publisher name (exact match, case-insensitive) */
+                    name?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Publisher entry as stored in the JSON file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": Record<string, never>;
+                    };
+                };
+                /** @description Neither 'name' nor 'discogsId' given */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Publisher not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/yearsAndDecades": {
         parameters: {
             query?: never;
@@ -167,6 +283,8 @@ export interface components {
             city?: string;
             /** Format: double */
             rating?: number;
+            /** Format: double */
+            popularity?: number;
             reissue?: boolean;
             fan?: boolean;
             favorite?: boolean;
