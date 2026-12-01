@@ -1,8 +1,14 @@
 {
   "openapi" : "3.1.0",
   "tags" : [ {
+    "name" : "AlbumArtist",
+    "description" : "Details about album artists"
+  }, {
     "name" : "Albums",
     "description" : "Operations on the album collection"
+  }, {
+    "name" : "Publisher",
+    "description" : "Details about publishers (labels)"
   }, {
     "name" : "YearsAndDecades",
     "description" : "Operations on the album collection"
@@ -62,6 +68,10 @@
             "type" : "string"
           },
           "rating" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "popularity" : {
             "type" : "number",
             "format" : "double"
           },
@@ -156,6 +166,46 @@
     }
   },
   "paths" : {
+    "/albumArtist" : {
+      "get" : {
+        "summary" : "Get album artist details",
+        "description" : "Returns the details of an album artist from albumArtists.json. Either 'name' or 'discogsId' must be given; 'discogsId' takes precedence if both are set.",
+        "tags" : [ "AlbumArtist" ],
+        "parameters" : [ {
+          "description" : "Discogs id of the album artist",
+          "name" : "discogsId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Album artist name (exact match, case-insensitive)",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Album artist entry as stored in the JSON file",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Neither 'name' nor 'discogsId' given"
+          },
+          "404" : {
+            "description" : "Album artist not found"
+          }
+        }
+      }
+    },
     "/albums" : {
       "get" : {
         "summary" : "Get albums",
@@ -406,6 +456,46 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/publisher" : {
+      "get" : {
+        "summary" : "Get publisher details",
+        "description" : "Returns the details of a publisher (label) from publisher.json. Either 'name' or 'discogsId' must be given; 'discogsId' takes precedence if both are set.",
+        "tags" : [ "Publisher" ],
+        "parameters" : [ {
+          "description" : "Discogs id of the publisher",
+          "name" : "discogsId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Publisher name (exact match, case-insensitive)",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Publisher entry as stored in the JSON file",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Neither 'name' nor 'discogsId' given"
+          },
+          "404" : {
+            "description" : "Publisher not found"
           }
         }
       }

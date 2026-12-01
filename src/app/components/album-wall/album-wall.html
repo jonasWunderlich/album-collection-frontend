@@ -2,6 +2,10 @@
 
 <app-controls-row [(showInfos)]="showInfos" [(showList)]="showList" />
 
+@if (albumArtistFilter(); as albumArtist) {
+  <app-album-artist-summary [name]="albumArtist" />
+}
+
 <div class="grid-container">
   @if (showList()) {
     <div class="album-list">

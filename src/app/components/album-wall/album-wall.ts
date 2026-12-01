@@ -13,6 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Album, AlbumApi, PagedResponseAlbum } from '../../backend';
 import { AlbumFilterService } from '../../services/album-filter-service';
 import { CURRENT_YEAR } from '../../shared/dates';
+import { AlbumArtistSummary } from '../album-artist-summary/album-artist-summary';
 import { AlbumListItem } from '../album-list-item/album-list-item';
 import { AlbumTile } from '../album-tile/album-tile';
 import { ControlsRow } from '../controls-row/controls-row';
@@ -24,7 +25,14 @@ const SCROLL_THRESHOLD = 500;
 
 @Component({
   selector: 'app-album-wall',
-  imports: [AlbumTile, ControlsRow, Nav, ScrollTopButton, AlbumListItem],
+  imports: [
+    AlbumArtistSummary,
+    AlbumTile,
+    ControlsRow,
+    Nav,
+    ScrollTopButton,
+    AlbumListItem,
+  ],
   templateUrl: './album-wall.html',
   styleUrl: './album-wall.scss',
   host: {
@@ -79,6 +87,9 @@ export class AlbumWall {
   });
 
   readonly isLoading = this.pageResource.isLoading;
+
+  /** Set while the wall shows one album artist; the summary above the tiles loads its details. */
+  readonly albumArtistFilter = computed(() => this.filterParams().albumArtist);
 
   readonly isLastPage = computed(() => {
     if (!this.pageResource.hasValue()) {

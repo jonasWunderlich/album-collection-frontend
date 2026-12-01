@@ -1,11 +1,19 @@
 import { httpResource, HttpResourceRef } from '@angular/common/http';
 import { Service } from '@angular/core';
-import { AlbumQueryParams, PagedResponseAlbum, YearsAndDecadesResponse } from './models';
+import {
+  AlbumArtist,
+  AlbumArtistQuery,
+  AlbumQueryParams,
+  PagedResponseAlbum,
+  YearsAndDecadesResponse,
+} from './models';
 
 type QueryParamValue = string | number | boolean;
 
 /** Drops unset params so they don't end up as `?city=undefined` in the URL. */
-function definedParams(params: AlbumQueryParams): Record<string, QueryParamValue> {
+function definedParams(
+  params: AlbumQueryParams | AlbumArtistQuery,
+): Record<string, QueryParamValue> {
   return Object.fromEntries(
     Object.entries(params).filter(
       ([, value]) => value !== undefined && value !== null && value !== '',
@@ -35,6 +43,22 @@ export class AlbumApi {
   yearsAndDecades(): HttpResourceRef<YearsAndDecadesResponse> {
     return httpResource<YearsAndDecadesResponse>(() => '/yearsAndDecades', {
       defaultValue: { releaseYears: [], decades: [] },
+    });
+  }
+
+  /**
+   * Details of one album artist (GET /albumArtist). The backend looks the artist up by
+   * `discogsId` if given, otherwise by `name`. Idle while `query` returns `undefined`;
+   * an unknown artist ends in an error (404).
+   */
+  albumArtist(
+    query: () => AlbumArtistQuery | undefined,
+  ): HttpResourceRef<AlbumArtist | undefined> {
+    return httpResource<AlbumArtist>(() => {
+      const q = query();
+      return q?.discogsId || q?.name
+        ? { url: '/albumArtist', params: definedParams(q) }
+        : undefined;
     });
   }
 }
