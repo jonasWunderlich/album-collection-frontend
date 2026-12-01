@@ -90,4 +90,36 @@ describe('AlbumArtistSummary', () => {
 
     expect(fixture.nativeElement.querySelector('.summary')).toBeNull();
   });
+
+  it('shows the image from the data and hides it when it fails to load', async () => {
+    fixture.componentRef.setInput('name', 'X');
+    TestBed.tick();
+    http
+      .expectOne(r => r.url === '/albumArtist')
+      .flush({
+        name: 'X',
+        images: [
+          { type: 'secondary', uri: 'https://img/2.jpg' },
+          { type: 'primary', uri: 'https://img/1.jpg' },
+        ],
+      });
+    await settle();
+
+    const img = fixture.nativeElement.querySelector('img.portrait') as HTMLImageElement;
+    expect(img.getAttribute('src')).toBe('https://img/1.jpg');
+
+    img.dispatchEvent(new Event('error'));
+    TestBed.tick();
+    expect(fixture.nativeElement.querySelector('img.portrait')).toBeNull();
+  });
+
+  it('shows no image when the data has none', async () => {
+    fixture.componentRef.setInput('name', 'X');
+    TestBed.tick();
+    http.expectOne(r => r.url === '/albumArtist').flush({ name: 'X' });
+    await settle();
+
+    expect(fixture.nativeElement.querySelector('.summary')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('img.portrait')).toBeNull();
+  });
 });

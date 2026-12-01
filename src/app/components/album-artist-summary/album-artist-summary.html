@@ -1,60 +1,67 @@
 @if (artist(); as artist) {
   <section class="summary" aria-label="Album artist">
-    <header class="head">
-      <h2 class="name">{{ artist.name ?? name() }}</h2>
-      @if (meta(); as meta) {
-        <span class="meta">{{ meta }}</span>
+    @if (imageUrl(); as src) {
+      @if (!imageFailed()) {
+        <img class="portrait" [src]="src" alt="" loading="lazy" (error)="imageFailed.set(true)" />
       }
-      @if (discogsUrl(); as url) {
-        <a class="external" [href]="url" target="_blank" rel="noopener">Discogs ↗</a>
-      }
-    </header>
-
-    <div class="stats">
-      @if (typeof artist.albums === 'number') {
-        <span class="stat"
-          ><strong>{{ artist.albums }}</strong> albums</span
-        >
-      }
-      @if (typeof artist.myRating === 'number') {
-        <span class="stat">
-          my rating <strong>{{ artist.myRating }}</strong>
-          @if (typeof artist.myRatedAlbums === 'number') {
-            <span class="muted">({{ artist.myRatedAlbums }} rated)</span>
-          }
-        </span>
-      }
-      @for (rating of communityRatings(); track rating.source) {
-        <span class="stat">
-          {{ rating.source }} <strong>{{ rating.average }}</strong>
-          @if (typeof rating.votes === 'number') {
-            <span class="muted">({{ rating.votes }} votes)</span>
-          }
-        </span>
-      }
-    </div>
-
-    @if (artist.genres?.length || artist.styles?.length) {
-      <div class="tags">
-        @for (genre of artist.genres; track genre) {
-          <app-album-tile-filter-link class="tag genre" filter="genre" [value]="genre" [noUnderline]="true">{{
-            genre
-          }}</app-album-tile-filter-link>
+    }
+    <div class="body">
+      <header class="head">
+        <h2 class="name">{{ artist.name ?? name() }}</h2>
+        @if (meta(); as meta) {
+          <span class="meta">{{ meta }}</span>
         }
-        @for (style of artist.styles; track style) {
-          <app-album-tile-filter-link class="tag" filter="style" [value]="style" [noUnderline]="true">{{
-            style
-          }}</app-album-tile-filter-link>
+        @if (discogsUrl(); as url) {
+          <a class="external" [href]="url" target="_blank" rel="noopener">Discogs ↗</a>
+        }
+      </header>
+
+      <div class="stats">
+        @if (typeof artist.albums === 'number') {
+          <span class="stat"
+            ><strong>{{ artist.albums }}</strong> albums</span
+          >
+        }
+        @if (typeof artist.myRating === 'number') {
+          <span class="stat">
+            my rating <strong>{{ artist.myRating }}</strong>
+            @if (typeof artist.myRatedAlbums === 'number') {
+              <span class="muted">({{ artist.myRatedAlbums }} rated)</span>
+            }
+          </span>
+        }
+        @for (rating of communityRatings(); track rating.source) {
+          <span class="stat">
+            {{ rating.source }} <strong>{{ rating.average }}</strong>
+            @if (typeof rating.votes === 'number') {
+              <span class="muted">({{ rating.votes }} votes)</span>
+            }
+          </span>
         }
       </div>
-    }
 
-    @if (members().length) {
-      <p class="members"><span class="muted">Members:</span> {{ members().join(', ') }}</p>
-    }
+      @if (artist.genres?.length || artist.styles?.length) {
+        <div class="tags">
+          @for (genre of artist.genres; track genre) {
+            <app-album-tile-filter-link class="tag genre" filter="genre" [value]="genre" [noUnderline]="true">{{
+              genre
+            }}</app-album-tile-filter-link>
+          }
+          @for (style of artist.styles; track style) {
+            <app-album-tile-filter-link class="tag" filter="style" [value]="style" [noUnderline]="true">{{
+              style
+            }}</app-album-tile-filter-link>
+          }
+        </div>
+      }
 
-    @if (description(); as text) {
-      <p class="description">{{ text }}</p>
-    }
+      @if (members().length) {
+        <p class="members"><span class="muted">Members:</span> {{ members().join(', ') }}</p>
+      }
+
+      @if (description(); as text) {
+        <p class="description">{{ text }}</p>
+      }
+    </div>
   </section>
 }

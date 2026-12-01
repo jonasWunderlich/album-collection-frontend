@@ -5,12 +5,39 @@
 
 .summary {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 18px;
   padding: 14px 18px;
   border: 3px solid var(--text-color-dark);
   background: var(--background-info-tile);
   color: var(--text-color-dark);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.portrait {
+  flex: none;
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+  box-shadow: var(--box-shadow-subtle);
+}
+
+@media (max-width: 520px) {
+  .summary {
+    flex-direction: column;
+  }
+
+  .portrait {
+    width: 120px;
+    height: 120px;
+  }
 }
 
 .head {

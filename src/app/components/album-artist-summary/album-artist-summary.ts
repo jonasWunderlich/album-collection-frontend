@@ -1,6 +1,6 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { AlbumApi } from '../../backend';
-import { descriptionText, namesOf } from '../../shared/description-text';
+import { descriptionText, imageUrlOf, namesOf } from '../../shared/description-text';
 import { AlbumTileFilterLink } from '../album-tile-filter-link/album-tile-filter-link';
 
 /**
@@ -33,6 +33,14 @@ export class AlbumArtistSummary {
   readonly meta = computed(() => {
     const artist = this.artist();
     return [artist?.type, artist?.country].filter(Boolean).join(' · ');
+  });
+
+  readonly imageUrl = computed(() => imageUrlOf(this.artist()));
+
+  /** Hides the image when it can't be loaded; starts over for each new image. */
+  readonly imageFailed = linkedSignal({
+    source: this.imageUrl,
+    computation: () => false,
   });
 
   readonly description = computed(() => descriptionText(this.artist()?.description));
