@@ -104,18 +104,9 @@
   }
 }
 
-.members,
-.description {
+.members {
   margin: 0;
   line-height: 1.4;
-}
-
-.description {
-  max-width: 80ch;
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .stat .muted {

@@ -1,7 +1,8 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { AlbumApi } from '../../backend';
-import { descriptionText, imageUrlOf, namesOf } from '../../shared/description-text';
+import { descriptionTextsOf, imageUrlOf, namesOf } from '../../shared/description-text';
 import { AlbumTileFilterLink } from '../album-tile-filter-link/album-tile-filter-link';
+import { DescriptionCarousel } from '../description-carousel/description-carousel';
 
 /**
  * Short summary of an album artist, shown above the tiles while the albumArtist filter is set.
@@ -10,7 +11,7 @@ import { AlbumTileFilterLink } from '../album-tile-filter-link/album-tile-filter
  */
 @Component({
   selector: 'app-album-artist-summary',
-  imports: [AlbumTileFilterLink],
+  imports: [AlbumTileFilterLink, DescriptionCarousel],
   templateUrl: './album-artist-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -43,7 +44,7 @@ export class AlbumArtistSummary {
     computation: () => false,
   });
 
-  readonly description = computed(() => descriptionText(this.artist()?.description));
+  readonly descriptions = computed(() => descriptionTextsOf(this.artist()));
 
   readonly members = computed(() => namesOf(this.artist()?.members));
 

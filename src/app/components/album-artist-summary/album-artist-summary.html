@@ -59,8 +59,8 @@
         <p class="members"><span class="muted">Members:</span> {{ members().join(', ') }}</p>
       }
 
-      @if (description(); as text) {
-        <p class="description">{{ text }}</p>
+      @if (descriptions().length) {
+        <app-description-carousel [texts]="descriptions()" />
       }
     </div>
   </section>

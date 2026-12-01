@@ -1,15 +1,61 @@
-/** Picks a readable text out of a description from the backend (plain text or texts per source). */
-export function descriptionText(description: unknown): string | undefined {
-  if (typeof description === 'string') {
-    return description.trim() || undefined;
+export interface DescriptionText {
+  /** Where the text comes from (key in the data, e.g. "wikipedia"); empty when unknown. */
+  source: string;
+  text: string;
+}
+
+/** Text out of a plain string or an object such as { text: "…", lang: "en" }. */
+function textOf(value: unknown): string | undefined {
+  if (typeof value === 'string') {
+    return value.trim() || undefined;
   }
-  if (description && typeof description === 'object') {
-    const text = Object.values(description).find(
-      (value): value is string => typeof value === 'string' && value.trim() !== '',
-    );
-    return text?.trim();
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    const entry = value as Record<string, unknown>;
+    for (const key of ['text', 'content', 'extract', 'summary', 'description', 'value']) {
+      const text = entry[key];
+      if (typeof text === 'string' && text.trim()) return text.trim();
+    }
   }
   return undefined;
+}
+
+/** Source name out of an entry like { source: "…", text: "…" }, if it carries one. */
+function sourceOf(value: unknown): string | undefined {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    const entry = value as Record<string, unknown>;
+    for (const key of ['source', 'portal', 'provider']) {
+      const source = entry[key];
+      if (typeof source === 'string' && source.trim()) return source.trim();
+    }
+  }
+  return undefined;
+}
+
+/**
+ * All description texts of an artist or label with their source, longest first.
+ * Accepts plain text, texts per source ({ "wikipedia": "…", "discogs": { "text": "…" } })
+ * and lists of texts ([{ "source": "…", "text": "…" }]). Duplicate texts are dropped.
+ */
+export function descriptionTexts(description: unknown): DescriptionText[] {
+  let entries: [string, unknown][] = [];
+  if (typeof description === 'string') {
+    entries = [['', description]];
+  } else if (Array.isArray(description)) {
+    entries = description.map(item => [sourceOf(item) ?? '', item]);
+  } else if (description && typeof description === 'object') {
+    const ownText = textOf(description);
+    entries = ownText
+      ? [[sourceOf(description) ?? '', ownText]]
+      : Object.entries(description).map(([key, value]) => [
+          sourceOf(value) ?? key,
+          value,
+        ]);
+  }
+  const seen = new Set<string>();
+  return entries
+    .map(([source, value]) => ({ source, text: textOf(value) ?? '' }))
+    .filter(({ text }) => text !== '' && !seen.has(text) && !!seen.add(text))
+    .sort((a, b) => b.text.length - a.text.length);
 }
 
 /** Names out of a list that holds plain names or objects with a `name`. */
@@ -68,4 +114,28 @@ export function imageUrlOf(
     return urlOf(primary ?? images[0]);
   }
   return undefined;
+}
+
+/** Fields of an artist or label entry that hold description texts, and the source used for plain text. */
+const DESCRIPTION_FIELDS: [field: string, source: string][] = [
+  ['description', ''],
+  ['descriptions', ''],
+  ['profile', 'discogs'],
+  ['bio', ''],
+];
+
+/** Description texts from all known fields of an entry, longest first, without duplicates. */
+export function descriptionTextsOf(
+  entry: Record<string, unknown> | undefined,
+): DescriptionText[] {
+  if (!entry) return [];
+  const seen = new Set<string>();
+  return DESCRIPTION_FIELDS.flatMap(([field, source]) =>
+    descriptionTexts(entry[field]).map(text => ({
+      ...text,
+      source: text.source || source,
+    })),
+  )
+    .filter(({ text }) => !seen.has(text) && !!seen.add(text))
+    .sort((a, b) => b.text.length - a.text.length);
 }

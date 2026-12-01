@@ -1,7 +1,8 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { AlbumApi } from '../../backend';
-import { descriptionText, imageUrlOf, namesOf } from '../../shared/description-text';
+import { descriptionTextsOf, imageUrlOf, namesOf } from '../../shared/description-text';
 import { AlbumTileFilterLink } from '../album-tile-filter-link/album-tile-filter-link';
+import { DescriptionCarousel } from '../description-carousel/description-carousel';
 
 /**
  * Short summary of a publisher (label), shown above the tiles while the publisher filter is set.
@@ -10,7 +11,7 @@ import { AlbumTileFilterLink } from '../album-tile-filter-link/album-tile-filter
  */
 @Component({
   selector: 'app-publisher-summary',
-  imports: [AlbumTileFilterLink],
+  imports: [AlbumTileFilterLink, DescriptionCarousel],
   templateUrl: './publisher-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -46,7 +47,7 @@ export class PublisherSummary {
     computation: () => false,
   });
 
-  readonly description = computed(() => descriptionText(this.publisher()?.description));
+  readonly descriptions = computed(() => descriptionTextsOf(this.publisher()));
 
   /** Links from the file; falls back to Discogs when only the id is known. */
   readonly links = computed(() => {

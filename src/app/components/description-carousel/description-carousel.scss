@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 80ch;
+}
+
+.text {
+  margin: 0;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.more {
+  border: none;
+  padding: 0;
+  margin-left: 4px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text-color-muted);
+  font-size: 14px;
+}
+
+// Small round pill buttons: blue by default, pink on hover
+.arrow {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-color-link);
+  color: var(--text-color-light);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--box-shadow-subtle);
+  transition: background-color 0.3s;
+
+  &:hover {
+    background: var(--text-color-link-hover);
+  }
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.source {
+  margin-left: 4px;
+}
