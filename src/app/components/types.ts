@@ -12,6 +12,8 @@ export enum SortOptions {
   city = 'city',
   publisher = 'publisher',
   releaseYear = 'releaseYear',
+  releaseDate = 'releaseDate',
+  popularity = 'popularity',
 }
 
 export enum FilterOptions {

@@ -12,6 +12,8 @@ export const SORT_OPTION_ITEMS: SortOptionItem[] = [
   { value: SortOptions.addedDate, label: 'Added' },
   { value: SortOptions.lastPlayedDate, label: 'Played' },
   { value: SortOptions.releaseYear, label: 'Jahr' },
+  { value: SortOptions.releaseDate, label: 'Veröffentlichung' },
+  { value: SortOptions.popularity, label: 'Popularität' },
   // { value: SortOptions.artist, label: 'Artist' },
   // { value: SortOptions.title, label: 'Titel' },
   // { value: SortOptions.genre, label: 'Genre' },
