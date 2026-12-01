@@ -4,7 +4,7 @@ import { DescriptionCarousel } from './description-carousel';
 
 describe('DescriptionCarousel', () => {
   let fixture: ComponentFixture<DescriptionCarousel>;
-  const long = 'word '.repeat(100).trim(); // 499 characters
+  const long = 'word '.repeat(200).trim(); // 999 characters
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DescriptionCarousel);
@@ -48,26 +48,42 @@ describe('DescriptionCarousel', () => {
     expect(el().querySelector('.more')?.textContent?.trim()).toBe('Weniger');
   });
 
-  it('steps through the texts with the arrows and collapses again', () => {
+  it('steps through the texts with the arrows and keeps them expanded', () => {
+    const long2 = 'other '.repeat(150).trim();
     show([
       { source: 'wikipedia', text: long },
       { source: 'discogs', text: 'Second.' },
-      { source: 'lastfm', text: 'Third.' },
+      { source: 'lastfm', text: long2 },
     ]);
     expect(el().querySelector('.count')?.textContent?.trim()).toBe('1 / 3');
     click('.more');
+    expect(el().querySelector('.full')).not.toBeNull();
 
     click('.arrow', 1);
     expect(el().textContent).toContain('Second.');
     expect(source()).toBe('Quelle: Discogs');
-
-    click('.arrow', 0);
-    click('.arrow', 0);
-    expect(el().textContent).toContain('Third.');
-    expect(el().querySelector('.count')?.textContent?.trim()).toBe('3 / 3');
+    // short text: shown in full, nothing to collapse
+    expect(el().querySelector('.more')).toBeNull();
 
     click('.arrow', 1);
+    expect(el().querySelector('.count')?.textContent?.trim()).toBe('3 / 3');
+    expect(el().querySelector('.full')?.textContent).toContain(long2);
+    expect(el().querySelector('.more')?.textContent?.trim()).toBe('Weniger');
+
+    click('.more');
+    click('.arrow', 1);
+    expect(el().querySelector('.count')?.textContent?.trim()).toBe('1 / 3');
+    expect(el().querySelector('.full')).toBeNull();
     expect(el().querySelector('.text')?.textContent).toContain('…');
+  });
+
+  it('collapses again when the texts of another artist arrive', () => {
+    show([{ source: 'wikipedia', text: long }]);
+    click('.more');
+    expect(el().querySelector('.full')).not.toBeNull();
+
+    show([{ source: 'discogs', text: long + ' new' }]);
+    expect(el().querySelector('.full')).toBeNull();
   });
 
   it('names language, license and links the source page', () => {

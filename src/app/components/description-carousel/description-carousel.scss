@@ -14,6 +14,14 @@
   line-height: 1.4;
 }
 
+// Height changes are animated from the component (Web Animations), so this only clips them.
+.text-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
 // Full text: scrolls inside the box so long Wikipedia articles don't push the tiles away
 .full {
   display: flex;
