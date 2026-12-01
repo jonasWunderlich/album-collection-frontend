@@ -12,7 +12,7 @@ import {
 import { DescriptionText, plainText, textBlocks } from '../../shared/info-entry';
 
 /** Texts longer than this are cut and can be expanded with "Weiterlesen". */
-export const DESCRIPTION_PREVIEW_LENGTH = 320;
+export const DESCRIPTION_PREVIEW_LENGTH = 600;
 
 /** Cuts a text at the last word boundary before `length`. */
 function preview(text: string, length: number): string {

@@ -4,7 +4,7 @@ import { DescriptionCarousel } from './description-carousel';
 
 describe('DescriptionCarousel', () => {
   let fixture: ComponentFixture<DescriptionCarousel>;
-  const long = 'word '.repeat(100).trim(); // 499 characters
+  const long = 'word '.repeat(200).trim(); // 999 characters
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DescriptionCarousel);
@@ -49,7 +49,7 @@ describe('DescriptionCarousel', () => {
   });
 
   it('steps through the texts with the arrows and keeps them expanded', () => {
-    const long2 = 'other '.repeat(80).trim();
+    const long2 = 'other '.repeat(150).trim();
     show([
       { source: 'wikipedia', text: long },
       { source: 'discogs', text: 'Second.' },
