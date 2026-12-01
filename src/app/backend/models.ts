@@ -40,3 +40,29 @@ export interface AlbumArtist {
   >;
   [key: string]: unknown;
 }
+
+/** Query params accepted by GET /publisher; `discogsId` wins over `name`. */
+export type PublisherQuery = AlbumArtistQuery;
+
+/**
+ * An entry of the backend's publisher.json (a label), returned unchanged and only documented
+ * as a plain object. Fields as known from the file; all optional, many may be null.
+ */
+export interface Publisher {
+  name?: string;
+  discogsId?: string | number;
+  type?: string | null;
+  country?: string | null;
+  description?: string | Record<string, unknown> | null;
+  parentLabel?: string | null;
+  sublabels?: (string | { name?: string })[];
+  genres?: string[];
+  styles?: string[];
+  links?: { portal?: string; url?: string }[];
+  firstYear?: string | number | null;
+  myRating?: number | null;
+  myRatedAlbums?: number | null;
+  communityRating?: number | null;
+  communityVotes?: number | null;
+  [key: string]: unknown;
+}
