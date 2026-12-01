@@ -26,8 +26,9 @@ When the backend API changes:
 
 ```bash
 # in the backend: mvn package   (writes target/generated-docs/openapi.json)
-npm run api:update               # copies ../Quarkus/target/generated-docs/openapi.json and regenerates the types
-npm run api:update -- <path>     # same, from another location
+npm run backend:update           # copies ../Quarkus/target/generated-docs/openapi.json and regenerates the types
+npm run backend:update -- <path> # same, from another location
+npm run backend:types            # only regenerates the types from openapi/openapi.json
 ```
 
 The backend URL comes from `src/environments/environment.ts` (production) and
