@@ -1,8 +1,17 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { AlbumApi } from '../../backend';
-import { descriptionTextsOf, imageUrlOf, namesOf } from '../../shared/description-text';
+import {
+  descriptionTextsOf,
+  featuredLinksOf,
+  imageUrlOf,
+  namesOf,
+  taglineOf,
+  tagsOf,
+  yearsOf,
+} from '../../shared/info-entry';
 import { AlbumTileFilterLink } from '../album-tile-filter-link/album-tile-filter-link';
 import { DescriptionCarousel } from '../description-carousel/description-carousel';
+import { InfoTags } from '../info-tags/info-tags';
 
 /**
  * Short summary of a publisher (label), shown above the tiles while the publisher filter is set.
@@ -11,7 +20,7 @@ import { DescriptionCarousel } from '../description-carousel/description-carouse
  */
 @Component({
   selector: 'app-publisher-summary',
-  imports: [AlbumTileFilterLink, DescriptionCarousel],
+  imports: [AlbumTileFilterLink, DescriptionCarousel, InfoTags],
   templateUrl: './publisher-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -30,14 +39,20 @@ export class PublisherSummary {
     this.publisherResource.hasValue() ? this.publisherResource.value() : undefined,
   );
 
-  /** e.g. "Germany · since 1992". */
+  /** e.g. "Original Production · Wandsworth · since 1980 · LC 05807". */
   readonly meta = computed(() => {
     const publisher = this.publisher();
-    const since = publisher?.firstYear ? `since ${publisher.firstYear}` : undefined;
-    return [publisher?.type, publisher?.country, since].filter(Boolean).join(' · ');
+    return [
+      publisher?.type,
+      publisher?.area || publisher?.country,
+      yearsOf(publisher?.founded ?? publisher?.firstYear, publisher?.dissolved),
+      publisher?.labelCode,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   });
 
-  readonly sublabels = computed(() => namesOf(this.publisher()?.sublabels));
+  readonly tagline = computed(() => taglineOf(this.publisher()?.description));
 
   readonly imageUrl = computed(() => imageUrlOf(this.publisher()));
 
@@ -47,20 +62,11 @@ export class PublisherSummary {
     computation: () => false,
   });
 
-  readonly descriptions = computed(() => descriptionTextsOf(this.publisher()));
+  readonly links = computed(() => featuredLinksOf(this.publisher(), 'label'));
 
-  /** Links from the file; falls back to Discogs when only the id is known. */
-  readonly links = computed(() => {
-    const publisher = this.publisher();
-    const links = (publisher?.links ?? [])
-      .filter(link => !!link?.url)
-      .map(link => ({ label: link.portal || 'Link', url: link.url! }));
-    if (!links.length && publisher?.discogsId) {
-      links.push({
-        label: 'discogs',
-        url: `https://www.discogs.com/label/${publisher.discogsId}`,
-      });
-    }
-    return links;
-  });
+  readonly tags = computed(() => tagsOf(this.publisher()));
+
+  readonly sublabels = computed(() => namesOf(this.publisher()?.sublabels));
+
+  readonly descriptions = computed(() => descriptionTextsOf(this.publisher()));
 }

@@ -12,7 +12,25 @@
 .text {
   margin: 0;
   line-height: 1.4;
-  white-space: pre-line;
+}
+
+// Full text: scrolls inside the box so long Wikipedia articles don't push the tiles away
+.full {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.heading {
+  margin: 8px 0 0;
+  font-size: 1em;
+}
+
+.full + .more {
+  align-self: flex-start;
 }
 
 .more {

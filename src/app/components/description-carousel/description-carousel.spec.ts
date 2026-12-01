@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DescriptionText } from '../../shared/info-entry';
 import { DescriptionCarousel } from './description-carousel';
 
 describe('DescriptionCarousel', () => {
@@ -13,9 +14,13 @@ describe('DescriptionCarousel', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  function show(texts: { source: string; text: string }[]) {
+  function show(texts: DescriptionText[]) {
     fixture.componentRef.setInput('texts', texts);
     fixture.detectChanges();
+  }
+
+  function source(): string {
+    return (el().querySelector('.source')?.textContent ?? '').replace(/\s+/g, ' ').trim();
   }
 
   function click(selector: string, index = 0) {
@@ -26,7 +31,7 @@ describe('DescriptionCarousel', () => {
   it('shows a short text in full with its source and without arrows', () => {
     show([{ source: 'wikipedia', text: 'Short text.' }]);
     expect(el().querySelector('.text')?.textContent?.trim()).toBe('Short text.');
-    expect(el().textContent).toContain('Quelle: wikipedia');
+    expect(source()).toBe('Quelle: Wikipedia');
     expect(el().querySelector('.arrow')).toBeNull();
     expect(el().querySelector('.more')).toBeNull();
   });
@@ -54,7 +59,7 @@ describe('DescriptionCarousel', () => {
 
     click('.arrow', 1);
     expect(el().textContent).toContain('Second.');
-    expect(el().textContent).toContain('Quelle: discogs');
+    expect(source()).toBe('Quelle: Discogs');
 
     click('.arrow', 0);
     click('.arrow', 0);
@@ -63,5 +68,35 @@ describe('DescriptionCarousel', () => {
 
     click('.arrow', 1);
     expect(el().querySelector('.text')?.textContent).toContain('…');
+  });
+
+  it('names language, license and links the source page', () => {
+    show([
+      {
+        source: 'wikipedia',
+        lang: 'de',
+        url: 'https://de.wikipedia.org/wiki/4AD',
+        license: 'CC BY-SA 4.0',
+        text: 'Kurz.',
+      },
+    ]);
+    expect(source()).toBe('Quelle: Wikipedia (de) · CC BY-SA 4.0');
+    expect(el().querySelector<HTMLAnchorElement>('.source a')?.href).toBe(
+      'https://de.wikipedia.org/wiki/4AD',
+    );
+  });
+
+  it('shows Wikipedia headings as headings and leaves them out of the preview', () => {
+    const text = `Intro ${long}\n\n\n== Geschichte ==\n\n=== Gründung ===\nErster Absatz.`;
+    show([{ source: 'wikipedia', text }]);
+    expect(el().querySelector('.text')?.textContent).not.toContain('==');
+
+    click('.more');
+    const headings = [...el().querySelectorAll('.heading')].map(h =>
+      h.textContent?.trim(),
+    );
+    expect(headings).toEqual(['Geschichte', 'Gründung']);
+    expect(el().querySelectorAll('.full .text').length).toBe(2);
+    expect(el().textContent).not.toContain('==');
   });
 });

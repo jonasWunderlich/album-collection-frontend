@@ -1,5 +1,5 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
-import { DescriptionText } from '../../shared/description-text';
+import { DescriptionText, plainText, textBlocks } from '../../shared/info-entry';
 
 /** Texts longer than this are cut and can be expanded with "Weiterlesen". */
 export const DESCRIPTION_PREVIEW_LENGTH = 320;
@@ -17,9 +17,18 @@ function preview(text: string, length: number): string {
   );
 }
 
+const PORTAL_NAMES: Record<string, string> = {
+  wikipedia: 'Wikipedia',
+  discogs: 'Discogs',
+  musicbrainz: 'MusicBrainz',
+  allmusic: 'AllMusic',
+  lastfm: 'Last.fm',
+};
+
 /**
  * Shows one of several description texts with its source. Starts with the first (= longest)
- * text; arrows step through the others. Long texts are cut and expand on "Weiterlesen".
+ * text; arrows step through the others. Long texts are cut and expand on "Weiterlesen", with
+ * paragraphs and Wikipedia section headings ("== … ==") kept.
  */
 @Component({
   selector: 'app-description-carousel',
@@ -38,13 +47,20 @@ export class DescriptionCarousel {
 
   readonly current = computed(() => this.texts()[this.index()]);
 
-  readonly isLong = computed(
-    () => (this.current()?.text.length ?? 0) > this.previewLength(),
-  );
+  private readonly plain = computed(() => plainText(this.current()?.text ?? ''));
 
-  readonly shownText = computed(() => {
-    const text = this.current()?.text ?? '';
-    return this.expanded() ? text : preview(text, this.previewLength());
+  readonly isLong = computed(() => this.plain().length > this.previewLength());
+
+  readonly previewText = computed(() => preview(this.plain(), this.previewLength()));
+
+  readonly blocks = computed(() => textBlocks(this.current()?.text ?? ''));
+
+  /** e.g. "Wikipedia (de)". */
+  readonly sourceLabel = computed(() => {
+    const current = this.current();
+    if (!current?.source) return '';
+    const name = PORTAL_NAMES[current.source] ?? current.source;
+    return current.lang ? `${name} (${current.lang})` : name;
   });
 
   step(delta: number): void {

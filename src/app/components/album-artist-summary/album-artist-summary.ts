@@ -1,8 +1,18 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { AlbumApi } from '../../backend';
-import { descriptionTextsOf, imageUrlOf, namesOf } from '../../shared/description-text';
+import {
+  descriptionTextsOf,
+  featuredLinksOf,
+  imageUrlOf,
+  lifeOf,
+  namesOf,
+  taglineOf,
+  tagsOf,
+  yearsOf,
+} from '../../shared/info-entry';
 import { AlbumTileFilterLink } from '../album-tile-filter-link/album-tile-filter-link';
 import { DescriptionCarousel } from '../description-carousel/description-carousel';
+import { InfoTags } from '../info-tags/info-tags';
 
 /**
  * Short summary of an album artist, shown above the tiles while the albumArtist filter is set.
@@ -11,7 +21,7 @@ import { DescriptionCarousel } from '../description-carousel/description-carouse
  */
 @Component({
   selector: 'app-album-artist-summary',
-  imports: [AlbumTileFilterLink, DescriptionCarousel],
+  imports: [AlbumTileFilterLink, DescriptionCarousel, InfoTags],
   templateUrl: './album-artist-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -30,11 +40,18 @@ export class AlbumArtistSummary {
     this.artistResource.hasValue() ? this.artistResource.value() : undefined,
   );
 
-  /** e.g. "Group · Germany". */
+  /** e.g. "Group · London, United Kingdom · since 1962" or "Person · Calgary, United States · born 1987". */
   readonly meta = computed(() => {
     const artist = this.artist();
-    return [artist?.type, artist?.country].filter(Boolean).join(' · ');
+    const place = [artist?.foundedIn, artist?.area || artist?.country]
+      .filter(Boolean)
+      .join(', ');
+    const years =
+      lifeOf(artist?.born, artist?.died) ?? yearsOf(artist?.founded, artist?.dissolved);
+    return [artist?.type, place, years].filter(Boolean).join(' · ');
   });
+
+  readonly tagline = computed(() => taglineOf(this.artist()?.description));
 
   readonly imageUrl = computed(() => imageUrlOf(this.artist()));
 
@@ -44,18 +61,20 @@ export class AlbumArtistSummary {
     computation: () => false,
   });
 
+  readonly links = computed(() => featuredLinksOf(this.artist(), 'artist'));
+
+  readonly tags = computed(() => tagsOf(this.artist()));
+
   readonly descriptions = computed(() => descriptionTextsOf(this.artist()));
 
   readonly members = computed(() => namesOf(this.artist()?.members));
 
+  readonly memberOf = computed(() => namesOf(this.artist()?.memberOf));
+
+  /** Ratings per source (older format: { "musicbrainz": { average, votes } }). */
   readonly communityRatings = computed(() =>
     Object.entries(this.artist()?.communityRatings ?? {})
       .filter(([, rating]) => typeof rating?.average === 'number')
       .map(([source, rating]) => ({ source, ...rating })),
   );
-
-  readonly discogsUrl = computed(() => {
-    const id = this.artist()?.discogsId;
-    return id ? `https://www.discogs.com/artist/${id}` : undefined;
-  });
 }

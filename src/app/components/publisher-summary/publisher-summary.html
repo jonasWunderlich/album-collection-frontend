@@ -8,13 +8,21 @@
     <div class="body">
       <header class="head">
         <h2 class="name">{{ publisher.name ?? name() }}</h2>
-        @if (meta(); as meta) {
-          <span class="meta">{{ meta }}</span>
-        }
-        @for (link of links(); track link.url) {
-          <a class="external" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
+        @if (tagline(); as tagline) {
+          <span class="meta tagline">{{ tagline }}</span>
         }
       </header>
+
+      @if (meta() || links().length) {
+        <div class="head">
+          @if (meta(); as meta) {
+            <span class="meta">{{ meta }}</span>
+          }
+          @for (link of links(); track link.url) {
+            <a class="external" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
+          }
+        </div>
+      }
 
       @if (typeof publisher.myRating === 'number' || typeof publisher.communityRating === 'number') {
         <div class="stats">
@@ -37,19 +45,8 @@
         </div>
       }
 
-      @if (publisher.genres?.length || publisher.styles?.length) {
-        <div class="tags">
-          @for (genre of publisher.genres; track genre) {
-            <app-album-tile-filter-link class="tag genre" filter="genre" [value]="genre" [noUnderline]="true">{{
-              genre
-            }}</app-album-tile-filter-link>
-          }
-          @for (style of publisher.styles; track style) {
-            <app-album-tile-filter-link class="tag" filter="style" [value]="style" [noUnderline]="true">{{
-              style
-            }}</app-album-tile-filter-link>
-          }
-        </div>
+      @if (tags().length) {
+        <app-info-tags [tags]="tags()" />
       }
 
       @if (publisher.parentLabel) {
