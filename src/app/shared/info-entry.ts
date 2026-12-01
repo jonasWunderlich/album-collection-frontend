@@ -92,12 +92,17 @@ function linksOf(entry: Entry): { portal: string; url: string }[] {
 }
 
 /**
- * Image of an entry: `imageUrl` or `image`, a Discogs style `images` list (primary first),
+ * Image of an entry: `imageUrl` (or `image` if it is a full URL), a Discogs style `images` list (primary first),
  * otherwise the Wikimedia Commons file from the links.
  */
 export function imageUrlOf(entry: Entry | undefined): string | undefined {
   if (!entry) return undefined;
-  const direct = str(entry['imageUrl']) ?? str(entry['image']);
+  // `image` usually holds a path inside the data pipeline ("entities/…/discogs-2.webp") that the
+  // frontend can't load, so it only counts when it is a full URL.
+  const imageField = str(entry['image']);
+  const direct =
+    str(entry['imageUrl']) ??
+    (imageField && /^https?:\/\//.test(imageField) ? imageField : undefined);
   if (direct) return direct;
 
   const images = Array.isArray(entry['images']) ? entry['images'].filter(isObject) : [];

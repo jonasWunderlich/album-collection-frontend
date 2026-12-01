@@ -72,6 +72,17 @@ describe('info-entry helpers', () => {
       'https://commons.wikimedia.org/wiki/Special:FilePath/Stones_montage.jpg?width=320',
     );
     expect(imageUrlOf({ imageUrl: '', image: '' })).toBeUndefined();
+    expect(
+      imageUrlOf({
+        image: 'entities/publisher/0-9/4a/4ad/images/discogs-2.webp',
+        imageUrl: 'https://i.discogs.com/2xCf/L-634.jpeg',
+      }),
+    ).toBe('https://i.discogs.com/2xCf/L-634.jpeg');
+    expect(
+      imageUrlOf({
+        image: 'entities/albumArtist/s/sa/sarah-davachi/images/wikidata-1.webp',
+      }),
+    ).toBeUndefined();
   });
 
   it('picks one link per featured portal, German Wikipedia first', () => {
