@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "prestart": "node scripts/ensure-password-config.mjs",
+    "prestart": "node scripts/ensure-password-config.mjs && npm run api:generate",
     "start": "ng serve",
     "prebuild": "node scripts/ensure-password-config.mjs",
     "build": "ng build",
