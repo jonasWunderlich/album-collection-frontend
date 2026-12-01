@@ -5,6 +5,9 @@
 @if (albumArtistFilter(); as albumArtist) {
   <app-album-artist-summary [name]="albumArtist" />
 }
+@if (publisherFilter(); as publisher) {
+  <app-publisher-summary [name]="publisher" />
+}
 
 <div class="grid-container">
   @if (showList()) {

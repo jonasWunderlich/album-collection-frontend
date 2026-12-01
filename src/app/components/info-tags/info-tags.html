@@ -1,0 +1,15 @@
+@for (tag of shown(); track tag.value) {
+  <app-album-tile-filter-link
+    class="tag"
+    [class.genre]="tag.genre"
+    [filter]="tag.genre ? 'genre' : 'style'"
+    [value]="tag.value"
+    [noUnderline]="true"
+    >{{ tag.label }}</app-album-tile-filter-link
+  >
+}
+@if (hiddenCount() > 0) {
+  <button type="button" class="link-btn toggle" (click)="showAll.set(true)">+{{ hiddenCount() }} mehr</button>
+} @else if (showAll() && tags().length > limit()) {
+  <button type="button" class="link-btn toggle" (click)="showAll.set(false)">weniger</button>
+}

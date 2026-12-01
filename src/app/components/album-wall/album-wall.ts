@@ -18,6 +18,7 @@ import { AlbumListItem } from '../album-list-item/album-list-item';
 import { AlbumTile } from '../album-tile/album-tile';
 import { ControlsRow } from '../controls-row/controls-row';
 import { Nav } from '../nav/nav';
+import { PublisherSummary } from '../publisher-summary/publisher-summary';
 import { ScrollTopButton } from '../scroll-top-button/scroll-top-button';
 
 /** Load the next page when the user is this close (px) to the end of the page. */
@@ -30,6 +31,7 @@ const SCROLL_THRESHOLD = 500;
     AlbumTile,
     ControlsRow,
     Nav,
+    PublisherSummary,
     ScrollTopButton,
     AlbumListItem,
   ],
@@ -90,6 +92,9 @@ export class AlbumWall {
 
   /** Set while the wall shows one album artist; the summary above the tiles loads its details. */
   readonly albumArtistFilter = computed(() => this.filterParams().albumArtist);
+
+  /** Set while the wall shows one label; the summary above the tiles loads its details. */
+  readonly publisherFilter = computed(() => this.filterParams().publisher);
 
   readonly isLastPage = computed(() => {
     if (!this.pageResource.hasValue()) {

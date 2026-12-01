@@ -5,6 +5,8 @@ import {
   AlbumArtistQuery,
   AlbumQueryParams,
   PagedResponseAlbum,
+  Publisher,
+  PublisherQuery,
   YearsAndDecadesResponse,
 } from './models';
 
@@ -58,6 +60,21 @@ export class AlbumApi {
       const q = query();
       return q?.discogsId || q?.name
         ? { url: '/albumArtist', params: definedParams(q) }
+        : undefined;
+    });
+  }
+
+  /**
+   * Details of one publisher/label (GET /publisher), looked up by `discogsId` if given,
+   * otherwise by `name`. Idle while `query` returns `undefined`; unknown labels end in a 404.
+   */
+  publisher(
+    query: () => PublisherQuery | undefined,
+  ): HttpResourceRef<Publisher | undefined> {
+    return httpResource<Publisher>(() => {
+      const q = query();
+      return q?.discogsId || q?.name
+        ? { url: '/publisher', params: definedParams(q) }
         : undefined;
     });
   }

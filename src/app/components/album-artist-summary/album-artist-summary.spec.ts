@@ -90,4 +90,85 @@ describe('AlbumArtistSummary', () => {
 
     expect(fixture.nativeElement.querySelector('.summary')).toBeNull();
   });
+
+  it('shows the image from the data and hides it when it fails to load', async () => {
+    fixture.componentRef.setInput('name', 'X');
+    TestBed.tick();
+    http
+      .expectOne(r => r.url === '/albumArtist')
+      .flush({
+        name: 'X',
+        images: [
+          { type: 'secondary', uri: 'https://img/2.jpg' },
+          { type: 'primary', uri: 'https://img/1.jpg' },
+        ],
+      });
+    await settle();
+
+    const img = fixture.nativeElement.querySelector('img.portrait') as HTMLImageElement;
+    expect(img.getAttribute('src')).toBe('https://img/1.jpg');
+
+    img.dispatchEvent(new Event('error'));
+    TestBed.tick();
+    expect(fixture.nativeElement.querySelector('img.portrait')).toBeNull();
+  });
+
+  it('shows no image when the data has none', async () => {
+    fixture.componentRef.setInput('name', 'X');
+    TestBed.tick();
+    http.expectOne(r => r.url === '/albumArtist').flush({ name: 'X' });
+    await settle();
+
+    expect(fixture.nativeElement.querySelector('.summary')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('img.portrait')).toBeNull();
+  });
+
+  it('shows a person with tagline, life years, featured links and the longest about text', async () => {
+    fixture.componentRef.setInput('name', 'Sarah Davachi');
+    TestBed.tick();
+    http
+      .expectOne(r => r.url === '/albumArtist')
+      .flush({
+        name: 'Sarah Davachi',
+        type: 'Person',
+        description: { en: 'musician', de: 'kanadische Komponistin' },
+        area: 'United States',
+        foundedIn: 'Calgary',
+        founded: '',
+        born: '1987',
+        memberOf: ['Some Group (2)'],
+        imageUrl: 'https://img/davachi.jpg',
+        bandcamp: 'https://sarahdavachi.bandcamp.com/',
+        links: [
+          { portal: 'wikipedia', url: 'https://en.wikipedia.org/wiki/Sarah_Davachi' },
+          { portal: 'wikipedia', url: 'https://de.wikipedia.org/wiki/Sarah_Davachi' },
+          { portal: 'spotify', url: 'https://open.spotify.com/artist/x' },
+        ],
+        about: [
+          { portal: 'discogs', lang: 'en', text: 'Short Discogs text.', license: 'CC0' },
+          {
+            portal: 'wikipedia',
+            lang: 'en',
+            text: 'Longer Wikipedia text about her.',
+            license: 'CC BY-SA 4.0',
+          },
+        ],
+        communityRating: 7.9,
+        communityVotes: 210,
+      });
+    await settle();
+
+    expect(text()).toContain('kanadische Komponistin');
+    expect(text()).toContain('Person · Calgary, United States · born 1987');
+    expect(text()).toContain('community 7.9');
+    expect(text().replace(/\s+/g, ' ')).toMatch(/Member of: ?Some Group/);
+    expect(text()).toContain('Longer Wikipedia text about her.');
+    expect(fixture.nativeElement.querySelector('img.portrait').getAttribute('src')).toBe(
+      'https://img/davachi.jpg',
+    );
+    const links = [...fixture.nativeElement.querySelectorAll('a.external')].map(
+      (a: HTMLAnchorElement) => a.textContent?.trim(),
+    );
+    expect(links).toEqual(['Wikipedia ↗', 'Bandcamp ↗']);
+  });
 });

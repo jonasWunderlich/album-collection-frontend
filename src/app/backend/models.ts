@@ -17,6 +17,16 @@ export interface AlbumArtistQuery {
   discogsId?: string | number;
 }
 
+/** A longer text about an artist or label as stored in the `about` list. */
+export interface AboutText {
+  portal?: string;
+  lang?: string;
+  title?: string;
+  url?: string;
+  text?: string;
+  license?: string;
+}
+
 /**
  * An entry of the backend's albumArtists.json. The backend returns it unchanged and only
  * documents it as a plain object, so these are the fields known from the file; all optional.
@@ -25,9 +35,27 @@ export interface AlbumArtist {
   name?: string;
   discogsId?: string | number;
   type?: string;
+  /** Country code, e.g. "GB". */
   country?: string;
-  /** Free text, or texts per source/language. */
-  description?: string | Record<string, unknown>;
+  /** Country or region in words, e.g. "United Kingdom". */
+  area?: string;
+  foundedIn?: string;
+  born?: string;
+  died?: string;
+  memberOf?: (string | { name?: string })[];
+  founded?: string;
+  dissolved?: string;
+  /** Short description per language, e.g. { "en": "British rock band", "de": "englische Rockband" }. */
+  description?: string | Record<string, string>;
+  /** Longer texts (Wikipedia, Discogs, …) with their source. */
+  about?: AboutText[];
+  image?: string;
+  imageUrl?: string;
+  website?: string;
+  bandcamp?: string;
+  links?: { portal?: string; url?: string }[];
+  communityRating?: number | null;
+  communityVotes?: number | null;
   members?: (string | { name?: string })[];
   genres?: string[];
   styles?: string[];
@@ -38,5 +66,40 @@ export interface AlbumArtist {
     string,
     { average?: number; votes?: number; albums?: number }
   >;
+  [key: string]: unknown;
+}
+
+/** Query params accepted by GET /publisher; `discogsId` wins over `name`. */
+export type PublisherQuery = AlbumArtistQuery;
+
+/**
+ * An entry of the backend's publisher.json (a label), returned unchanged and only documented
+ * as a plain object. Fields as known from the file; all optional, many may be null.
+ */
+export interface Publisher {
+  name?: string;
+  discogsId?: string | number;
+  type?: string | null;
+  country?: string | null;
+  description?: string | Record<string, string> | null;
+  about?: AboutText[];
+  image?: string;
+  imageUrl?: string;
+  website?: string;
+  area?: string | null;
+  founded?: string | null;
+  dissolved?: string | null;
+  labelCode?: string;
+  bandcamp?: string;
+  parentLabel?: string | null;
+  sublabels?: (string | { name?: string })[];
+  genres?: string[];
+  styles?: string[];
+  links?: { portal?: string; url?: string }[];
+  firstYear?: string | number | null;
+  myRating?: number | null;
+  myRatedAlbums?: number | null;
+  communityRating?: number | null;
+  communityVotes?: number | null;
   [key: string]: unknown;
 }

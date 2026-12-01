@@ -1,0 +1,45 @@
+@if (current(); as current) {
+  <div class="description">
+    @if (expanded()) {
+      <div class="full">
+        @for (block of blocks(); track $index) {
+          @if (block.heading) {
+            <h4 class="heading">{{ block.text }}</h4>
+          } @else {
+            <p class="text">{{ block.text }}</p>
+          }
+        }
+      </div>
+      <button type="button" class="link-btn more" (click)="expanded.set(false)" aria-expanded="true">Weniger</button>
+    } @else {
+      <p class="text">
+        {{ previewText() }}
+        @if (isLong()) {
+          <button type="button" class="link-btn more" (click)="expanded.set(true)" aria-expanded="false">
+            Weiterlesen
+          </button>
+        }
+      </p>
+    }
+    <div class="footer">
+      @if (texts().length > 1) {
+        <button type="button" class="arrow" (click)="step(-1)" aria-label="Vorheriger Text">‹</button>
+        <span class="count">{{ index() + 1 }} / {{ texts().length }}</span>
+        <button type="button" class="arrow" (click)="step(1)" aria-label="Nächster Text">›</button>
+      }
+      @if (sourceLabel(); as source) {
+        <span class="source">
+          Quelle:
+          @if (current.url) {
+            <a [href]="current.url" target="_blank" rel="noopener">{{ source }}</a>
+          } @else {
+            {{ source }}
+          }
+          @if (current.license) {
+            · {{ current.license }}
+          }
+        </span>
+      }
+    </div>
+  </div>
+}

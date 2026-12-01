@@ -1,0 +1,76 @@
+@if (publisher(); as publisher) {
+  <section class="summary" aria-label="Label">
+    @if (imageUrl(); as src) {
+      @if (!imageFailed()) {
+        <img class="portrait" [src]="src" alt="" loading="lazy" (error)="imageFailed.set(true)" />
+      }
+    }
+    <div class="body">
+      <header class="head">
+        <h2 class="name">{{ publisher.name ?? name() }}</h2>
+        @if (tagline(); as tagline) {
+          <span class="meta tagline">{{ tagline }}</span>
+        }
+      </header>
+
+      @if (meta() || links().length) {
+        <div class="head">
+          @if (meta(); as meta) {
+            <span class="meta">{{ meta }}</span>
+          }
+          @for (link of links(); track link.url) {
+            <a class="external" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
+          }
+        </div>
+      }
+
+      @if (typeof publisher.myRating === 'number' || typeof publisher.communityRating === 'number') {
+        <div class="stats">
+          @if (typeof publisher.myRating === 'number') {
+            <span class="stat">
+              my rating <strong>{{ publisher.myRating }}</strong>
+              @if (typeof publisher.myRatedAlbums === 'number') {
+                <span class="muted">({{ publisher.myRatedAlbums }} rated)</span>
+              }
+            </span>
+          }
+          @if (typeof publisher.communityRating === 'number') {
+            <span class="stat">
+              community <strong>{{ publisher.communityRating }}</strong>
+              @if (typeof publisher.communityVotes === 'number') {
+                <span class="muted">({{ publisher.communityVotes }} votes)</span>
+              }
+            </span>
+          }
+        </div>
+      }
+
+      @if (tags().length) {
+        <app-info-tags [tags]="tags()" />
+      }
+
+      @if (publisher.parentLabel) {
+        <p class="members">
+          <span class="muted">Parent label:</span>
+          <app-album-tile-filter-link filter="publisher" [value]="publisher.parentLabel">{{
+            publisher.parentLabel
+          }}</app-album-tile-filter-link>
+        </p>
+      }
+
+      @if (sublabels().length) {
+        <p class="members">
+          <span class="muted">Sublabels:</span>
+          @for (sublabel of sublabels(); track sublabel; let last = $last) {
+            <app-album-tile-filter-link filter="publisher" [value]="sublabel">{{ sublabel }}</app-album-tile-filter-link
+            >{{ last ? '' : ',' }}
+          }
+        </p>
+      }
+
+      @if (descriptions().length) {
+        <app-description-carousel [texts]="descriptions()" />
+      }
+    </div>
+  </section>
+}
