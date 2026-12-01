@@ -1,4 +1,14 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  linkedSignal,
+  viewChild,
+} from '@angular/core';
 import { DescriptionText, plainText, textBlocks } from '../../shared/info-entry';
 
 /** Texts longer than this are cut and can be expanded with "Weiterlesen". */
@@ -14,6 +24,13 @@ function preview(text: string, length: number): string {
       /[\s,.;:–-]+$/,
       '',
     ) + '…'
+  );
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof matchMedia === 'function' &&
+    matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 }
 
@@ -42,8 +59,15 @@ export class DescriptionCarousel {
   /** Index of the text shown; back to the first one when the texts change. */
   readonly index = linkedSignal({ source: this.texts, computation: () => 0 });
 
-  /** Whether the current text is shown in full; collapses again on each new text. */
-  readonly expanded = linkedSignal({ source: this.index, computation: () => false });
+  /**
+   * Whether the texts are shown in full. Stays as it is while stepping through the texts of
+   * one artist or label and only collapses again when the texts change.
+   */
+  readonly expanded = linkedSignal({ source: this.texts, computation: () => false });
+
+  private readonly injector = inject(Injector);
+  private readonly textBox = viewChild<ElementRef<HTMLElement>>('textBox');
+  private readonly fullText = viewChild<ElementRef<HTMLElement>>('fullText');
 
   readonly current = computed(() => this.texts()[this.index()]);
 
@@ -63,8 +87,36 @@ export class DescriptionCarousel {
     return current.lang ? `${name} (${current.lang})` : name;
   });
 
+  toggle(): void {
+    this.animateHeight(() => this.expanded.update(expanded => !expanded));
+  }
+
   step(delta: number): void {
     const count = this.texts().length;
-    this.index.update(index => (index + delta + count) % count);
+    this.animateHeight(() => this.index.update(index => (index + delta + count) % count));
+    // A new text starts at its beginning, not where the previous one was scrolled to.
+    afterNextRender(() => this.fullText()?.nativeElement.scrollTo?.({ top: 0 }), {
+      injector: this.injector,
+    });
+  }
+
+  /** Applies `change` and lets the text box grow or shrink smoothly to its new height. */
+  private animateHeight(change: () => void): void {
+    const box = this.textBox()?.nativeElement;
+    const from = box?.offsetHeight ?? 0;
+    change();
+    if (!box || typeof box.animate !== 'function' || prefersReducedMotion()) return;
+    afterNextRender(
+      () => {
+        const to = box.offsetHeight;
+        if (from !== to) {
+          box.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+            duration: 350,
+            easing: 'ease-in-out',
+          });
+        }
+      },
+      { injector: this.injector },
+    );
   }
 }
