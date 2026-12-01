@@ -10,20 +10,15 @@
   <!-- Previous Button -->
 
   @if (filterParams().releaseYear && prevYear()) {
-    <app-album-tile-filter-link
-      filter="releaseYear"
-      [value]="prevYear()"
-      title="Records in the year before"
-      [noUnderline]="true"
-    >
+    <a (click)="setReleaseYear(prevYear())" (keydown)="setReleaseYear(prevYear())" tabindex="0">
       <app-icon><span class="rotate-180">➜</span></app-icon>
-    </app-album-tile-filter-link>
+    </a>
   }
 
   @if (filterParams().decade && prevDecade()) {
-    <app-album-tile-filter-link filter="decade" [value]="prevDecade()" [noUnderline]="true"
-      ><app-icon><span class="rotate-180">➜</span></app-icon></app-album-tile-filter-link
-    >
+    <a (click)="setDecade(prevDecade())" (keydown)="setDecade(prevDecade())" tabindex="0">
+      <app-icon><span class="rotate-180">➜</span></app-icon>
+    </a>
   }
 
   <!-- Title for Active Filter -->
@@ -91,19 +86,15 @@
   <!-- Next Button -->
 
   @if (filterParams().releaseYear && nextYear()) {
-    <app-album-tile-filter-link filter="releaseYear" [value]="nextYear()" [noUnderline]="true"
-      ><app-icon>➜</app-icon></app-album-tile-filter-link
-    >
+    <a (click)="setReleaseYear(nextYear())" (keydown)="setReleaseYear(nextYear())" tabindex="0">
+      <app-icon>➜</app-icon>
+    </a>
   }
 
   @if (filterParams().decade && nextDecade()) {
-    <app-album-tile-filter-link
-      filter="decade"
-      [value]="nextDecade()"
-      title="Records in the year after"
-      [noUnderline]="true"
-      ><app-icon>➜</app-icon></app-album-tile-filter-link
-    >
+    <a (click)="setDecade(nextDecade())" (keydown)="nextDecade()" tabindex="0">
+      <app-icon>➜</app-icon>
+    </a>
   }
 
   <button

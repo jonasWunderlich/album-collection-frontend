@@ -48,13 +48,10 @@ export class Nav {
     }
 
     const releaseYear = Number(value);
-    const sortBy =
-      releaseYear === CURRENT_YEAR ? SortOptions.addedDate : SortOptions.rating;
 
-    this.albumFilterService.replaceFilters({
+    this.albumFilterService.updateFilters({
       releaseYear,
-      sortBy,
-      sortDir: 'desc',
+      decade: undefined
     });
     this.menuHidden.set(true);
   }
@@ -64,10 +61,9 @@ export class Nav {
       return;
     }
 
-    this.albumFilterService.replaceFilters({
+    this.albumFilterService.updateFilters({
       decade: Number(decade),
-      sortBy: SortOptions.rating,
-      sortDir: 'desc',
+      releaseYear: undefined,
     });
     this.menuHidden.set(true);
   }
