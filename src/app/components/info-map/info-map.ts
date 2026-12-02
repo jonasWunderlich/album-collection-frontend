@@ -144,7 +144,16 @@ export class InfoMap {
       false,
     ];
 
+    // The OpenFreeMap/OpenStreetMap credits start collapsed behind the ⓘ button.
+    // MapLibre opens them once the attribution text arrives, so close them when the map settles.
+    const collapseAttribution = () =>
+      this.container()
+        .nativeElement.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')
+        ?.classList.remove('maplibregl-compact-show');
+    map.once('idle', collapseAttribution);
+
     map.on('load', () => {
+      collapseAttribution();
       map.setProjection({ type: this.projection() });
       const empty = { type: 'FeatureCollection' as const, features: [] };
       map.addSource(AREAS, { type: 'geojson', data: empty, promoteId: 'id' });

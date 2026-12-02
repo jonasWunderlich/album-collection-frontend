@@ -1,10 +1,13 @@
 @if (publisher(); as publisher) {
   <section class="summary" aria-label="Label">
-    @if (imageUrl(); as src) {
-      @if (!imageFailed()) {
-        <img class="portrait" [src]="src" alt="" loading="lazy" (error)="imageFailed.set(true)" />
+    <div class="aside">
+      @if (imageUrl(); as src) {
+        @if (!imageFailed()) {
+          <img class="portrait" [src]="src" alt="" loading="lazy" (error)="imageFailed.set(true)" />
+        }
       }
-    }
+      <app-place-map [city]="publisher.area" [country]="publisher.country" />
+    </div>
     <div class="body">
       <header class="head">
         <h2 class="name">{{ publisher.name ?? name() }}</h2>
@@ -67,8 +70,6 @@
           }
         </p>
       }
-
-      <app-place-map [city]="publisher.area" [country]="publisher.country" />
 
       @if (descriptions().length) {
         <app-description-carousel [texts]="descriptions()" />
