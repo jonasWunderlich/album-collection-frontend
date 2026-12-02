@@ -20,10 +20,14 @@ import {
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { InfoMap, MapArea, MapBounds, MapMarker } from '../../../ui/info-map/info-map';
 import { AlbumFilterService } from '../../filter/album-filter-service';
-import { SortOptions } from '../../filter/types';
 import { InfoDecades } from '../parts/info-decades/info-decades';
 import { InfoRanking } from '../parts/info-ranking/info-ranking';
 import { InfoTags } from '../parts/info-tags/info-tags';
+
+/** Whether a filter key has a category box of its own. */
+export function isCategoryKind(key: string): key is CategoryKind {
+  return key in KIND_LABELS;
+}
 
 const KIND_LABELS: Record<CategoryKind, string> = {
   genre: 'Genre',
@@ -229,12 +233,8 @@ export class CategorySummary {
     () => ({ city: 11, country: 6, genre: 5, style: 5 })[this.kind()],
   );
 
-  /** A click on a city on the map shows that city. */
+  /** A click on a city on the map adds that city to the filters (see LINK_BEHAVIOR.map). */
   showCity(city: string): void {
-    this.albumFilterService.replaceFilters({
-      city,
-      sortBy: SortOptions.releaseYear,
-      sortDir: 'desc',
-    });
+    this.albumFilterService.follow('map', { city });
   }
 }

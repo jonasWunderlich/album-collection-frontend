@@ -1,0 +1,80 @@
+// Fixed in the bottom right corner. The scroll-top slot on the right always takes its
+// space, so the other buttons don't move when it appears.
+:host {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.round-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--text-color-link);
+  color: var(--text-color-light);
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: var(--box-shadow-subtle);
+  transition:
+    background 0.3s,
+    color 0.3s,
+    transform 0.3s;
+
+  &:hover {
+    background: var(--text-color-link-hover);
+    color: var(--text-color-light);
+    transform: scale(1.1);
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+}
+
+// Info toggle: yellow while infos are shown, red while hidden
+.info-toggle {
+  background: var(--text-color-link-active);
+
+  &.info-on {
+    background: var(--color-highlight);
+    color: var(--text-color-dark);
+  }
+
+  &:hover {
+    background: var(--text-color-link-hover);
+    color: var(--text-color-light);
+  }
+}
+
+// The list doesn't work on small screens.
+@media (max-width: 768px) {
+  .list-toggle {
+    display: none;
+  }
+}
+
+.button-enter {
+  animation: button-in 0.25s ease-out;
+}
+
+.button-leave {
+  animation: button-in 0.2s ease-in reverse forwards;
+}
+
+@keyframes button-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}

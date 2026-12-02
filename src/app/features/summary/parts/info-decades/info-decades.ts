@@ -18,13 +18,9 @@ export class InfoDecades {
 
   readonly bars = computed(() => decadeBarsOf(this.decades()));
 
-  readonly activeDecade = computed(
-    () => this.albumFilterService.parsedQueryParams().decade,
-  );
+  readonly activeDecade = computed(() => this.albumFilterService.filter().decade);
 
   toggleDecade(decade: number): void {
-    this.albumFilterService.updateFilters({
-      decade: this.activeDecade() === decade ? undefined : decade,
-    });
+    this.albumFilterService.toggleDecade(decade);
   }
 }

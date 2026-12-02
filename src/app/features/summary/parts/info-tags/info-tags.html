@@ -2,13 +2,13 @@
   <span class="label">{{ label }}:</span>
 }
 @for (tag of shown(); track tag.value) {
-  <app-album-tile-filter-link
+  <a
     class="tag"
     [class.genre]="tag.genre"
-    [filter]="tag.genre ? 'genre' : 'style'"
+    [appFilterLink]="tag.genre ? 'genre' : 'style'"
     [value]="tag.value"
-    [noUnderline]="true"
-    >{{ tag.label }}</app-album-tile-filter-link
+    context="summary"
+    >{{ tag.label }}</a
   >
 }
 @if (hiddenCount() > 0) {

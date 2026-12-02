@@ -1,58 +1,22 @@
-<app-sort-chip [hiddenOptions]="filters().releaseYear ? [SortOptions.releaseYear] : []" />
+<app-sort-chip [hiddenOptions]="hiddenSortOptions()" />
 <app-rating-chip />
-
+<app-period-chip />
 <app-filter-chip />
-
-<button
-  type="button"
-  class="filter-button show-list"
-  [attr.aria-label]="showList() ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen'"
-  [title]="showList() ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen'"
-  (click)="showList.set(!showList())"
->
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    @if (showList()) {
-      <!-- tile icon: switch back to the wall -->
-      <rect x="4" y="4" width="7" height="7" rx="1" />
-      <rect x="13" y="4" width="7" height="7" rx="1" />
-      <rect x="4" y="13" width="7" height="7" rx="1" />
-      <rect x="13" y="13" width="7" height="7" rx="1" />
-    } @else {
-      <!-- list icon -->
-      <rect x="4" y="5" width="16" height="2.5" rx="1" />
-      <rect x="4" y="10.75" width="16" height="2.5" rx="1" />
-      <rect x="4" y="16.5" width="16" height="2.5" rx="1" />
-    }
-  </svg>
-</button>
-
-@if (!showList()) {
-  <button
-    type="button"
-    class="filter-button info-toggle"
-    [class.info-on]="showInfos()"
-    [class.info-off]="!showInfos()"
-    [attr.aria-label]="showInfos() ? 'Album-Infos ausblenden' : 'Album-Infos einblenden'"
-    [attr.aria-pressed]="showInfos()"
-    (click)="showInfos.set(!showInfos())"
-  >
-    𝒊
-  </button>
-}
 
 <div class="search-container">
   <input
     type="text"
-    id="myInput"
-    [value]="filters().search"
+    class="search-input"
+    [value]="search() ?? ''"
     (input)="updateSearch($event)"
     placeholder="Search &amp; Filter Records .."
+    aria-label="Suche"
   />
 
-  @if (filters().search) {
+  @if (search()) {
     <div class="input-actions">
       @if (hasFilters()) {
-        <button type="button" class="full-search link-btn" (click)="expandSearch()" aria-label="Ohne Filter suchen">
+        <button type="button" class="full-search link-btn" (click)="searchEverywhere()" aria-label="Ohne Filter suchen">
           Ohne Filter suchen
         </button>
       }

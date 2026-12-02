@@ -1,11 +1,11 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { Tag } from '../../../../shared/info-entry';
-import { AlbumTileFilterLink } from '../../../filter/album-tile-filter-link/album-tile-filter-link';
+import { FilterLink } from '../../../filter/filter-link/filter-link';
 
 /** Genre (filled) and style (outlined) pills that set the filter; long lists are cut. */
 @Component({
   selector: 'app-info-tags',
-  imports: [AlbumTileFilterLink],
+  imports: [FilterLink],
   templateUrl: './info-tags.html',
   styleUrl: './info-tags.scss',
 })

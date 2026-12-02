@@ -33,13 +33,13 @@ describe('FilterChip', () => {
     await fixture.whenStable();
   });
 
-  it('shows only the Filter button while no boolean filter is set', () => {
+  it('shows only the Filter button while no filter is set', () => {
     expect(el().querySelectorAll('.filter-segment').length).toBe(0);
     expect(el().querySelector('.filter-title')?.textContent?.trim()).toBe('Filter');
   });
 
   it('adds a picked filter as active and closes the menu', () => {
-    const spy = vi.spyOn(service, 'setBooleanFilter');
+    const spy = vi.spyOn(service, 'addFlag');
     fixture.componentInstance.toggleMenu();
     fixture.detectChanges();
     const options = Array.from(
@@ -56,7 +56,7 @@ describe('FilterChip', () => {
       'Archival',
     ]);
     options[1].click();
-    expect(spy).toHaveBeenCalledWith('wire', true);
+    expect(spy).toHaveBeenCalledWith('wire');
     expect(fixture.componentInstance.open()).toBe(false);
   });
 
@@ -68,10 +68,10 @@ describe('FilterChip', () => {
 
   it('only offers filters that are not set yet', async () => {
     await navigate('/?tino=true&wire=false');
-    expect(fixture.componentInstance.availableFilters().map(f => f.key)).not.toContain(
+    expect(fixture.componentInstance.availableFlags().map(f => f.key)).not.toContain(
       'tino',
     );
-    expect(fixture.componentInstance.availableFilters().map(f => f.key)).not.toContain(
+    expect(fixture.componentInstance.availableFlags().map(f => f.key)).not.toContain(
       'wire',
     );
   });
@@ -93,5 +93,30 @@ describe('FilterChip', () => {
     fixture.detectChanges();
     expect(router.url).toBe('/');
     expect(segments()).toEqual([]);
+  });
+
+  it('puts the first category first and marks it primary, the rest in URL order', async () => {
+    await navigate('/?tino=true&city=New%20York&genre=Jazz');
+    expect(segments()).toEqual(['New York', 'Tino', 'Jazz']);
+    const first = el().querySelector('.filter-segment')!;
+    expect(first.classList).toContain('primary');
+    expect(el().querySelectorAll('.filter-segment.primary').length).toBe(1);
+  });
+
+  it('promotes the next category when the primary one is removed', async () => {
+    await navigate('/?city=New%20York&genre=Jazz');
+    el().querySelector<HTMLButtonElement>('.filter-segment-remove')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/?genre=Jazz');
+    expect(service.primaryCategory()).toEqual({ key: 'genre', value: 'Jazz' });
+    expect(el().querySelector('.filter-segment')!.classList).toContain('primary');
+  });
+
+  it('does not negate a category on click (not supported yet)', async () => {
+    await navigate('/?genre=Jazz');
+    el().querySelector<HTMLButtonElement>('.filter-segment-label')!.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/?genre=Jazz');
   });
 });

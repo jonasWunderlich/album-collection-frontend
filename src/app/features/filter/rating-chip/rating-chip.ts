@@ -1,5 +1,6 @@
 import { Component, computed, ElementRef, inject, signal } from '@angular/core';
-import { AlbumFilterService, RatingFilterType } from '../album-filter-service';
+import { AlbumFilterService } from '../album-filter-service';
+import { RatingFilterType } from '../types';
 
 export interface RatingTypeItem {
   value: RatingFilterType;
@@ -42,7 +43,7 @@ export class RatingChip {
   readonly openMenu = signal<'type' | 'value' | null>(null);
 
   private readonly filter = computed(() => {
-    const p = this.albumFilterService.parsedQueryParams();
+    const p = this.albumFilterService.filter();
     if (p.ratingMin !== undefined) return { type: 'min' as const, value: p.ratingMin };
     if (p.ratingMax !== undefined) return { type: 'max' as const, value: p.ratingMax };
     if (p.rating !== undefined) return { type: 'equals' as const, value: p.rating };

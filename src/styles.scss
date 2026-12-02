@@ -144,3 +144,14 @@ body.hide-info .album-poster .vinyl-overlay {
   display: inline-block;
   transform: rotate(180deg);
 }
+
+// Filter links (features/filter/filter-link). Every link carries its behavior and place
+// as classes, so they can be told apart visually:
+//   .filter-link--reset   drops all filters (album infos, artist/label boxes)
+//   .filter-link--add     adds to the filters (chips and lists in the info boxes)
+//   .filter-link--menu    menu entries
+//   .filter-link--active  its filter is set right now
+// Which place gets which behavior is set in features/filter/link-behavior.ts.
+.filter-link {
+  cursor: pointer;
+}

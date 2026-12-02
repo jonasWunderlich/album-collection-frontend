@@ -1,32 +1,15 @@
 import { Component, computed, ElementRef, inject, signal } from '@angular/core';
-import { AlbumFilterService, BooleanFilterKey } from '../album-filter-service';
-
-export interface BooleanFilterItem {
-  key: BooleanFilterKey;
-  label: string;
-}
-
-/** All boolean filters, in the order the selection menu lists them. */
-export const BOOLEAN_FILTER_ITEMS: BooleanFilterItem[] = [
-  { key: 'tino', label: 'Tino' },
-  { key: 'wire', label: 'Wire' },
-  { key: 'owned', label: 'Owned' },
-  { key: 'fan', label: 'Fan' },
-  { key: 'favorite', label: 'Favorite' },
-  { key: 'wishlist', label: 'Wishlist' },
-  { key: 'hasVideo', label: 'Video' },
-  { key: 'reissue', label: 'Archival' },
-];
-
-export interface ActiveBooleanFilter extends BooleanFilterItem {
-  value: boolean;
-}
+import { AlbumFilterService } from '../album-filter-service';
+import { FLAG_FILTERS } from '../filter-definitions';
+import { FilterSegment, FlagKey } from '../types';
 
 /**
- * Split chip for the boolean filters: the blue "Filter" button opens a list of
- * all filters not set yet. Each set filter becomes a segment on the right that
- * toggles between active (yellow) and falsy ("no …", red) on click, and can be
- * removed with its ✕.
+ * Split chip for all filters: the blue "Filter" button opens the list of yes/no filters
+ * not set yet. Every set filter is a segment on the right, removable with its ✕:
+ * - the first category (artist, label, genre, …) comes first in orange; it drives the
+ *   info box, and when it is removed the next category takes over
+ * - further categories and yes/no filters follow in yellow, in the order they were added
+ * - a click on a yes/no filter flips it to "no …" (red); categories can't be negated yet
  */
 @Component({
   selector: 'app-filter-chip',
@@ -39,43 +22,33 @@ export interface ActiveBooleanFilter extends BooleanFilterItem {
   },
 })
 export class FilterChip {
-  private readonly albumFilterService = inject(AlbumFilterService);
+  private readonly filters = inject(AlbumFilterService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly open = signal(false);
 
-  /** Set filters in the order they were added (order of the URL params). */
-  readonly activeFilters = computed<ActiveBooleanFilter[]>(() =>
-    this.albumFilterService.booleanFilters().map(({ key, value }) => ({
-      ...BOOLEAN_FILTER_ITEMS.find(item => item.key === key)!,
-      value,
-    })),
-  );
+  readonly segments = this.filters.segments;
 
-  readonly availableFilters = computed(() => {
-    const set = new Set(this.activeFilters().map(f => f.key));
-    return BOOLEAN_FILTER_ITEMS.filter(item => !set.has(item.key));
+  readonly availableFlags = computed(() => {
+    const set = new Set(this.segments().map(s => s.key));
+    return FLAG_FILTERS.filter(flag => !set.has(flag.key));
   });
-
-  segmentLabel(filter: ActiveBooleanFilter): string {
-    return filter.value ? filter.label : `no ${filter.label}`;
-  }
 
   toggleMenu(): void {
     this.open.update(open => !open);
   }
 
-  add(key: BooleanFilterKey): void {
-    this.albumFilterService.setBooleanFilter(key, true);
+  add(key: FlagKey): void {
+    this.filters.addFlag(key);
     this.open.set(false);
   }
 
-  toggle(filter: ActiveBooleanFilter): void {
-    this.albumFilterService.setBooleanFilter(filter.key, !filter.value);
+  toggle(segment: FilterSegment): void {
+    this.filters.toggleSegment(segment);
   }
 
-  remove(key: BooleanFilterKey): void {
-    this.albumFilterService.removeFilter(key);
+  remove(segment: FilterSegment): void {
+    this.filters.removeSegment(segment);
   }
 
   protected onDocumentClick(event: MouseEvent): void {

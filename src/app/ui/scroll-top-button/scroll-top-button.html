@@ -1,18 +1,12 @@
-<button class="scroll-to-top-btn" [class.visible]="isVisible()" (click)="scrollToTop()" aria-label="Nach oben scrollen">
+<button
+  type="button"
+  class="scroll-to-top-btn"
+  [class.visible]="isVisible()"
+  [attr.tabindex]="isVisible() ? null : -1"
+  [attr.aria-hidden]="!isVisible()"
+  (click)="scrollToTop()"
+  aria-label="Nach oben scrollen"
+  title="Nach oben"
+>
   ↑
 </button>
-
-@if (!showList()) {
-  <button
-    type="button"
-    class="show-infos-btn"
-    [class.visible]="isVisible()"
-    [class.info-on]="showInfos()"
-    [class.info-off]="!showInfos()"
-    [attr.aria-label]="showInfos() ? 'Album-Infos ausblenden' : 'Album-Infos einblenden'"
-    [attr.aria-pressed]="showInfos()"
-    (click)="showInfos.set(!showInfos())"
-  >
-    𝒊
-  </button>
-}

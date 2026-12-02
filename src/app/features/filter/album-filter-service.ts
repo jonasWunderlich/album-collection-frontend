@@ -1,7 +1,17 @@
 import { computed, inject, Service } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AlbumFilter, SortOptions } from './types';
+import { ActivatedRoute, Params, Router } from '@angular/router';
+import { CURRENT_DECADE, CURRENT_YEAR } from '../../shared/dates';
+import { parseFilter, parseSegments, targetParams } from './filter-query';
+import { FilterBehavior, LINK_BEHAVIOR, LinkContext } from './link-behavior';
+import {
+  AlbumFilter,
+  CategoryKey,
+  FilterSegment,
+  FlagKey,
+  RatingFilterType,
+  SortOptions,
+} from './types';
 
 const ASCENDING_BY_DEFAULT = new Set<SortOptions>([
   SortOptions.artist,
@@ -13,127 +23,175 @@ const ASCENDING_BY_DEFAULT = new Set<SortOptions>([
   SortOptions.publisher,
 ]);
 
-export type BooleanFilterKey =
-  'tino' | 'wire' | 'owned' | 'fan' | 'favorite' | 'wishlist' | 'hasVideo' | 'reissue';
-
-export const BOOLEAN_FILTER_KEYS: BooleanFilterKey[] = [
-  'tino',
-  'wire',
-  'owned',
-  'fan',
-  'favorite',
-  'wishlist',
-  'hasVideo',
-  'reissue',
-];
-
-const BOOLEAN_FILTER_KEY_SET = new Set<string>(BOOLEAN_FILTER_KEYS);
-
-/** 'true' → true, 'false' → false, anything else → not set. */
-function toBoolean(value: unknown): boolean | undefined {
-  if (value === 'true' || value === true) return true;
-  if (value === 'false' || value === false) return false;
-  return undefined;
-}
-
-export type RatingFilterType = 'min' | 'max' | 'equals';
-
 const RATING_PARAM: Record<RatingFilterType, 'ratingMin' | 'ratingMax' | 'rating'> = {
   min: 'ratingMin',
   max: 'ratingMax',
   equals: 'rating',
 };
 
-/** Parses a numeric query param; keeps 0 (unlike a plain truthy check). */
-function toNumber(value: unknown): number | undefined {
-  if (value === undefined || value === null || value === '') return undefined;
-  const n = Number(value);
-  return Number.isNaN(n) ? undefined : n;
+const FIRST_YEAR = 1900;
+
+export interface Period {
+  key: 'releaseYear' | 'decade';
+  value: number;
 }
 
+/**
+ * The filters of the album wall. The URL query params are the only state; this service
+ * reads them as signals and changes them through the router.
+ */
 @Service()
 export class AlbumFilterService {
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-  private readonly routeQueryParams = toSignal(this.route.queryParams, {
+  /** The raw query params, in URL order. */
+  readonly params = toSignal(this.route.queryParams, {
     initialValue: this.route.snapshot.queryParams,
   });
 
-  public readonly parsedQueryParams = computed(() =>
-    this.parseParams(this.routeQueryParams() ?? {}),
-  );
+  /** All filters, typed. */
+  readonly filter = computed(() => parseFilter(this.params()));
 
-  /** True when the URL carries an explicit sortBy (otherwise the default sort applies). */
-  public readonly hasExplicitSort = computed(() => !!this.routeQueryParams()?.['sortBy']);
+  /** Category and flag filters as shown in the filter chip, the primary category first. */
+  readonly segments = computed<FilterSegment[]>(() => parseSegments(this.params()));
 
-  /** Set boolean filters in the order their params appear in the URL (= order added). */
-  public readonly booleanFilters = computed(() => {
-    const params = this.routeQueryParams() ?? {};
-    const result: { key: BooleanFilterKey; value: boolean }[] = [];
-    for (const key of Object.keys(params)) {
-      if (!BOOLEAN_FILTER_KEY_SET.has(key)) continue;
-      const value = toBoolean(params[key]);
-      if (value !== undefined) result.push({ key: key as BooleanFilterKey, value });
-    }
-    return result;
+  /** The first category filter; the info box above the wall shows it. */
+  readonly primaryCategory = computed(() => {
+    const first = this.segments()[0];
+    return first?.primary
+      ? { key: first.key as CategoryKey, value: first.label }
+      : undefined;
   });
 
-  private parseParams(params: Record<string, any>): AlbumFilter {
-    return {
-      // Sort Params
-      sortBy: params['sortBy'] || 'rating',
-      sortDir: params['sortDir'] || 'desc',
-      // String Params
-      albumArtist: params['albumArtist'] || undefined,
-      city: params['city'] || undefined,
-      country: params['country'] || undefined,
-      genre: params['genre'] || undefined,
-      publisher: params['publisher'] || undefined,
-      search: params['search'] || null,
-      style: params['style'] || undefined,
-      // Numerical Params
-      decade: params['decade'] ? Number(params['decade']) : undefined,
-      rating: toNumber(params['rating']),
-      ratingMax: toNumber(params['ratingMax']),
-      ratingMin: toNumber(params['ratingMin']),
-      releaseYear: params['releaseYear'] ? Number(params['releaseYear']) : undefined,
-      // Boolean Params: true = only matching albums, false = exclude them
-      fan: toBoolean(params['fan']),
-      favorite: toBoolean(params['favorite']),
-      hasVideo: toBoolean(params['hasVideo']),
-      owned: toBoolean(params['owned']),
-      reissue: toBoolean(params['reissue']),
-      tino: toBoolean(params['tino']),
-      wire: toBoolean(params['wire']),
-      wishlist: toBoolean(params['wishlist']),
-    };
+  /** The year or decade shown, if any. */
+  readonly period = computed<Period | undefined>(() => {
+    const { releaseYear, decade } = this.filter();
+    if (releaseYear !== undefined) return { key: 'releaseYear', value: releaseYear };
+    if (decade !== undefined) return { key: 'decade', value: decade };
+    return undefined;
+  });
+
+  readonly previousPeriod = computed(() => {
+    const period = this.period();
+    if (!period) return undefined;
+    const step = period.key === 'decade' ? 10 : 1;
+    return period.value - step >= FIRST_YEAR ? period.value - step : undefined;
+  });
+
+  readonly nextPeriod = computed(() => {
+    const period = this.period();
+    if (!period) return undefined;
+    const step = period.key === 'decade' ? 10 : 1;
+    const last = period.key === 'decade' ? CURRENT_DECADE : CURRENT_YEAR;
+    return period.value + step <= last ? period.value + step : undefined;
+  });
+
+  readonly hasRatingFilter = computed(() => {
+    const { rating, ratingMin, ratingMax } = this.filter();
+    return rating !== undefined || ratingMin !== undefined || ratingMax !== undefined;
+  });
+
+  /** True when the URL carries an explicit sortBy (otherwise the default sort applies). */
+  readonly hasExplicitSort = computed(() => !!this.params()['sortBy']);
+
+  /** Any filter besides sorting and search. */
+  readonly hasFilters = computed(
+    () => this.segments().length > 0 || !!this.period() || this.hasRatingFilter(),
+  );
+
+  /** The whole collection ("Complete"): no category, flag or period. Shows the world map. */
+  readonly isComplete = computed(() => this.segments().length === 0 && !this.period());
+
+  // Links
+
+  /** The query params a link with this behavior leads to. */
+  targetParams(behavior: FilterBehavior, params: Partial<AlbumFilter>): Params {
+    return targetParams(behavior, params, this.params());
   }
+
+  /** The URL a link with this behavior leads to (for href, middle click, new tab). */
+  urlFor(behavior: FilterBehavior, params: Partial<AlbumFilter>): string {
+    return this.router.serializeUrl(
+      this.router.createUrlTree([], {
+        relativeTo: this.route,
+        queryParams: this.targetParams(behavior, params),
+      }),
+    );
+  }
+
+  /** Applies filters the way links in `context` do (see LINK_BEHAVIOR). */
+  follow(
+    context: LinkContext,
+    params: Partial<AlbumFilter>,
+    options: { replaceUrl?: boolean } = {},
+  ): Promise<boolean> {
+    return this.apply(LINK_BEHAVIOR[context], params, options);
+  }
+
+  apply(
+    behavior: FilterBehavior,
+    params: Partial<AlbumFilter>,
+    options: { replaceUrl?: boolean } = {},
+  ): Promise<boolean> {
+    return this.navigate(this.targetParams(behavior, params), options.replaceUrl);
+  }
+
+  // Filter chip
+
+  addFlag(key: FlagKey): void {
+    this.merge({ [key]: true });
+  }
+
+  /** Flips a segment between "only" and "everything but", if it can be negated. */
+  toggleSegment(segment: FilterSegment): void {
+    if (!segment.negatable) return;
+    if (segment.kind === 'flag') {
+      this.merge({ [segment.key]: segment.negated });
+    }
+    // Categories: send the negated value here once the backend supports it.
+  }
+
+  /** Removes a segment; if it was the primary one, the next category takes over. */
+  removeSegment(segment: FilterSegment): void {
+    this.merge({ [segment.key]: undefined });
+  }
+
+  // Period chip
+
+  stepPeriod(direction: -1 | 1): void {
+    const period = this.period();
+    const value = direction < 0 ? this.previousPeriod() : this.nextPeriod();
+    if (period && value !== undefined) {
+      this.merge({ [period.key]: value });
+    }
+  }
+
+  clearPeriod(): void {
+    this.merge({ releaseYear: undefined, decade: undefined });
+  }
+
+  // Sort chip
 
   /** Switches the sort field. Text fields start ascending, everything else descending. */
   setSortBy(sortBy: SortOptions): void {
-    const current = this.parsedQueryParams();
-    if (current.sortBy === sortBy && this.hasExplicitSort()) {
+    if (this.filter().sortBy === sortBy && this.hasExplicitSort()) {
       return;
     }
-    this.updateFilters({
-      sortBy,
-      sortDir: ASCENDING_BY_DEFAULT.has(sortBy) ? 'asc' : 'desc',
-    });
+    this.merge({ sortBy, sortDir: ASCENDING_BY_DEFAULT.has(sortBy) ? 'asc' : 'desc' });
   }
 
   /** Flips only the sort direction and keeps the sort field. */
   toggleSortDir(): void {
-    const current = this.parsedQueryParams();
-    this.updateFilters({
-      sortBy: current.sortBy,
-      sortDir: current.sortDir === 'asc' ? 'desc' : 'asc',
-    });
+    const { sortBy, sortDir } = this.filter();
+    this.merge({ sortBy, sortDir: sortDir === 'asc' ? 'desc' : 'asc' });
   }
+
+  // Rating chip
 
   /** Sets the one active rating filter; the other two rating params are cleared. */
   setRatingFilter(type: RatingFilterType, value: number): void {
-    this.updateFilters({
+    this.merge({
       rating: undefined,
       ratingMax: undefined,
       ratingMin: undefined,
@@ -141,55 +199,35 @@ export class AlbumFilterService {
     });
   }
 
-  setBooleanFilter(key: BooleanFilterKey, value: boolean): void {
-    this.updateFilters({ [key]: value });
-  }
-
   clearRatingFilter(): void {
-    this.updateFilters({ rating: undefined, ratingMax: undefined, ratingMin: undefined });
+    this.merge({ rating: undefined, ratingMax: undefined, ratingMin: undefined });
   }
 
-  removeFilter(key: keyof AlbumFilter): void {
-    this.updateFilters({ [key]: undefined });
+  // Search
+
+  setSearch(search: string): void {
+    this.merge({ search: search || undefined });
   }
 
-  resetAllFilters(): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {},
-    });
+  /** Keeps only the search term and drops every filter. */
+  searchEverywhere(): void {
+    this.navigate({ search: this.filter().search });
   }
 
-  replaceFilters(newFilters: Partial<AlbumFilter>): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: newFilters,
-      queryParamsHandling: 'replace',
-      replaceUrl: false,
-    });
+  // Decades in the info boxes
+
+  toggleDecade(decade: number): void {
+    this.apply(
+      'add',
+      this.filter().decade === decade ? { decade: undefined } : { decade },
+    );
   }
 
-  updateFilters(newFilters: Partial<AlbumFilter>): void {
-    // Handle Sort Direction if only sortBy is provided
-    if (newFilters.sortBy && Object.keys(newFilters).length === 1) {
-      const currentFilters = this.parsedQueryParams();
-      const isSameSort = currentFilters.sortBy === newFilters.sortBy;
-      const isAsc = currentFilters.sortDir === 'asc';
-      if (isSameSort) {
-        newFilters.sortDir = isAsc ? 'desc' : 'asc';
-      } else {
-        if (ASCENDING_BY_DEFAULT.has(newFilters.sortBy)) {
-          newFilters.sortDir = 'asc';
-        } else {
-          newFilters.sortDir = 'desc';
-        }
-      }
-    }
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: newFilters,
-      queryParamsHandling: 'merge',
-      replaceUrl: false,
-    });
+  private merge(params: Partial<AlbumFilter>): void {
+    this.apply('add', params);
+  }
+
+  private navigate(queryParams: Params, replaceUrl = false): Promise<boolean> {
+    return this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl });
   }
 }

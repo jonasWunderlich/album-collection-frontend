@@ -1,10 +1,10 @@
 import { Component, input } from '@angular/core';
 import { Album } from '../../../backend';
-import { AlbumTileFilterLink } from '../../filter/album-tile-filter-link/album-tile-filter-link';
+import { FilterLink } from '../../filter/filter-link/filter-link';
 
 @Component({
   selector: 'app-album-tile-overlay',
-  imports: [AlbumTileFilterLink],
+  imports: [FilterLink],
   templateUrl: './album-tile-overlay.html',
   styleUrl: './album-tile-overlay.scss',
 })

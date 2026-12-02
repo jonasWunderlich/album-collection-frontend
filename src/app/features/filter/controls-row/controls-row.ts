@@ -1,54 +1,38 @@
-import { Component, computed, inject, model } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { AlbumFilterService } from '../album-filter-service';
 import { FilterChip } from '../filter-chip/filter-chip';
+import { PeriodChip } from '../period-chip/period-chip';
 import { RatingChip } from '../rating-chip/rating-chip';
 import { SortChip } from '../sort-chip/sort-chip';
 import { SortOptions } from '../types';
 
+/** The row above the wall: sorting, rating, year/decade, filters and search. */
 @Component({
   selector: 'app-controls-row',
-  imports: [SortChip, RatingChip, FilterChip],
+  imports: [SortChip, RatingChip, PeriodChip, FilterChip],
   templateUrl: './controls-row.html',
   styleUrl: './controls-row.scss',
 })
 export class ControlsRow {
-  private readonly albumFilterService = inject(AlbumFilterService);
-  readonly SortOptions = SortOptions;
+  private readonly filters = inject(AlbumFilterService);
 
-  readonly showInfos = model(true);
-  readonly showList = model(false);
+  readonly search = computed(() => this.filters.filter().search);
+  readonly hasFilters = this.filters.hasFilters;
 
-  readonly filters = computed(() => this.albumFilterService.parsedQueryParams());
-  readonly hasFilters = computed(() => {
-    const p = this.albumFilterService.parsedQueryParams();
-    return (
-      p.releaseYear !== undefined ||
-      p.decade !== undefined ||
-      p.albumArtist !== undefined ||
-      p.publisher !== undefined ||
-      p.genre !== undefined ||
-      p.style !== undefined ||
-      p.city !== undefined ||
-      p.country !== undefined ||
-      p.rating !== undefined ||
-      p.ratingMax !== undefined ||
-      p.ratingMin !== undefined ||
-      this.albumFilterService.booleanFilters().length > 0
-    );
-  });
+  /** Sorting by year makes no sense inside a single year. */
+  readonly hiddenSortOptions = computed(() =>
+    this.filters.filter().releaseYear !== undefined ? [SortOptions.releaseYear] : [],
+  );
 
   updateSearch(event: Event): void {
-    const search = (event.target as HTMLInputElement).value;
-    this.albumFilterService.updateFilters({ search: search || undefined });
+    this.filters.setSearch((event.target as HTMLInputElement).value);
   }
 
   clearSearch(): void {
-    this.albumFilterService.updateFilters({ search: undefined });
+    this.filters.setSearch('');
   }
 
-  expandSearch(): void {
-    this.albumFilterService.replaceFilters({
-      search: this.albumFilterService.parsedQueryParams().search,
-    });
+  searchEverywhere(): void {
+    this.filters.searchEverywhere();
   }
 }

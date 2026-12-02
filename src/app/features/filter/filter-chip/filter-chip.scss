@@ -1,19 +1,25 @@
 :host {
   position: relative;
   display: inline-flex;
+  max-width: 100%;
 }
 
+// Scrolls sideways when the filters don't fit (small screens).
 .filter-chip {
   display: inline-flex;
   gap: 2px;
+  max-width: 100%;
   height: 40px;
   border-radius: 20px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
   box-shadow: var(--box-shadow-subtle);
   background: var(--color-white);
 }
 
 .filter-title {
+  flex: none;
   border: 0;
   margin: 0;
   height: 100%;
@@ -41,19 +47,27 @@
   }
 }
 
-// One set filter: label toggles active/falsy, ✕ removes it.
+// One set filter: label toggles active/falsy (flags only), ✕ removes it.
 .filter-segment {
   --segment-bg: var(--color-highlight);
   --segment-fg: var(--text-color-dark);
 
   display: flex;
+  flex: none;
   align-items: center;
   height: 100%;
+  overflow: hidden;
   background: var(--segment-bg);
   color: var(--segment-fg);
   transition:
-    background 0.3s,
-    color 0.3s;
+    background 0.35s,
+    color 0.35s;
+
+  // The first category: drives the info box.
+  &.primary {
+    --segment-bg: var(--text-color-link-external);
+    --segment-fg: var(--color-white);
+  }
 
   &.falsy {
     --segment-bg: var(--text-color-link-active);
@@ -82,6 +96,11 @@
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+
+  // Categories can't be negated (yet): the label is just a label.
+  &.static {
+    cursor: default;
+  }
 }
 
 .filter-segment-remove {
@@ -157,5 +176,62 @@
   &:hover {
     background: var(--text-color-link-hover);
     color: var(--text-color-light);
+  }
+}
+
+// Animations: segments grow in from the left and shrink out; the menu drops in.
+.segment-enter {
+  animation: segment-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.segment-leave {
+  animation: segment-out 0.25s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes segment-in {
+  from {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    max-width: 320px;
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes segment-out {
+  from {
+    max-width: 320px;
+    opacity: 1;
+  }
+  to {
+    max-width: 0;
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.menu-enter {
+  animation: menu-in 0.2s ease-out;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment-enter,
+  .segment-leave,
+  .menu-enter {
+    animation-duration: 1ms;
   }
 }

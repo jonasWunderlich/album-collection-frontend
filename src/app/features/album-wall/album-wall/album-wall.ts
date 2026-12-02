@@ -9,19 +9,22 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
 import { Album, AlbumApi, PagedResponseAlbum } from '../../../backend';
 import { CURRENT_YEAR } from '../../../shared/dates';
-import { ScrollTopButton } from '../../../ui/scroll-top-button/scroll-top-button';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { ControlsRow } from '../../filter/controls-row/controls-row';
 import { Nav } from '../../nav/nav/nav';
 import { AlbumArtistSummary } from '../../summary/album-artist-summary/album-artist-summary';
-import { CategorySummary } from '../../summary/category-summary/category-summary';
+import {
+  CategorySummary,
+  isCategoryKind,
+} from '../../summary/category-summary/category-summary';
 import { PublisherSummary } from '../../summary/publisher-summary/publisher-summary';
 import { WorldSummary } from '../../summary/world-summary/world-summary';
 import { AlbumListItem } from '../album-list-item/album-list-item';
 import { AlbumTile } from '../album-tile/album-tile';
+import { ViewControls } from '../view-controls/view-controls';
+import { WallView } from '../wall-view';
 
 /** Load the next page when the user is this close (px) to the end of the page. */
 const SCROLL_THRESHOLD = 500;
@@ -36,7 +39,7 @@ const SCROLL_THRESHOLD = 500;
     PublisherSummary,
     CategorySummary,
     WorldSummary,
-    ScrollTopButton,
+    ViewControls,
     AlbumListItem,
   ],
   templateUrl: './album-wall.html',
@@ -47,19 +50,16 @@ const SCROLL_THRESHOLD = 500;
   },
 })
 export class AlbumWall {
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
   private readonly albumFilterService = inject(AlbumFilterService);
   private readonly albumApi = inject(AlbumApi);
 
   readonly pageSize = 40;
-  readonly showList = signal(false);
-  readonly showInfos = signal(false);
+  readonly view = inject(WallView);
 
   /** False until the default filters have been put into an empty URL. */
   private readonly initialised = signal(false);
-  private readonly filterParams = this.albumFilterService.parsedQueryParams;
+  private readonly filterParams = this.albumFilterService.filter;
 
   /** Index of the page being shown last. Starts at 0 again whenever the filters change. */
   private readonly page = linkedSignal({
@@ -94,38 +94,28 @@ export class AlbumWall {
 
   readonly isLoading = this.pageResource.isLoading;
 
-  /** Set while the wall shows one album artist; the summary above the tiles loads its details. */
-  readonly albumArtistFilter = computed(() => this.filterParams().albumArtist);
-
-  /** Set while the wall shows one label; the summary above the tiles loads its details. */
-  readonly publisherFilter = computed(() => this.filterParams().publisher);
-
-  /** Genre, style, city and country get a summary of their own above the tiles. */
-  readonly genreFilter = computed(() => this.filterParams().genre);
-  readonly styleFilter = computed(() => this.filterParams().style);
-  readonly cityFilter = computed(() => this.filterParams().city);
-  readonly countryFilter = computed(() => this.filterParams().country);
-
   /**
-   * The unfiltered wall (titled "Complete" in the nav, same conditions) shows the collection
-   * on a globe above the tiles.
+   * The info box above the tiles: the first category filter (artist, label, genre, …),
+   * or the world map while no filter is set.
    */
-  readonly showWorld = computed(() => {
-    const filter = this.filterParams();
-    return (
-      filter.albumArtist === undefined &&
-      filter.publisher === undefined &&
-      filter.genre === undefined &&
-      filter.style === undefined &&
-      filter.country === undefined &&
-      filter.city === undefined &&
-      filter.releaseYear === undefined &&
-      filter.decade === undefined &&
-      filter.owned === undefined &&
-      filter.favorite === undefined &&
-      filter.wishlist === undefined
-    );
+  private readonly primaryCategory = this.albumFilterService.primaryCategory;
+  readonly artistBox = computed(() =>
+    this.primaryCategory()?.key === 'albumArtist'
+      ? this.primaryCategory()!.value
+      : undefined,
+  );
+  readonly publisherBox = computed(() =>
+    this.primaryCategory()?.key === 'publisher'
+      ? this.primaryCategory()!.value
+      : undefined,
+  );
+  readonly categoryBox = computed(() => {
+    const category = this.primaryCategory();
+    return category && isCategoryKind(category.key)
+      ? { kind: category.key, name: category.value }
+      : undefined;
   });
+  readonly showWorld = this.albumFilterService.isComplete;
 
   readonly isLastPage = computed(() => {
     if (!this.pageResource.hasValue()) {
@@ -148,17 +138,10 @@ export class AlbumWall {
   );
 
   constructor() {
-    if (Object.keys(this.route.snapshot.queryParams).length === 0) {
-      this.router
-        .navigate([], {
-          relativeTo: this.route,
-          queryParams: {
-            releaseYear: CURRENT_YEAR,
-            sortBy: 'addedDate',
-            sortDir: 'desc',
-          },
-          replaceUrl: true,
-        })
+    // An empty URL opens "home": the current year, last played first.
+    if (Object.keys(this.albumFilterService.params()).length === 0) {
+      this.albumFilterService
+        .follow('home', { releaseYear: CURRENT_YEAR }, { replaceUrl: true })
         .then(() => this.initialised.set(true));
     } else {
       this.initialised.set(true);
@@ -193,10 +176,10 @@ export class AlbumWall {
     }
     if (event.key === 'i' || event.key === 'I') {
       event.preventDefault();
-      this.showInfos.update(show => !show);
+      this.view.toggleInfos();
     } else if (event.key === 'l' || event.key === 'L') {
       event.preventDefault();
-      this.showList.update(show => !show);
+      this.view.toggleList();
     }
   }
 

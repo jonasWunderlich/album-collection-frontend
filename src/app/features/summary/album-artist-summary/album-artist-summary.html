@@ -71,7 +71,7 @@
         <p class="members">
           <span class="muted">Member of:</span>
           @for (group of memberOf(); track group; let last = $last) {
-            <app-album-tile-filter-link filter="albumArtist" [value]="group">{{ group }}</app-album-tile-filter-link
+            <a appFilterLink="albumArtist" [value]="group" context="entity">{{ group }}</a
             >{{ last ? '' : ',' }}
           }
         </p>
