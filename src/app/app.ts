@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { AlbumWall } from './components/album-wall/album-wall';
-import { PasswordDialog } from './components/password-dialog/password-dialog';
-import { PasswordService } from './services/password.service';
+import { AlbumWall } from './features/album-wall/album-wall/album-wall';
+import { PasswordDialog } from './features/password/password-dialog/password-dialog';
+import { PasswordService } from './features/password/password.service';
 
 @Component({
   selector: 'app-root',
