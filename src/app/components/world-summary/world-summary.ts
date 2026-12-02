@@ -2,18 +2,22 @@ import { Component, computed, inject, resource } from '@angular/core';
 import { AlbumApi } from '../../backend';
 import { AlbumFilterService } from '../../services/album-filter-service';
 import { findCountryShape, loadCountryShapes } from '../../shared/country-shapes';
-import { taglineOf } from '../../shared/info-entry';
+import { rankingOf, rankingTagsOf, taglineOf } from '../../shared/info-entry';
+import { InfoDecades } from '../info-decades/info-decades';
 import { InfoMap, MapArea, MapMarker } from '../info-map/info-map';
+import { InfoRanking } from '../info-ranking/info-ranking';
+import { InfoTags } from '../info-tags/info-tags';
 import { SortOptions } from '../types';
 
 /**
- * Overview above the unfiltered wall: the collection's totals and a globe with every country
- * (shaded by albums) and city (sized by albums). A click on either filters the wall.
+ * Overview above the unfiltered wall: the collection's totals, a globe with every country
+ * (shaded by albums) and city (sized by albums), albums per decade, the biggest genres and
+ * styles and the top artists, labels, countries and cities. Every part filters the wall.
  * Cities sit at their real place; their `country` is where the artists come from.
  */
 @Component({
   selector: 'app-world-summary',
-  imports: [InfoMap],
+  imports: [InfoDecades, InfoMap, InfoRanking, InfoTags],
   templateUrl: './world-summary.html',
   styleUrls: ['../info-box/info-box.scss', './world-summary.scss'],
 })
@@ -35,6 +39,20 @@ export class WorldSummary {
     const { firstYear, lastYear } = this.totals() ?? {};
     return firstYear && lastYear ? `${firstYear}–${lastYear}` : undefined;
   });
+
+  readonly genres = computed(() => rankingTagsOf(this.world()?.genres, true));
+  readonly styles = computed(() => rankingTagsOf(this.world()?.styles, false));
+  readonly topArtists = computed(() =>
+    rankingOf(this.world()?.artists, ['Various', 'Various Artists']),
+  );
+  readonly topLabels = computed(() => rankingOf(this.world()?.labels, ['Not On Label']));
+  /** Countries by their filter value (`code`); `name` is per language there. */
+  readonly topCountries = computed(() =>
+    rankingOf(
+      (this.world()?.countries ?? []).map(({ code, albums }) => ({ code, albums })),
+    ),
+  );
+  readonly topCities = computed(() => rankingOf(this.world()?.cities));
 
   readonly cities = computed((): MapMarker[] =>
     (this.world()?.cities ?? [])

@@ -37,14 +37,37 @@
         }
       </div>
     }
-    <app-info-map
-      class="globe"
-      projection="globe"
-      [fit]="false"
-      [markers]="cities()"
-      [areas]="countries()"
-      (markerClick)="showCity($event)"
-      (areaClick)="showCountry($event)"
-    />
+    <div class="columns">
+      <app-info-map
+        class="globe"
+        projection="globe"
+        [fit]="false"
+        [markers]="cities()"
+        [areas]="countries()"
+        (markerClick)="showCity($event)"
+        (areaClick)="showCountry($event)"
+      />
+      <div class="lists">
+        <app-info-decades [decades]="totals()?.decades" />
+        @if (genres().length) {
+          <app-info-tags label="Genres" [tags]="genres()" [limit]="12" />
+        }
+        @if (styles().length) {
+          <app-info-tags label="Styles" [tags]="styles()" [limit]="15" />
+        }
+        @if (topArtists().length) {
+          <app-info-ranking label="Top artists" [items]="topArtists()" filter="albumArtist" />
+        }
+        @if (topLabels().length) {
+          <app-info-ranking label="Top labels" [items]="topLabels()" filter="publisher" />
+        }
+        @if (topCountries().length) {
+          <app-info-ranking label="Countries" [items]="topCountries()" filter="country" />
+        }
+        @if (topCities().length) {
+          <app-info-ranking label="Cities" [items]="topCities()" filter="city" />
+        }
+      </div>
+    </div>
   </section>
 }

@@ -1,10 +1,21 @@
 @if (category(); as category) {
   <section class="summary" [attr.aria-label]="kindLabel()">
-    @if (imageUrl(); as src) {
-      @if (!imageFailed()) {
-        <img class="portrait" [src]="src" alt="" loading="lazy" (error)="imageFailed.set(true)" />
+    <div class="aside">
+      @if (imageUrl(); as src) {
+        @if (!imageFailed()) {
+          <img class="portrait" [src]="src" alt="" loading="lazy" (error)="imageFailed.set(true)" />
+        }
       }
-    }
+      @if (mapMarkers().length || mapBounds() || mapAreas().length) {
+        <app-info-map
+          [markers]="mapMarkers()"
+          [areas]="mapAreas()"
+          [bounds]="mapBounds()"
+          [maxZoom]="mapMaxZoom()"
+          (markerClick)="showCity($event)"
+        />
+      }
+    </div>
     <div class="body">
       <header class="head">
         <h2 class="name">{{ title() }}</h2>
@@ -55,56 +66,19 @@
         }
       </div>
 
-      @if (mapMarkers().length || mapBounds() || mapAreas().length) {
-        <app-info-map
-          [markers]="mapMarkers()"
-          [areas]="mapAreas()"
-          [bounds]="mapBounds()"
-          [maxZoom]="mapMaxZoom()"
-          (markerClick)="showCity($event)"
-        />
-      }
-
-      @if (decades().length > 1) {
-        <div class="decades" role="group" aria-label="Albums per decade">
-          @for (bar of decades(); track bar.decade) {
-            <button
-              type="button"
-              class="decade"
-              [class.active]="activeDecade() === bar.decade"
-              [title]="bar.count + ' albums in the ' + bar.label"
-              (click)="toggleDecade(bar.decade)"
-            >
-              <span class="bar-track"><span class="bar" [style.height.%]="bar.ratio * 100"></span></span>
-              <span class="decade-label">{{ bar.label.replace('s', '').slice(-2) }}s</span>
-            </button>
-          }
-        </div>
-      }
+      <app-info-decades [decades]="category.decades" />
 
       @if (genres().length) {
-        <div class="tag-row">
-          <span class="muted">Genres:</span>
-          <app-info-tags [tags]="genres()" [limit]="10" />
-        </div>
+        <app-info-tags label="Genres" [tags]="genres()" [limit]="10" />
       }
       @if (styles().length) {
-        <div class="tag-row">
-          <span class="muted">Styles:</span>
-          <app-info-tags [tags]="styles()" [limit]="12" />
-        </div>
+        <app-info-tags label="Styles" [tags]="styles()" [limit]="12" />
       }
       @if (relatedStyles().length) {
-        <div class="tag-row">
-          <span class="muted">Related styles:</span>
-          <app-info-tags [tags]="relatedStyles()" [limit]="12" />
-        </div>
+        <app-info-tags label="Related styles" [tags]="relatedStyles()" [limit]="12" />
       }
       @if (typicalStyles().length) {
-        <div class="tag-row">
-          <span class="muted">Typical here:</span>
-          <app-info-tags [tags]="typicalStyles()" [limit]="10" />
-        </div>
+        <app-info-tags label="Typical here" [tags]="typicalStyles()" [limit]="10" />
       }
 
       @if (topArtists().length) {

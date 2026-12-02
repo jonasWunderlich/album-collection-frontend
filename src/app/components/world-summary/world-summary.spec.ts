@@ -22,8 +22,9 @@ describe('WorldSummary', () => {
 
   afterEach(() => http.verify({ ignoreCancelled: true }));
 
-  async function settle() {
-    for (let i = 0; i < 5; i++) {
+  /** Lets the resources resolve; the country outlines are a lazily imported JSON file. */
+  async function settle(until: () => boolean = () => true) {
+    for (let i = 0; i < 100 && (i < 5 || !until()); i++) {
       await new Promise(resolve => setTimeout(resolve, 20));
       TestBed.tick();
     }
@@ -39,16 +40,33 @@ describe('WorldSummary', () => {
         { code: 'UK', iso: 'GB', name: { en: 'United Kingdom' }, albums: 6826 },
         { code: 'Owl Kingdom', name: { en: 'Owl Kingdom' }, albums: 21 },
       ],
+      genres: [{ name: 'Rock', albums: 26157 }],
+      styles: [{ name: 'Experimental', albums: 10785 }],
+      artists: [
+        { name: 'Various', albums: 2614 },
+        { name: 'Merzbow', albums: 202 },
+      ],
+      labels: [{ name: 'Columbia', albums: 551 }],
       cities: [
         { key: 'London, UK', name: 'London', lat: 51.51, lon: -0.13, albums: 3009 },
         { key: 'Paris, Canada', name: 'Paris', lat: null, lon: null, albums: 3 },
       ],
     });
-    await settle();
+    await settle(() => fixture.componentInstance.countries().length > 0);
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('53.406 albums');
     expect(text).toContain('1920–2026');
+    expect(text).toContain('Rock');
+    expect(text).toContain('Experimental');
+    expect(text).toContain('Merzbow');
+    expect(text).not.toContain('Various');
+    expect(text).toContain('Columbia');
+    expect(fixture.componentInstance.topCountries().map(c => c.value)).toEqual([
+      'Germany',
+      'UK',
+      'Owl Kingdom',
+    ]);
 
     const component = fixture.componentInstance;
     expect(component.cities().map(city => city.value)).toEqual(['London']);
