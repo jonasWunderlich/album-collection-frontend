@@ -1,4 +1,4 @@
-import { Component, computed, inject, resource } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { AlbumApi } from '../../backend';
 import { AlbumFilterService } from '../../services/album-filter-service';
 import { findCountryShape, loadCountryShapes } from '../../shared/country-shapes';
@@ -8,6 +8,22 @@ import { InfoMap, MapArea, MapMarker } from '../info-map/info-map';
 import { InfoRanking } from '../info-ranking/info-ranking';
 import { InfoTags } from '../info-tags/info-tags';
 import { SortOptions } from '../types';
+
+type Projection = 'globe' | 'mercator';
+
+/** Remembers whether the world is shown as a globe or a flat map. */
+const PROJECTION_COOKIE = 'world_projection';
+
+function readProjection(): Projection {
+  const match = document.cookie.match(new RegExp(`(?:^|; )${PROJECTION_COOKIE}=([^;]*)`));
+  return match?.[1] === 'mercator' ? 'mercator' : 'globe';
+}
+
+function storeProjection(projection: Projection): void {
+  const expires = new Date();
+  expires.setFullYear(expires.getFullYear() + 1);
+  document.cookie = `${PROJECTION_COOKIE}=${projection}; expires=${expires.toUTCString()}; path=/; SameSite=Strict`;
+}
 
 /**
  * Overview above the unfiltered wall: the collection's totals, a globe with every country
@@ -26,6 +42,9 @@ export class WorldSummary {
   private readonly albumFilterService = inject(AlbumFilterService);
 
   private readonly worldResource = this.albumApi.world();
+
+  /** Globe or flat world map, kept in a cookie. */
+  readonly projection = signal<Projection>(readProjection());
 
   readonly world = computed(() =>
     this.worldResource.hasValue() ? this.worldResource.value() : undefined,
@@ -103,6 +122,11 @@ export class WorldSummary {
     }
     return [...byShape.values()];
   });
+
+  setProjection(projection: Projection): void {
+    this.projection.set(projection);
+    storeProjection(projection);
+  }
 
   showCity(city: string): void {
     this.albumFilterService.replaceFilters({

@@ -77,4 +77,17 @@ describe('WorldSummary', () => {
       { value: 'UK', label: 'United Kingdom', count: 6826 },
     ]);
   });
+
+  it('switches between globe and flat map and remembers it in a cookie', () => {
+    document.cookie = 'world_projection=mercator; path=/';
+    const flat = TestBed.createComponent(WorldSummary).componentInstance;
+    expect(flat.projection()).toBe('mercator');
+
+    flat.setProjection('globe');
+    expect(flat.projection()).toBe('globe');
+    expect(document.cookie).toContain('world_projection=globe');
+    expect(TestBed.createComponent(WorldSummary).componentInstance.projection()).toBe(
+      'globe',
+    );
+  });
 });

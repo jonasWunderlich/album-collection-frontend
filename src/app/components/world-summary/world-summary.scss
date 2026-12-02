@@ -5,37 +5,65 @@
   padding: 6px 0 4px;
 }
 
-// Globe beside the summaries on wide screens, stacked on narrow ones
-.columns {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px 24px;
-}
+// The map takes the full width, the summaries follow below it
+.world-map {
+  position: relative;
 
-.globe {
-  flex: 1 1 480px;
-  max-width: 640px;
+  // Without WebGL there is no map, so no switch either
+  &:not(:has(.map:not(.failed))) {
+    display: none;
+  }
+
+  app-info-map {
+    max-width: none;
+  }
 
   ::ng-deep .map {
-    height: 420px;
+    height: 480px;
+  }
+}
+
+// Globe or flat map, as a pill in the map's top right corner
+.projection {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  border-radius: 20px;
+  box-shadow: var(--box-shadow-subtle);
+  overflow: hidden;
+
+  button {
+    border: none;
+    padding: 5px 14px;
+    background: var(--text-color-light);
+    color: var(--text-color-link);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+
+    &.active {
+      background: var(--text-color-link);
+      color: var(--text-color-light);
+    }
+
+    &:hover {
+      background: var(--text-color-link-hover);
+      color: var(--text-color-light);
+    }
   }
 }
 
 .lists {
-  flex: 1 1 320px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-@media (max-width: 520px) {
-  .globe {
-    flex-basis: 100%;
-  }
-
-  .globe ::ng-deep .map {
-    height: 320px;
+@media (max-width: 640px) {
+  .world-map ::ng-deep .map {
+    height: 340px;
   }
 }
