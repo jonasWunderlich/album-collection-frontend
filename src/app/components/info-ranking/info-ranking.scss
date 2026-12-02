@@ -1,0 +1,36 @@
+:host {
+  display: block;
+}
+
+.ranking {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.muted {
+  color: var(--text-color-muted);
+}
+
+.ranking > .muted:first-child {
+  margin-right: 4px;
+}
+
+// The comma sits in CSS so template formatting can't put a space in front of it
+.item:not(.last)::after {
+  content: ', ';
+}
+
+.count {
+  margin-left: 3px;
+  font-size: 0.9em;
+}
+
+.toggle {
+  border: none;
+  margin-left: 4px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}

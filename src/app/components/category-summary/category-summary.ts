@@ -1,0 +1,217 @@
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { AlbumApi, CategoryKind } from '../../backend';
+import { AlbumFilterService } from '../../services/album-filter-service';
+import {
+  decadeBarsOf,
+  descriptionTextsOf,
+  featuredLinksOf,
+  imageUrlOf,
+  rankingOf,
+  rankingTagsOf,
+  taglineOf,
+  yearsOf,
+} from '../../shared/info-entry';
+import { DescriptionCarousel } from '../description-carousel/description-carousel';
+import { InfoMap, MapBounds, MapMarker } from '../info-map/info-map';
+import { InfoRanking } from '../info-ranking/info-ranking';
+import { InfoTags } from '../info-tags/info-tags';
+import { SortOptions } from '../types';
+
+const KIND_LABELS: Record<CategoryKind, string> = {
+  genre: 'Genre',
+  style: 'Style',
+  city: 'City',
+  country: 'Country',
+};
+
+/** Placeholder names in the rankings that aren't worth a filter link. */
+const SKIPPED_ARTISTS = ['Various', 'Various Artists'];
+const SKIPPED_LABELS = ['Not On Label'];
+
+/**
+ * Summary of a genre, style, city or country, shown above the tiles while that filter is set.
+ * Loads the entry from GET /genre, /style, /city or /country by name and shows nothing while
+ * loading or when the backend doesn't know it. Every part is optional: countries, for example,
+ * often come without texts or image.
+ */
+@Component({
+  selector: 'app-category-summary',
+  imports: [DescriptionCarousel, InfoMap, InfoRanking, InfoTags],
+  templateUrl: './category-summary.html',
+  styleUrls: ['../info-box/info-box.scss', './category-summary.scss'],
+})
+export class CategorySummary {
+  private readonly albumApi = inject(AlbumApi);
+  private readonly albumFilterService = inject(AlbumFilterService);
+
+  readonly kind = input.required<CategoryKind>();
+  readonly name = input<string>();
+
+  private readonly categoryResource = this.albumApi.category(() => ({
+    kind: this.kind(),
+    name: this.name(),
+  }));
+
+  readonly category = computed(() =>
+    this.categoryResource.hasValue() ? this.categoryResource.value() : undefined,
+  );
+
+  readonly kindLabel = computed(() => KIND_LABELS[this.kind()]);
+
+  /** Countries carry their name per language ({ "en": "Germany" }). */
+  readonly title = computed(() => taglineOf(this.category()?.name) ?? this.name());
+
+  readonly tagline = computed(() => taglineOf(this.category()?.description));
+
+  /**
+   * Genre/style: "Genre · since 1948 in GB, US"; city: "City · Osaka Prefecture, Japan";
+   * country: "Country · DE".
+   */
+  readonly meta = computed(() => {
+    const category = this.category();
+    const origin = category?.origin;
+    const originYear = origin?.year ? `since ${origin.year}` : undefined;
+    const originCountries = origin?.countries?.length
+      ? `in ${origin.countries.join(', ')}`
+      : undefined;
+    const place = [taglineOf(category?.region), category?.country]
+      .filter(Boolean)
+      .join(', ');
+    return [
+      [category?.flag, this.kindLabel()].filter(Boolean).join(' '),
+      [originYear, originCountries].filter(Boolean).join(' '),
+      place,
+      category?.iso,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  });
+
+  readonly imageUrl = computed(() => imageUrlOf(this.category()));
+
+  /** Hides the image when it can't be loaded; starts over for each new image. */
+  readonly imageFailed = linkedSignal({
+    source: this.imageUrl,
+    computation: () => false,
+  });
+
+  /** Wikipedia, Discogs, MusicBrainz … plus a map link for places with coordinates. */
+  readonly links = computed(() => {
+    const category = this.category();
+    const links = featuredLinksOf(category);
+    const { lat, lon } = category ?? {};
+    if (typeof lat === 'number' && typeof lon === 'number') {
+      links.push({
+        label: 'Karte',
+        url: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=11/${lat}/${lon}`,
+      });
+    }
+    return links;
+  });
+
+  readonly years = computed(() => {
+    const category = this.category();
+    const from = category?.firstYear;
+    const to = category?.lastYear;
+    if (from && to) return from === to ? `${from}` : `${from}–${to}`;
+    return yearsOf(from, to);
+  });
+
+  readonly decades = computed(() => decadeBarsOf(this.category()?.decades));
+
+  readonly activeDecade = computed(
+    () => this.albumFilterService.parsedQueryParams().decade,
+  );
+
+  readonly descriptions = computed(() => descriptionTextsOf(this.category()));
+
+  readonly genres = computed(() => rankingTagsOf(this.category()?.genres, true));
+  readonly styles = computed(() => rankingTagsOf(this.category()?.styles, false));
+  readonly relatedStyles = computed(() =>
+    rankingTagsOf(this.category()?.relatedStyles, false),
+  );
+  readonly typicalStyles = computed(() =>
+    rankingTagsOf(this.category()?.typicalStyles, false),
+  );
+
+  readonly parentGenres = computed(() => rankingOf(this.category()?.parentGenres));
+  readonly subgenres = computed(() => rankingOf(this.category()?.subgenres));
+
+  readonly topArtists = computed(() =>
+    rankingOf(this.category()?.topArtists, SKIPPED_ARTISTS),
+  );
+  readonly topLabels = computed(() =>
+    rankingOf(this.category()?.topLabels, SKIPPED_LABELS),
+  );
+  readonly countries = computed(() => rankingOf(this.category()?.countries));
+  readonly cities = computed(() => rankingOf(this.category()?.cities));
+
+  readonly sceneArtists = computed(() => rankingOf(this.category()?.scene?.artists));
+  readonly sceneLabels = computed(() => rankingOf(this.category()?.scene?.labels));
+
+  /**
+   * Places for the map: a city itself, otherwise the cities of the genre, style or country that
+   * have coordinates (clickable, they switch to that city; cities of other countries included).
+   */
+  readonly mapMarkers = computed((): MapMarker[] => {
+    const category = this.category();
+    if (!category) return [];
+    const hasCoordinates = (place: { lat?: number | null; lon?: number | null }) =>
+      typeof place.lat === 'number' && typeof place.lon === 'number';
+    if (this.kind() === 'city') {
+      return hasCoordinates(category)
+        ? [
+            {
+              lat: category.lat!,
+              lon: category.lon!,
+              label: this.title() ?? '',
+              main: true,
+            },
+          ]
+        : [];
+    }
+    return (category.cities ?? []).filter(hasCoordinates).map(city => ({
+      lat: city.lat!,
+      lon: city.lon!,
+      label: city.name ?? city.key ?? '',
+      value: city.name,
+      count: city.albums,
+    }));
+  });
+
+  /** The city's own area from the backend ([[south, west], [north, east]]), if valid. */
+  readonly mapBounds = computed((): MapBounds | undefined => {
+    const bounds = this.category()?.['bounds'];
+    const valid =
+      Array.isArray(bounds) &&
+      bounds.length === 2 &&
+      bounds.every(
+        corner =>
+          Array.isArray(corner) &&
+          corner.length === 2 &&
+          corner.every(n => typeof n === 'number'),
+      );
+    return valid ? (bounds as MapBounds) : undefined;
+  });
+
+  /** Closest zoom when centering: a city up close, a country or the cities of a genre wider. */
+  readonly mapMaxZoom = computed(
+    () => ({ city: 11, country: 6, genre: 5, style: 5 })[this.kind()],
+  );
+
+  /** A click on a city on the map shows that city. */
+  showCity(city: string): void {
+    this.albumFilterService.replaceFilters({
+      city,
+      sortBy: SortOptions.releaseYear,
+      sortDir: 'desc',
+    });
+  }
+
+  /** Narrows the wall to one decade; a click on the active decade lifts that again. */
+  toggleDecade(decade: number): void {
+    this.albumFilterService.updateFilters({
+      decade: this.activeDecade() === decade ? undefined : decade,
+    });
+  }
+}

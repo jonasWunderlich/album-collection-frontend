@@ -74,6 +74,8 @@
         </p>
       }
 
+      <app-place-map [city]="artist.foundedIn" [country]="artist.country || artist.area" />
+
       @if (descriptions().length) {
         <app-description-carousel [texts]="descriptions()" />
       }

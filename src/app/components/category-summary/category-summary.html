@@ -1,0 +1,139 @@
+@if (category(); as category) {
+  <section class="summary" [attr.aria-label]="kindLabel()">
+    @if (imageUrl(); as src) {
+      @if (!imageFailed()) {
+        <img class="portrait" [src]="src" alt="" loading="lazy" (error)="imageFailed.set(true)" />
+      }
+    }
+    <div class="body">
+      <header class="head">
+        <h2 class="name">{{ title() }}</h2>
+        @if (tagline(); as tagline) {
+          <span class="meta tagline">{{ tagline }}</span>
+        }
+      </header>
+
+      @if (meta() || links().length) {
+        <div class="head">
+          @if (meta(); as meta) {
+            <span class="meta">{{ meta }}</span>
+          }
+          @for (link of links(); track link.url) {
+            <a class="external" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
+          }
+        </div>
+      }
+
+      <div class="stats">
+        @if (typeof category.albums === 'number') {
+          <span class="stat"
+            ><strong>{{ category.albums }}</strong> albums</span
+          >
+        }
+        @if (typeof category.artists === 'number') {
+          <span class="stat"
+            ><strong>{{ category.artists }}</strong> artists</span
+          >
+        }
+        @if (years(); as years) {
+          <span class="stat">{{ years }}</span>
+        }
+        @if (typeof category.myRating === 'number') {
+          <span class="stat"
+            >my rating <strong>{{ category.myRating }}</strong></span
+          >
+        }
+        @if (typeof category.popularity === 'number') {
+          <span class="stat"
+            >popularity <strong>{{ category.popularity }}</strong></span
+          >
+        }
+        @if (typeof category.discogsReleases === 'number') {
+          <span class="stat"
+            ><strong>{{ category.discogsReleases.toLocaleString('de-DE') }}</strong> releases on Discogs</span
+          >
+        }
+      </div>
+
+      @if (mapMarkers().length || mapBounds()) {
+        <app-info-map
+          [markers]="mapMarkers()"
+          [bounds]="mapBounds()"
+          [maxZoom]="mapMaxZoom()"
+          (markerClick)="showCity($event)"
+        />
+      }
+
+      @if (decades().length > 1) {
+        <div class="decades" role="group" aria-label="Albums per decade">
+          @for (bar of decades(); track bar.decade) {
+            <button
+              type="button"
+              class="decade"
+              [class.active]="activeDecade() === bar.decade"
+              [title]="bar.count + ' albums in the ' + bar.label"
+              (click)="toggleDecade(bar.decade)"
+            >
+              <span class="bar-track"><span class="bar" [style.height.%]="bar.ratio * 100"></span></span>
+              <span class="decade-label">{{ bar.label.replace('s', '').slice(-2) }}s</span>
+            </button>
+          }
+        </div>
+      }
+
+      @if (genres().length) {
+        <div class="tag-row">
+          <span class="muted">Genres:</span>
+          <app-info-tags [tags]="genres()" [limit]="10" />
+        </div>
+      }
+      @if (styles().length) {
+        <div class="tag-row">
+          <span class="muted">Styles:</span>
+          <app-info-tags [tags]="styles()" [limit]="12" />
+        </div>
+      }
+      @if (relatedStyles().length) {
+        <div class="tag-row">
+          <span class="muted">Related styles:</span>
+          <app-info-tags [tags]="relatedStyles()" [limit]="12" />
+        </div>
+      }
+      @if (typicalStyles().length) {
+        <div class="tag-row">
+          <span class="muted">Typical here:</span>
+          <app-info-tags [tags]="typicalStyles()" [limit]="10" />
+        </div>
+      }
+
+      @if (topArtists().length) {
+        <app-info-ranking label="Top artists" [items]="topArtists()" filter="albumArtist" />
+      }
+      @if (topLabels().length) {
+        <app-info-ranking label="Top labels" [items]="topLabels()" filter="publisher" />
+      }
+      @if (countries().length) {
+        <app-info-ranking label="Countries" [items]="countries()" filter="country" [limit]="8" />
+      }
+      @if (cities().length) {
+        <app-info-ranking label="Cities" [items]="cities()" filter="city" [limit]="8" />
+      }
+      @if (parentGenres().length) {
+        <app-info-ranking label="Part of" [items]="parentGenres()" [showCounts]="false" />
+      }
+      @if (subgenres().length) {
+        <app-info-ranking label="Subgenres" [items]="subgenres()" [showCounts]="false" [limit]="12" />
+      }
+      @if (sceneArtists().length) {
+        <app-info-ranking label="Scene" [items]="sceneArtists()" filter="albumArtist" [showCounts]="false" />
+      }
+      @if (sceneLabels().length) {
+        <app-info-ranking label="Scene labels" [items]="sceneLabels()" filter="publisher" [showCounts]="false" />
+      }
+
+      @if (descriptions().length) {
+        <app-description-carousel [texts]="descriptions()" />
+      }
+    </div>
+  </section>
+}

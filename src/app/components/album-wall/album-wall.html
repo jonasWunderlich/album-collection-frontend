@@ -8,6 +8,18 @@
 @if (publisherFilter(); as publisher) {
   <app-publisher-summary [name]="publisher" />
 }
+@if (genreFilter(); as genre) {
+  <app-category-summary kind="genre" [name]="genre" />
+}
+@if (styleFilter(); as style) {
+  <app-category-summary kind="style" [name]="style" />
+}
+@if (cityFilter(); as city) {
+  <app-category-summary kind="city" [name]="city" />
+}
+@if (countryFilter(); as country) {
+  <app-category-summary kind="country" [name]="country" />
+}
 
 <div class="grid-container">
   @if (showList()) {

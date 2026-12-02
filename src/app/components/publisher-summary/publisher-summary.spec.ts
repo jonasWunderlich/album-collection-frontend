@@ -21,7 +21,11 @@ describe('PublisherSummary', () => {
     fixture = TestBed.createComponent(PublisherSummary);
   });
 
-  afterEach(() => http.verify({ ignoreCancelled: true }));
+  afterEach(() => {
+    // The map looks up where the entry comes from; covered by PlaceMap itself.
+    http.match(r => r.url === '/city' || r.url === '/country');
+    http.verify({ ignoreCancelled: true });
+  });
 
   async function settle() {
     await new Promise(resolve => setTimeout(resolve));

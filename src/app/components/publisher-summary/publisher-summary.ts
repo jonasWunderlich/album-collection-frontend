@@ -12,6 +12,7 @@ import {
 import { AlbumTileFilterLink } from '../album-tile-filter-link/album-tile-filter-link';
 import { DescriptionCarousel } from '../description-carousel/description-carousel';
 import { InfoTags } from '../info-tags/info-tags';
+import { PlaceMap } from '../place-map/place-map';
 
 /**
  * Short summary of a publisher (label), shown above the tiles while the publisher filter is set.
@@ -20,7 +21,7 @@ import { InfoTags } from '../info-tags/info-tags';
  */
 @Component({
   selector: 'app-publisher-summary',
-  imports: [AlbumTileFilterLink, DescriptionCarousel, InfoTags],
+  imports: [AlbumTileFilterLink, DescriptionCarousel, InfoTags, PlaceMap],
   templateUrl: './publisher-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })

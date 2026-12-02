@@ -103,3 +103,89 @@ export interface Publisher {
   communityVotes?: number | null;
   [key: string]: unknown;
 }
+
+/** Which kind of category GET /genre, /style, /city and /country describe. */
+export type CategoryKind = 'genre' | 'style' | 'city' | 'country';
+
+/**
+ * Query params of GET /genre, /style, /city and /country (all exact, case-insensitive).
+ * City also takes `key` ("Osaka, Japan"), country `key` or `iso` ("JP").
+ */
+export type CategoryQuery = NonNullable<paths['/genre']['get']['parameters']['query']> &
+  NonNullable<paths['/city']['get']['parameters']['query']> &
+  NonNullable<paths['/country']['get']['parameters']['query']>;
+
+/** An entry of a ranking in a category, e.g. a top artist with its share of the albums. */
+export interface CategoryCount {
+  name?: string;
+  /** Country lists use `code` instead of `name` ("US", "Germany", …). */
+  code?: string;
+  key?: string;
+  albums?: number;
+  share?: number;
+  /** How much more often a style turns up here than in the whole collection (typicalStyles). */
+  lift?: number;
+  lat?: number | null;
+  lon?: number | null;
+}
+
+/** A person, band or label of a city's music scene (from Wikidata). */
+export interface SceneEntry {
+  name?: string;
+  nameDe?: string;
+  wikidata?: string;
+}
+
+/**
+ * A genre, style, city or country as returned by GET /genre, /style, /city and /country. The
+ * entries are passed through from the data pipeline, so every field is optional (and often
+ * empty); all four share most of them (texts, links, image, album statistics and rankings).
+ */
+export interface Category {
+  /** Plain name, or per language for countries ({ "en": "Germany" }). */
+  name?: string | Record<string, string>;
+  description?: string | Record<string, string> | null;
+  about?: AboutText[];
+  links?: { portal?: string; url?: string }[];
+  image?: string;
+  imageUrl?: string;
+  /** Genre/style: where and when it came up. */
+  origin?: { year?: string | number | null; countries?: string[] } | null;
+  parentGenres?: string[];
+  subgenres?: string[];
+  discogsReleases?: number | null;
+  lastfmReach?: number | null;
+  albums?: number;
+  artists?: number;
+  firstYear?: string | number | null;
+  lastYear?: string | number | null;
+  /** Albums per decade, e.g. { "1990s": 26 }. */
+  decades?: Record<string, number>;
+  myRating?: number | null;
+  popularity?: number | null;
+  topArtists?: CategoryCount[];
+  topLabels?: CategoryCount[];
+  genres?: CategoryCount[];
+  styles?: CategoryCount[];
+  relatedStyles?: CategoryCount[];
+  typicalStyles?: CategoryCount[];
+  countries?: CategoryCount[];
+  cities?: CategoryCount[];
+  /** City and country. */
+  key?: string;
+  code?: string;
+  iso?: string;
+  flag?: string;
+  country?: string;
+  countryIso?: string;
+  region?: string | Record<string, string> | null;
+  lat?: number | null;
+  lon?: number | null;
+  scene?: {
+    artists?: SceneEntry[];
+    labels?: SceneEntry[];
+    genres?: SceneEntry[];
+    venues?: SceneEntry[];
+  };
+  [key: string]: unknown;
+}

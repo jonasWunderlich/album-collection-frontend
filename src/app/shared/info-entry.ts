@@ -131,7 +131,7 @@ const FEATURED_PORTALS: [portal: string, label: string][] = [
  */
 export function featuredLinksOf(
   entry: Entry | undefined,
-  discogsPath: 'artist' | 'label',
+  discogsPath?: 'artist' | 'label',
 ): EntryLink[] {
   if (!entry) return [];
   const links = linksOf(entry);
@@ -142,7 +142,7 @@ export function featuredLinksOf(
       candidates.find(link => link.url.includes('//de.'))?.url ?? candidates[0]?.url;
     if (portal === 'website') url = str(entry['website']) ?? url;
     if (!url && portal === 'bandcamp') url = str(entry['bandcamp']);
-    if (!url && portal === 'discogs' && entry['discogsId']) {
+    if (!url && portal === 'discogs' && discogsPath && entry['discogsId']) {
       url = `https://www.discogs.com/${discogsPath}/${entry['discogsId']}`;
     }
     if (url) result.push({ label, url });
@@ -237,4 +237,70 @@ export function tagsOf(entry: Entry | undefined): Tag[] {
       const key = tag.label.toLowerCase();
       return !seen.has(key) && !!seen.add(key);
     });
+}
+
+/** One line of a ranking (top artists, labels, cities, …): filter value, display name and album count. */
+export interface RankedItem {
+  value: string;
+  label: string;
+  count?: number;
+}
+
+/**
+ * Entries of a ranking list ({ name | code, albums }) in their given order, entities decoded and
+ * duplicates dropped. Names in `skip` ("Various", "Not On Label") are left out.
+ */
+export function rankingOf(list: unknown, skip: string[] = []): RankedItem[] {
+  if (!Array.isArray(list)) return [];
+  const skipped = new Set(skip.map(name => name.toLowerCase()));
+  const seen = new Set<string>();
+  return list
+    .map((item): RankedItem | undefined => {
+      const raw = isObject(item)
+        ? (str(item['name']) ?? str(item['code']) ?? str(item['nameDe']))
+        : str(item);
+      if (!raw) return undefined;
+      const value = decodeEntities(raw);
+      const label = isObject(item) ? (str(item['nameDe']) ?? value) : value;
+      const albums = isObject(item) ? item['albums'] : undefined;
+      return { value, label, count: typeof albums === 'number' ? albums : undefined };
+    })
+    .filter((item): item is RankedItem => {
+      if (!item) return false;
+      const key = item.value.toLowerCase();
+      return !skipped.has(key) && !seen.has(key) && !!seen.add(key);
+    });
+}
+
+/** Genre or style pills out of a ranking list ({ name, albums, share }). */
+export function rankingTagsOf(list: unknown, genre: boolean): Tag[] {
+  return rankingOf(list).map(({ value, label }) => ({ value, label, genre }));
+}
+
+/** One bar of the albums-per-decade chart. */
+export interface DecadeBar {
+  /** Start year, the value of the decade filter (1990 for "1990s"). */
+  decade: number;
+  label: string;
+  count: number;
+  /** Bar height relative to the biggest decade, 0–1. */
+  ratio: number;
+}
+
+/** Albums per decade ({ "1990s": 26 }) as bars, oldest first. */
+export function decadeBarsOf(decades: unknown): DecadeBar[] {
+  if (!isObject(decades)) return [];
+  const entries = Object.entries(decades)
+    .map(([label, count]) => ({
+      label,
+      decade: parseInt(label, 10),
+      count: Number(count),
+    }))
+    .filter(
+      ({ decade, count }) =>
+        Number.isFinite(decade) && Number.isFinite(count) && count > 0,
+    )
+    .sort((a, b) => a.decade - b.decade);
+  const max = Math.max(0, ...entries.map(entry => entry.count));
+  return entries.map(entry => ({ ...entry, ratio: max ? entry.count / max : 0 }));
 }

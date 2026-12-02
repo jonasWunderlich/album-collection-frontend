@@ -1,8 +1,10 @@
 import {
+  decadeBarsOf,
   descriptionTextsOf,
   featuredLinksOf,
   imageUrlOf,
   plainText,
+  rankingOf,
   taglineOf,
   tagsOf,
   textBlocks,
@@ -159,6 +161,36 @@ describe('people', () => {
     expect(namesOf(['Brian Jones (5)', { name: 'Mick Jagger' }])).toEqual([
       'Brian Jones',
       'Mick Jagger',
+    ]);
+  });
+});
+
+describe('rankingOf', () => {
+  it('reads names or codes, decodes entities and skips placeholders and duplicates', () => {
+    expect(
+      rankingOf(
+        [
+          { name: 'Various', albums: 3 },
+          { name: 'Stage &amp; Screen', albums: 2 },
+          { code: 'US', albums: 1 },
+          { name: 'Stage & Screen' },
+          { name: 'Boredoms', nameDe: '' },
+        ],
+        ['various'],
+      ),
+    ).toEqual([
+      { value: 'Stage & Screen', label: 'Stage & Screen', count: 2 },
+      { value: 'US', label: 'US', count: 1 },
+      { value: 'Boredoms', label: 'Boredoms', count: undefined },
+    ]);
+  });
+});
+
+describe('decadeBarsOf', () => {
+  it('sorts decades and scales them to the biggest one', () => {
+    expect(decadeBarsOf({ '1990s': 10, '1980s': 5, '2000s': 0 })).toEqual([
+      { label: '1980s', decade: 1980, count: 5, ratio: 0.5 },
+      { label: '1990s', decade: 1990, count: 10, ratio: 1 },
     ]);
   });
 });

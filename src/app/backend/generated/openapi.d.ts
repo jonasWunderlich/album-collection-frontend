@@ -166,6 +166,182 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/city": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get city details
+         * @description Returns the details of a city from cities.json. One of 'name' or 'key' must be given; 'key' takes precedence if both are set. A name that matches no entry is also tried as key. City names can be ambiguous; use 'key' (e.g. "Osaka, Japan") to pick a specific city.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description City key (exact match, case-insensitive), e.g. Osaka, Japan */
+                    key?: string;
+                    /** @description City name (exact match, case-insensitive), e.g. Osaka */
+                    name?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description City entry as stored in the JSON file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": Record<string, never>;
+                    };
+                };
+                /** @description None of 'name' or 'key' given */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description City not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/country": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get country details
+         * @description Returns the details of a country from countries.json. One of 'name', 'key' or 'iso' must be given; precedence: iso, key, name. A name that matches no entry is also tried as key.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description ISO 3166-1 code of the country, e.g. JP (case-insensitive) */
+                    iso?: string;
+                    /** @description Country key (exact match, case-insensitive); same as 'code', e.g. Germany */
+                    key?: string;
+                    /** @description Country name as in 'code' or any language of 'name' (exact match, case-insensitive), e.g. Germany */
+                    name?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Country entry as stored in the JSON file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": Record<string, never>;
+                    };
+                };
+                /** @description None of 'name', 'key' or 'iso' given */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Country not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/genre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get genre details
+         * @description Returns the details of a genre from genres.json. One of 'name' or 'key' must be given; 'key' takes precedence if both are set. A name that matches no entry is also tried as key.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Genre key (exact match, case-insensitive), e.g. Rock */
+                    key?: string;
+                    /** @description Genre name (exact match, case-insensitive), e.g. Rock */
+                    name?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Genre entry as stored in the JSON file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": Record<string, never>;
+                    };
+                };
+                /** @description None of 'name' or 'key' given */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Genre not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/publisher": {
         parameters: {
             query?: never;
@@ -208,6 +384,64 @@ export interface paths {
                     content?: never;
                 };
                 /** @description Publisher not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/style": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get style details
+         * @description Returns the details of a style from style.json. One of 'name' or 'key' must be given; 'key' takes precedence if both are set. A name that matches no entry is also tried as key.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Style key (exact match, case-insensitive), e.g. Post Rock */
+                    key?: string;
+                    /** @description Style name (exact match, case-insensitive), e.g. Post Rock */
+                    name?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Style entry as stored in the JSON file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": Record<string, never>;
+                    };
+                };
+                /** @description None of 'name' or 'key' given */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Style not found */
                 404: {
                     headers: {
                         [name: string]: unknown;
