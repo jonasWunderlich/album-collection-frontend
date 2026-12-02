@@ -7,7 +7,6 @@ a {
   text-decoration: none;
 }
 
-
 nav {
   display: flex;
   flex-wrap: nowrap;
@@ -20,12 +19,15 @@ nav {
 
 .home {
   font-size: 30px;
+  text-decoration: none;
 
   &:hover {
+    text-decoration: none;
     filter: drop-shadow(0 0 8px var(--text-color-link-hover));
   }
 
-  &.active {
+  // Glows while home (this year) is shown
+  &.filter-link--active {
     filter: drop-shadow(0 0 8px var(--color-highlight));
   }
 }
@@ -47,14 +49,18 @@ nav {
   }
 }
 
-app-album-tile-filter-link {
-  font-weight: bold;
-  font-size: 1.2em;
-  text-decoration: none;
-}
-
-.hidden {
-  display: none;
+// Letter-spaced title in the middle
+.title {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(18px, 4vw, 34px);
+  font-weight: 400;
+  letter-spacing: clamp(6px, 2.4vw, 28px);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .menu-dialog {
@@ -108,5 +114,20 @@ app-album-tile-filter-link {
   .columns {
     grid-template-columns: repeat(2, 1fr);
     column-count: 4;
+  }
+}
+
+.menu-enter {
+  animation: menu-in 0.2s ease-out;
+}
+
+.menu-leave {
+  animation: menu-in 0.15s ease-in reverse forwards;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
   }
 }

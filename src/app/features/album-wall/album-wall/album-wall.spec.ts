@@ -52,6 +52,20 @@ describe('AlbumWall', () => {
     http.match(r => r.url === '/albums');
   });
 
+  it('shows only the box of the first category filter', async () => {
+    await router.navigateByUrl('/?city=New%20York&genre=Jazz');
+    TestBed.tick();
+    http.match(r => r.url === '/genre');
+    expect(fixture.componentInstance.categoryBox()).toEqual({
+      kind: 'city',
+      name: 'New York',
+    });
+    TestBed.tick();
+    http.expectNone(r => r.url === '/genre');
+    http.match(r => r.url === '/city');
+    http.match(r => r.url === '/albums');
+  });
+
   /** Lets the resource pick up a flushed response and the view render it. */
   async function settle() {
     await new Promise(resolve => setTimeout(resolve));

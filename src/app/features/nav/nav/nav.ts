@@ -1,95 +1,66 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { NavActiveFilter } from '../nav-active-filter/nav-active-filter';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { CURRENT_YEAR } from '../../../shared/dates';
 import { AlbumFilterService } from '../../filter/album-filter-service';
+import { FilterLink } from '../../filter/filter-link/filter-link';
+import { AlbumFilter } from '../../filter/types';
 import { AlbumMetaService } from '../album-meta-service';
-import { CURRENT_DECADE, CURRENT_YEAR } from '../../../shared/dates';
-import { AlbumTileFilterLink } from '../../filter/album-tile-filter-link/album-tile-filter-link';
-import { Icon } from '../../../ui/icon/icon';
-import { SortOptions } from '../../filter/types';
 
+interface MenuEntry {
+  label: string;
+  params: Partial<AlbumFilter>;
+}
+
+/** Lists in the menu. Every menu entry resets the filters (see LINK_BEHAVIOR.menu). */
+const MENU_LISTS: MenuEntry[] = [
+  { label: 'Alles', params: {} },
+  { label: 'Sammlung', params: { owned: true } },
+  { label: 'Favoriten', params: { favorite: true } },
+  { label: 'Wunschliste', params: { wishlist: true } },
+  { label: 'Sampler', params: { albumArtist: 'Wunderlich' } },
+];
+
+/**
+ * Top bar: home (this year, last played first), title, and the menu with lists,
+ * decades and years. Which filters are active is shown in the controls row below.
+ */
 @Component({
   selector: 'app-nav',
-  imports: [RouterLink, AlbumTileFilterLink, Icon, NavActiveFilter],
+  imports: [FilterLink],
   templateUrl: './nav.html',
   styleUrl: './nav.scss',
+  host: {
+    '(document:keydown.escape)': 'menuOpen.set(false)',
+  },
 })
 export class Nav {
   readonly yearsAndDecades = inject(AlbumMetaService).data;
-  readonly albumFilterService = inject(AlbumFilterService);
-  readonly menuHidden = signal(true);
-  readonly currentYear = CURRENT_YEAR;
+  readonly menuOpen = signal(false);
 
-  public readonly filterParams = this.albumFilterService.parsedQueryParams;
+  readonly lists = MENU_LISTS;
+  readonly homeParams: Partial<AlbumFilter> = { releaseYear: CURRENT_YEAR };
 
-  public readonly prevYear = computed(() => {
-    const y = this.filterParams().releaseYear;
-    return y && y > 1900 ? y - 1 : undefined;
-  });
-
-  public readonly nextYear = computed(() => {
-    const y = this.filterParams().releaseYear;
-    return y && y < CURRENT_YEAR ? y + 1 : undefined;
-  });
-
-  public readonly prevDecade = computed(() => {
-    const d = this.filterParams().decade;
-    return d ? d - 10 : undefined;
-  });
-
-  public readonly nextDecade = computed(() => {
-    const d = this.filterParams().decade;
-    return d && d < CURRENT_DECADE ? d + 10 : undefined;
-  });
-
-  setReleaseYear(value?: string | number): void {
-    if (!value) {
-      return;
-    }
-
-    const releaseYear = Number(value);
-
-    this.albumFilterService.updateFilters({
-      releaseYear,
-      decade: undefined
-    });
-    this.menuHidden.set(true);
-  }
-
-  setDecade(decade?: number | string): void {
-    if (!decade) {
-      return;
-    }
-
-    this.albumFilterService.updateFilters({
-      decade: Number(decade),
-      releaseYear: undefined,
-    });
-    this.menuHidden.set(true);
-  }
-
-  resetFilters(filter: string) {
-    this.albumFilterService.replaceFilters({
-      [filter]: undefined,
-      sortBy: SortOptions.lastPlayedDate,
-      sortDir: 'desc',
+  constructor() {
+    // Any navigation (a menu entry, home, a filter link) closes the menu.
+    const params = inject(AlbumFilterService).params;
+    effect(() => {
+      params();
+      untracked(() => this.closeMenu());
     });
   }
 
-  noFiltersActive(): boolean {
-    const filter = this.filterParams();
-    return (
-      filter.albumArtist === undefined &&
-      filter.publisher === undefined &&
-      filter.genre === undefined &&
-      filter.style === undefined &&
-      filter.country === undefined &&
-      filter.city === undefined &&
-      filter.releaseYear === undefined &&
-      filter.decade === undefined &&
-      filter.owned === undefined &&
-      filter.favorite === undefined &&
-      filter.wishlist === undefined
-    );
+  toggleMenu(): void {
+    this.menuOpen.update(open => !open);
+  }
+
+  closeMenu(): void {
+    this.menuOpen.set(false);
+  }
+
+  yearParams(year: string | number): Partial<AlbumFilter> {
+    return { releaseYear: Number(year) };
+  }
+
+  decadeParams(decade: string | number): Partial<AlbumFilter> {
+    return { decade: Number(decade) };
   }
 }

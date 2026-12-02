@@ -6,7 +6,7 @@
 }
 
 // Pills: genres filled blue, styles outlined blue, both pink on hover (like the filter chips)
-.tag ::ng-deep a {
+a.tag {
   display: inline-block;
   padding: 3px 12px;
   border-radius: 20px;
@@ -25,7 +25,7 @@
   }
 }
 
-.tag.genre ::ng-deep a {
+a.tag.genre {
   background: var(--text-color-link);
   color: var(--text-color-light);
   box-shadow: var(--box-shadow-subtle);

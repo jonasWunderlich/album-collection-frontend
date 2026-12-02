@@ -55,9 +55,7 @@
       @if (publisher.parentLabel) {
         <p class="members">
           <span class="muted">Parent label:</span>
-          <app-album-tile-filter-link filter="publisher" [value]="publisher.parentLabel">{{
-            publisher.parentLabel
-          }}</app-album-tile-filter-link>
+          <a appFilterLink="publisher" [value]="publisher.parentLabel" context="entity">{{ publisher.parentLabel }}</a>
         </p>
       }
 
@@ -65,7 +63,7 @@
         <p class="members">
           <span class="muted">Sublabels:</span>
           @for (sublabel of sublabels(); track sublabel; let last = $last) {
-            <app-album-tile-filter-link filter="publisher" [value]="sublabel">{{ sublabel }}</app-album-tile-filter-link
+            <a appFilterLink="publisher" [value]="sublabel" context="entity">{{ sublabel }}</a
             >{{ last ? '' : ',' }}
           }
         </p>

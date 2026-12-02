@@ -1,0 +1,38 @@
+@if (period(); as period) {
+  <div class="period-chip" animate.enter="chip-enter">
+    <button
+      type="button"
+      class="period-step"
+      [disabled]="previous() === undefined"
+      [attr.aria-label]="'Zurück zu ' + previous()"
+      [title]="previous() ?? ''"
+      (click)="step(-1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7" /></svg>
+    </button>
+
+    <span class="period-value">
+      {{ label() }}
+      <button
+        type="button"
+        class="period-clear"
+        [attr.aria-label]="label() + ' entfernen'"
+        [title]="label() + ' entfernen'"
+        (click)="clear()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l8 8M16 8l-8 8" /></svg>
+      </button>
+    </span>
+
+    <button
+      type="button"
+      class="period-step"
+      [disabled]="next() === undefined"
+      [attr.aria-label]="'Weiter zu ' + next()"
+      [title]="next() ?? ''"
+      (click)="step(1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+}

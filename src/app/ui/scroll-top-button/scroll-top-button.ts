@@ -1,5 +1,9 @@
-import { Component, input, model, signal } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 
+/**
+ * Round "back to top" button. It keeps its space but stays hidden until the page
+ * has been scrolled down by `threshold` (default: one screen height).
+ */
 @Component({
   selector: 'app-scroll-top-button',
   imports: [],
@@ -10,23 +14,16 @@ import { Component, input, model, signal } from '@angular/core';
   },
 })
 export class ScrollTopButton {
+  /** Scroll distance in px after which the button appears; screen height when unset. */
+  readonly threshold = input<number>();
   readonly isVisible = signal(false);
-  readonly showInfos = model(true);
-  readonly showList = input(false);
 
   protected onWindowScroll(): void {
-    const scrollPosition =
-      window.scrollY ||
-      document.documentElement.scrollTop ||
-      document.body.scrollTop ||
-      0;
-    this.isVisible.set(scrollPosition > 2000);
+    const threshold = this.threshold() ?? window.innerHeight;
+    this.isVisible.set(window.scrollY > threshold);
   }
 
   scrollToTop(): void {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

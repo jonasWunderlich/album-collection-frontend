@@ -3,7 +3,7 @@
   @for (item of shown(); track item.value; let last = $last) {
     <span class="item" [class.last]="last">
       @if (filter(); as filter) {
-        <app-album-tile-filter-link [filter]="filter" [value]="item.value">{{ item.label }}</app-album-tile-filter-link>
+        <a [appFilterLink]="filter" [value]="item.value" context="summary">{{ item.label }}</a>
       } @else {
         <span>{{ item.label }}</span>
       }

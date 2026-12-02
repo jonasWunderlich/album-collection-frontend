@@ -4,7 +4,6 @@ import { findCountryShape, loadCountryShapes } from '../../../shared/country-sha
 import { rankingOf, rankingTagsOf, taglineOf } from '../../../shared/info-entry';
 import { InfoMap, MapArea, MapMarker } from '../../../ui/info-map/info-map';
 import { AlbumFilterService } from '../../filter/album-filter-service';
-import { SortOptions } from '../../filter/types';
 import { InfoDecades } from '../parts/info-decades/info-decades';
 import { InfoRanking } from '../parts/info-ranking/info-ranking';
 import { InfoTags } from '../parts/info-tags/info-tags';
@@ -128,19 +127,12 @@ export class WorldSummary {
     storeProjection(projection);
   }
 
+  /** Map clicks add the place to the filters (see LINK_BEHAVIOR.map). */
   showCity(city: string): void {
-    this.albumFilterService.replaceFilters({
-      city,
-      sortBy: SortOptions.releaseYear,
-      sortDir: 'desc',
-    });
+    this.albumFilterService.follow('map', { city });
   }
 
   showCountry(country: string): void {
-    this.albumFilterService.replaceFilters({
-      country,
-      sortBy: SortOptions.releaseYear,
-      sortDir: 'desc',
-    });
+    this.albumFilterService.follow('map', { country });
   }
 }

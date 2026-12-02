@@ -1,0 +1,40 @@
+<button
+  type="button"
+  class="round-button list-toggle"
+  [attr.aria-label]="view.list() ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen'"
+  [title]="(view.list() ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen') + ' (L)'"
+  (click)="view.toggleList()"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    @if (view.list()) {
+      <!-- tile icon: switch back to the wall -->
+      <rect x="4" y="4" width="7" height="7" rx="1" />
+      <rect x="13" y="4" width="7" height="7" rx="1" />
+      <rect x="4" y="13" width="7" height="7" rx="1" />
+      <rect x="13" y="13" width="7" height="7" rx="1" />
+    } @else {
+      <!-- list icon -->
+      <rect x="4" y="5" width="16" height="2.5" rx="1" />
+      <rect x="4" y="10.75" width="16" height="2.5" rx="1" />
+      <rect x="4" y="16.5" width="16" height="2.5" rx="1" />
+    }
+  </svg>
+</button>
+
+@if (!view.list()) {
+  <button
+    type="button"
+    class="round-button info-toggle"
+    [class.info-on]="view.infos()"
+    [attr.aria-label]="view.infos() ? 'Album-Infos ausblenden' : 'Album-Infos einblenden'"
+    [title]="(view.infos() ? 'Album-Infos ausblenden' : 'Album-Infos einblenden') + ' (I)'"
+    [attr.aria-pressed]="view.infos()"
+    (click)="view.toggleInfos()"
+    animate.enter="button-enter"
+    animate.leave="button-leave"
+  >
+    𝒊
+  </button>
+}
+
+<app-scroll-top-button />

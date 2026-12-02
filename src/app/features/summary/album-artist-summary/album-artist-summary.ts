@@ -11,7 +11,7 @@ import {
   yearsOf,
 } from '../../../shared/info-entry';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
-import { AlbumTileFilterLink } from '../../filter/album-tile-filter-link/album-tile-filter-link';
+import { FilterLink } from '../../filter/filter-link/filter-link';
 import { InfoTags } from '../parts/info-tags/info-tags';
 import { PlaceMap } from '../parts/place-map/place-map';
 
@@ -22,7 +22,7 @@ import { PlaceMap } from '../parts/place-map/place-map';
  */
 @Component({
   selector: 'app-album-artist-summary',
-  imports: [AlbumTileFilterLink, DescriptionCarousel, InfoTags, PlaceMap],
+  imports: [FilterLink, DescriptionCarousel, InfoTags, PlaceMap],
   templateUrl: './album-artist-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })

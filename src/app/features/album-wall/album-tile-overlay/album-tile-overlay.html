@@ -12,17 +12,13 @@
 <div class="content">
   <div class="album-artist link-list">
     @for (item of album.albumArtist; track $index) {
-      <app-album-tile-filter-link filter="albumArtist" [value]="item.trim()">{{
-        item.trim()
-      }}</app-album-tile-filter-link>
+      <a appFilterLink="albumArtist" [value]="item.trim()" context="album">{{ item.trim() }}</a>
       @if (!$last) {
         <span class="separator"></span>
       }
     }
     @if (album.albumArtist?.length === 0) {
-      <app-album-tile-filter-link filter="albumArtist" [value]="album.artist">{{
-        album.artist
-      }}</app-album-tile-filter-link>
+      <a appFilterLink="albumArtist" [value]="album.artist" context="album">{{ album.artist }}</a>
     }
     @if (album.fan) {
       <span class="inline-icon" title="Fan/Favorite">❤️</span>
@@ -41,17 +37,15 @@
   </div>
 
   <div class="publishers-and-year" [title]="album.publisher">
-    <app-album-tile-filter-link class="release-year" filter="releaseYear" [value]="album.releaseYear">{{
+    <a class="release-year" appFilterLink="releaseYear" [value]="album.releaseYear" context="album">{{
       album.releaseYear
-    }}</app-album-tile-filter-link>
+    }}</a>
     @if (album.publisher && album.publisher.length > 0) {
       <span class="separator-highlight"></span>
     }
     <div class="publishers link-list">
       @for (item of album.publisher; track $index) {
-        <app-album-tile-filter-link filter="publisher" [value]="item.trim()">{{
-          item.trim()
-        }}</app-album-tile-filter-link>
+        <a appFilterLink="publisher" [value]="item.trim()" context="album">{{ item.trim() }}</a>
         @if (!$last) {
           <span class="separator"></span>
         }
@@ -63,9 +57,7 @@
     <div class="genre-and-style">
       <div class="link-list">
         @for (item of album.genre; track $index) {
-          <app-album-tile-filter-link filter="genre" [value]="item.trim()">{{
-            item.trim()
-          }}</app-album-tile-filter-link>
+          <a appFilterLink="genre" [value]="item.trim()" context="album">{{ item.trim() }}</a>
           @if (!$last) {
             <span class="separator"></span>
           }
@@ -76,9 +68,7 @@
       </div>
       <div class="link-list">
         @for (item of album.style; track $index) {
-          <app-album-tile-filter-link filter="style" [value]="item.trim()">{{
-            item.trim()
-          }}</app-album-tile-filter-link>
+          <a appFilterLink="style" [value]="item.trim()" context="album">{{ item.trim() }}</a>
           @if (!$last) {
             <span class="separator"></span>
           }
@@ -91,16 +81,14 @@
     <div class="country-and-city">
       <div class="link-list end">
         @if (album.country) {
-          <app-album-tile-filter-link filter="country" [value]="album.country">
-            {{ album.country }}</app-album-tile-filter-link
-          >
+          <a appFilterLink="country" [value]="album.country" context="album"> {{ album.country }}</a>
         } @else {
           -
         }
       </div>
       <div class="link-list end">
         @if (album.city) {
-          <app-album-tile-filter-link filter="city" [value]="album.city">{{ album.city }}</app-album-tile-filter-link>
+          <a appFilterLink="city" [value]="album.city" context="album">{{ album.city }}</a>
         } @else {
           -
         }

@@ -46,8 +46,8 @@ export class SortChip {
 
   readonly open = signal(false);
 
-  readonly sortBy = computed(() => this.albumFilterService.parsedQueryParams().sortBy);
-  readonly sortDir = computed(() => this.albumFilterService.parsedQueryParams().sortDir);
+  readonly sortBy = computed(() => this.albumFilterService.filter().sortBy);
+  readonly sortDir = computed(() => this.albumFilterService.filter().sortDir);
 
   readonly options = computed(() => {
     const hidden = this.hiddenOptions();

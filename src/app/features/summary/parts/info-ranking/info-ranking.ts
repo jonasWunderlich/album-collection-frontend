@@ -1,6 +1,7 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { RankedItem } from '../../../../shared/info-entry';
-import { AlbumTileFilterLink } from '../../../filter/album-tile-filter-link/album-tile-filter-link';
+import { FilterLink } from '../../../filter/filter-link/filter-link';
+import { LinkFilterKey } from '../../../filter/types';
 
 /**
  * A labelled, comma separated list for the info boxes ("Top artists: Melvins (91), …").
@@ -8,7 +9,7 @@ import { AlbumTileFilterLink } from '../../../filter/album-tile-filter-link/albu
  */
 @Component({
   selector: 'app-info-ranking',
-  imports: [AlbumTileFilterLink],
+  imports: [FilterLink],
   templateUrl: './info-ranking.html',
   styleUrl: './info-ranking.scss',
 })
@@ -16,7 +17,7 @@ export class InfoRanking {
   readonly label = input.required<string>();
   readonly items = input.required<RankedItem[]>();
   /** Filter that a click on a name sets, e.g. "albumArtist"; plain text without it. */
-  readonly filter = input<string>();
+  readonly filter = input<LinkFilterKey>();
   readonly limit = input(10);
   /** Shows the album count behind each name. */
   readonly showCounts = input(true);

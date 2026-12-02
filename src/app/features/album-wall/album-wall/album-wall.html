@@ -1,31 +1,19 @@
 <app-nav />
 
-<app-controls-row [(showInfos)]="showInfos" [(showList)]="showList" />
+<app-controls-row />
 
-@if (showWorld()) {
+@if (artistBox(); as name) {
+  <app-album-artist-summary [name]="name" />
+} @else if (publisherBox(); as name) {
+  <app-publisher-summary [name]="name" />
+} @else if (categoryBox(); as box) {
+  <app-category-summary [kind]="box.kind" [name]="box.name" />
+} @else if (showWorld()) {
   <app-world-summary />
-}
-@if (albumArtistFilter(); as albumArtist) {
-  <app-album-artist-summary [name]="albumArtist" />
-}
-@if (publisherFilter(); as publisher) {
-  <app-publisher-summary [name]="publisher" />
-}
-@if (genreFilter(); as genre) {
-  <app-category-summary kind="genre" [name]="genre" />
-}
-@if (styleFilter(); as style) {
-  <app-category-summary kind="style" [name]="style" />
-}
-@if (cityFilter(); as city) {
-  <app-category-summary kind="city" [name]="city" />
-}
-@if (countryFilter(); as country) {
-  <app-category-summary kind="country" [name]="country" />
 }
 
 <div class="grid-container">
-  @if (showList()) {
+  @if (view.list()) {
     <div class="album-list">
       @if (showBackButton()) {
         <button type="button" class="back-button" (click)="goBack()" aria-label="Go Back">←</button>
@@ -44,7 +32,7 @@
         <button type="button" class="back-button" (click)="goBack()" aria-label="Go Back">←</button>
       }
       @for (album of albums(); track album.urlCover; let i = $index) {
-        <app-album-tile [album]="album" [lazy]="i > pageSize" [showInfos]="showInfos()" />
+        <app-album-tile [album]="album" [lazy]="i > pageSize" [showInfos]="view.infos()" />
       } @empty {
         @if (!isLoading()) {
           <div class="no-albums">No albums found for this period.</div>
@@ -58,6 +46,6 @@
   <div class="loading-spinner">Loading more albums...</div>
 }
 
-<app-scroll-top-button [(showInfos)]="showInfos" [showList]="showList()" />
+<app-view-controls />
 
 <app-nav />

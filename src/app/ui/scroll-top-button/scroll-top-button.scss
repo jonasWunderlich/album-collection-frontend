@@ -1,24 +1,28 @@
-@mixin smallButton() {
-  position: fixed;
-  bottom: 30px;
-  z-index: 9999;
+:host {
+  display: block;
   width: 48px;
   height: 48px;
+}
+
+.scroll-to-top-btn {
+  width: 48px;
+  height: 48px;
+  border: none;
   border-radius: 50%;
   background: var(--text-color-link);
   color: var(--text-color-light);
-  border: none;
   font-size: 22px;
   cursor: pointer;
   box-shadow: var(--box-shadow-subtle);
 
   opacity: 0;
   visibility: hidden;
-  transform: translateY(50px) scale(0.9);
+  transform: translateY(40px) scale(0.9);
   transition:
     opacity 0.3s ease,
     transform 0.3s ease,
-    visibility 0.3s;
+    visibility 0.3s,
+    background 0.3s;
 
   &.visible {
     opacity: 1;
@@ -26,29 +30,8 @@
     transform: translateY(0) scale(1);
   }
 
-  // Info toggle: yellow-orange while infos are shown, red while hidden
-  &.info-on {
-    background: var(--color-highlight);
-    color: var(--text-color-dark);
-  }
-
-  &.info-off {
-    background: var(--text-color-link-active);
-  }
-
-  &:hover {
+  &.visible:hover {
     background: var(--text-color-link-hover);
-    color: var(--text-color-light);
-    transform: translateY(0px) scale(1.1);
+    transform: scale(1.1);
   }
-}
-
-.scroll-to-top-btn {
-  @include smallButton();
-  right: 30px;
-}
-
-.show-infos-btn {
-  @include smallButton();
-  right: 90px;
 }
