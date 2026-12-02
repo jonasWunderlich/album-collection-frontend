@@ -118,17 +118,41 @@ export class InfoMap {
       }
     });
 
+    // Switching between globe and flat map: change the projection and show the whole world again.
+    let shownProjection: 'mercator' | 'globe' | undefined;
+    effect(() => {
+      const map = this.map();
+      const projection = this.projection();
+      if (!map) return;
+      if (shownProjection && shownProjection !== projection) {
+        map.setProjection({ type: projection });
+        if (!this.fit()) map.jumpTo(this.worldView(projection));
+      }
+      shownProjection = projection;
+    });
+
     inject(DestroyRef).onDestroy(() => this.map()?.remove());
   }
 
+  /** Center and zoom that show the whole globe, or the flat world across the map's width. */
+  private worldView(projection: 'mercator' | 'globe'): {
+    center: [number, number];
+    zoom: number;
+  } {
+    const width = this.container().nativeElement.clientWidth;
+    if (projection === 'globe') {
+      // Smaller in narrow containers (phones)
+      return { center: [-30, 35], zoom: width < 600 ? 0.7 : 1.4 };
+    }
+    // One world copy is 512px wide at zoom 0
+    return { center: [10, 30], zoom: width ? Math.log2(width / 512) : 1 };
+  }
+
   private createMap(lib: typeof MapLibre): void {
-    const globe = this.projection() === 'globe';
     const map = new lib.Map({
       container: this.container().nativeElement,
       style: MAP_STYLE,
-      center: globe ? [-30, 35] : [0, 20],
-      // The whole globe fits: smaller zoom in narrow containers (phones)
-      zoom: globe ? (this.container().nativeElement.clientWidth < 600 ? 0.7 : 1.4) : 1,
+      ...this.worldView(this.projection()),
       // Page scrolling stays page scrolling; zoom with the buttons, a pinch or a double click.
       scrollZoom: false,
       attributionControl: { compact: true },
