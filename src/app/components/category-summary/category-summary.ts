@@ -1,6 +1,14 @@
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  resource,
+} from '@angular/core';
 import { AlbumApi, CategoryKind } from '../../backend';
 import { AlbumFilterService } from '../../services/album-filter-service';
+import { findCountryShape, loadCountryShapes } from '../../shared/country-shapes';
 import {
   decadeBarsOf,
   descriptionTextsOf,
@@ -12,7 +20,7 @@ import {
   yearsOf,
 } from '../../shared/info-entry';
 import { DescriptionCarousel } from '../description-carousel/description-carousel';
-import { InfoMap, MapBounds, MapMarker } from '../info-map/info-map';
+import { InfoMap, MapArea, MapBounds, MapMarker } from '../info-map/info-map';
 import { InfoRanking } from '../info-ranking/info-ranking';
 import { InfoTags } from '../info-tags/info-tags';
 import { SortOptions } from '../types';
@@ -179,8 +187,36 @@ export class CategorySummary {
     }));
   });
 
-  /** The city's own area from the backend ([[south, west], [north, east]]), if valid. */
+  /** Country outlines, only loaded for a country box. */
+  private readonly shapes = resource({
+    params: () => (this.kind() === 'country' ? true : undefined),
+    loader: () => loadCountryShapes(),
+  });
+
+  /**
+   * A country's own outline, which also frames its map: the backend's country `bounds` are
+   * derived from its cities and can point anywhere, so they are not used.
+   */
+  readonly mapAreas = computed((): MapArea[] => {
+    const category = this.category();
+    const shapes = this.shapes.hasValue() ? this.shapes.value() : undefined;
+    if (!category || !shapes) return [];
+    const names =
+      typeof category.name === 'object' && category.name
+        ? Object.values(category.name)
+        : [category.name];
+    const shape = findCountryShape(shapes, [
+      category.code,
+      category.iso,
+      ...names,
+      this.name(),
+    ]);
+    return shape ? [{ shape, label: this.title() ?? '', main: true }] : [];
+  });
+
+  /** A city's own area from the backend ([[south, west], [north, east]]), if valid. */
   readonly mapBounds = computed((): MapBounds | undefined => {
+    if (this.kind() !== 'city') return undefined;
     const bounds = this.category()?.['bounds'];
     const valid =
       Array.isArray(bounds) &&

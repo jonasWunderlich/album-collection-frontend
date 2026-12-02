@@ -189,3 +189,43 @@ export interface Category {
   };
   [key: string]: unknown;
 }
+
+/** Overall numbers of the collection (GET /world). */
+export interface WorldTotals {
+  albums?: number;
+  artists?: number;
+  labels?: number;
+  countries?: number;
+  cities?: number;
+  firstYear?: string | number | null;
+  lastYear?: string | number | null;
+  myRating?: number | null;
+  popularity?: number | null;
+  decades?: Record<string, number>;
+}
+
+/** A country in GET /world: `code` is the filter value, `name` per language. */
+export interface WorldCountry extends Omit<CategoryCount, 'name'> {
+  iso?: string;
+  name?: string | Record<string, string>;
+  artists?: number;
+  cities?: number;
+  bounds?: [[number, number], [number, number]] | null;
+}
+
+/** A city in GET /world: `country` is where its artists come from, not where it lies. */
+export interface WorldCity extends CategoryCount {
+  country?: string;
+}
+
+/** Everything for the world view of the unfiltered wall (GET /world, world.json unchanged). */
+export interface World {
+  totals?: WorldTotals;
+  countries?: WorldCountry[];
+  cities?: WorldCity[];
+  genres?: CategoryCount[];
+  styles?: CategoryCount[];
+  labels?: CategoryCount[];
+  artists?: CategoryCount[];
+  [key: string]: unknown;
+}

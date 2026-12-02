@@ -22,6 +22,9 @@
     "name" : "Style",
     "description" : "Details about styles"
   }, {
+    "name" : "World",
+    "description" : "World overview data"
+  }, {
     "name" : "YearsAndDecades",
     "description" : "Operations on the album collection"
   } ],
@@ -675,6 +678,28 @@
           },
           "404" : {
             "description" : "Style not found"
+          }
+        }
+      }
+    },
+    "/world" : {
+      "get" : {
+        "summary" : "Get world data",
+        "description" : "Returns the complete world.json unchanged.",
+        "tags" : [ "World" ],
+        "responses" : {
+          "200" : {
+            "description" : "Complete content of world.json",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "world.json is not available"
           }
         }
       }

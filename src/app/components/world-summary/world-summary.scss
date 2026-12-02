@@ -1,0 +1,21 @@
+.world {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 0 4px;
+}
+
+// The globe gets more room than the maps in the info boxes
+.globe {
+  max-width: 720px;
+
+  ::ng-deep .map {
+    height: 420px;
+  }
+}
+
+@media (max-width: 520px) {
+  .globe ::ng-deep .map {
+    height: 320px;
+  }
+}

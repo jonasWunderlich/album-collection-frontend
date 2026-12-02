@@ -1,0 +1,50 @@
+@if (world(); as world) {
+  <section class="world" aria-label="Collection">
+    @if (totals(); as totals) {
+      <div class="stats">
+        @if (typeof totals.albums === 'number') {
+          <span class="stat"
+            ><strong>{{ totals.albums.toLocaleString('de-DE') }}</strong> albums</span
+          >
+        }
+        @if (typeof totals.artists === 'number') {
+          <span class="stat"
+            ><strong>{{ totals.artists.toLocaleString('de-DE') }}</strong> artists</span
+          >
+        }
+        @if (typeof totals.labels === 'number') {
+          <span class="stat"
+            ><strong>{{ totals.labels.toLocaleString('de-DE') }}</strong> labels</span
+          >
+        }
+        @if (typeof totals.countries === 'number') {
+          <span class="stat"
+            ><strong>{{ totals.countries }}</strong> countries</span
+          >
+        }
+        @if (typeof totals.cities === 'number') {
+          <span class="stat"
+            ><strong>{{ totals.cities.toLocaleString('de-DE') }}</strong> cities</span
+          >
+        }
+        @if (years(); as years) {
+          <span class="stat">{{ years }}</span>
+        }
+        @if (typeof totals.myRating === 'number') {
+          <span class="stat"
+            >my rating <strong>{{ totals.myRating }}</strong></span
+          >
+        }
+      </div>
+    }
+    <app-info-map
+      class="globe"
+      projection="globe"
+      [fit]="false"
+      [markers]="cities()"
+      [areas]="countries()"
+      (markerClick)="showCity($event)"
+      (areaClick)="showCountry($event)"
+    />
+  </section>
+}

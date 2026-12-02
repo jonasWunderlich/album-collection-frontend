@@ -10,6 +10,7 @@ import {
   PagedResponseAlbum,
   Publisher,
   PublisherQuery,
+  World,
   YearsAndDecadesResponse,
 } from './models';
 
@@ -96,5 +97,10 @@ export class AlbumApi {
       const { kind, ...params } = q;
       return { url: `/${kind}`, params: definedParams(params) };
     });
+  }
+
+  /** Overview of the whole collection for the unfiltered wall (GET /world). */
+  world(): HttpResourceRef<World | undefined> {
+    return httpResource<World>(() => '/world');
   }
 }
