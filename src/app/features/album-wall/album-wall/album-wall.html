@@ -1,7 +1,5 @@
 <app-nav />
 
-<app-controls-row />
-
 @if (artistBox(); as name) {
   <app-album-artist-summary [name]="name" />
 } @else if (publisherBox(); as name) {
@@ -11,6 +9,8 @@
 } @else if (showWorld()) {
   <app-world-summary />
 }
+
+<app-controls-row />
 
 <div class="grid-container">
   @if (view.list()) {
