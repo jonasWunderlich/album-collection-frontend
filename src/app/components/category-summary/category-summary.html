@@ -55,9 +55,10 @@
         }
       </div>
 
-      @if (mapMarkers().length || mapBounds()) {
+      @if (mapMarkers().length || mapBounds() || mapAreas().length) {
         <app-info-map
           [markers]="mapMarkers()"
+          [areas]="mapAreas()"
           [bounds]="mapBounds()"
           [maxZoom]="mapMaxZoom()"
           (markerClick)="showCity($event)"

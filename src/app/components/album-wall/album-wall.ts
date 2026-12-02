@@ -21,6 +21,7 @@ import { ControlsRow } from '../controls-row/controls-row';
 import { Nav } from '../nav/nav';
 import { PublisherSummary } from '../publisher-summary/publisher-summary';
 import { ScrollTopButton } from '../scroll-top-button/scroll-top-button';
+import { WorldSummary } from '../world-summary/world-summary';
 
 /** Load the next page when the user is this close (px) to the end of the page. */
 const SCROLL_THRESHOLD = 500;
@@ -34,6 +35,7 @@ const SCROLL_THRESHOLD = 500;
     Nav,
     PublisherSummary,
     CategorySummary,
+    WorldSummary,
     ScrollTopButton,
     AlbumListItem,
   ],
@@ -103,6 +105,27 @@ export class AlbumWall {
   readonly styleFilter = computed(() => this.filterParams().style);
   readonly cityFilter = computed(() => this.filterParams().city);
   readonly countryFilter = computed(() => this.filterParams().country);
+
+  /**
+   * The unfiltered wall (titled "Complete" in the nav, same conditions) shows the collection
+   * on a globe above the tiles.
+   */
+  readonly showWorld = computed(() => {
+    const filter = this.filterParams();
+    return (
+      filter.albumArtist === undefined &&
+      filter.publisher === undefined &&
+      filter.genre === undefined &&
+      filter.style === undefined &&
+      filter.country === undefined &&
+      filter.city === undefined &&
+      filter.releaseYear === undefined &&
+      filter.decade === undefined &&
+      filter.owned === undefined &&
+      filter.favorite === undefined &&
+      filter.wishlist === undefined
+    );
+  });
 
   readonly isLastPage = computed(() => {
     if (!this.pageResource.hasValue()) {

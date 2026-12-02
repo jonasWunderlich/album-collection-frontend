@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import type * as MapLibre from 'maplibre-gl';
 
 /** A place on the map; `value` is passed on when it is clicked. */
@@ -23,13 +24,24 @@ export interface MapMarker {
   main?: boolean;
 }
 
+/** A country (or other area) drawn as a filled shape; `value` is passed on when clicked. */
+export interface MapArea {
+  shape: Feature<Polygon | MultiPolygon>;
+  label: string;
+  value?: string;
+  count?: number;
+  /** The area the box is about (highlighted, not clickable). */
+  main?: boolean;
+}
+
 /** [[south, west], [north, east]] as in the backend's `bounds`. */
 export type MapBounds = [[number, number], [number, number]];
 
 /** Free vector tiles without an API key (https://openfreemap.org). */
 const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
-const SOURCE = 'places';
+const PLACES = 'places';
+const AREAS = 'areas';
 
 /** The map's stylesheet is its own bundle (angular.json) and only added once a map is shown. */
 function loadStylesheet(): void {
@@ -48,11 +60,12 @@ function cssVar(name: string, fallback: string): string {
 }
 
 /**
- * Map for the info boxes of cities and countries (MapLibre GL with OpenFreeMap tiles), zoomable
- * and movable. Centers on `bounds` if given (the city or country itself, even when markers lie
- * outside it), otherwise on all markers. Markers are circles sized by their album count.
+ * Map for the info boxes and the world view (MapLibre GL with OpenFreeMap tiles), zoomable and
+ * movable. Centers on `bounds` if given (the city or country itself, even when markers lie
+ * outside it), otherwise on the markers and areas; with `fit` off it keeps the whole world.
+ * Markers are circles sized by their album count, areas are shaded by it.
  * `projection="globe"` turns it into a rotatable globe. MapLibre is loaded on demand, so it
- * only costs something when a box with a map is shown.
+ * only costs something when a map is shown.
  */
 @Component({
   selector: 'app-info-map',
@@ -61,16 +74,19 @@ function cssVar(name: string, fallback: string): string {
 })
 export class InfoMap {
   readonly markers = input<MapMarker[]>([]);
+  readonly areas = input<MapArea[]>([]);
   readonly bounds = input<MapBounds>();
   /** Closest zoom when centering, e.g. lower for a whole country. */
   readonly maxZoom = input(11);
+  /** Frames the bounds, markers and areas; off shows the whole world. */
+  readonly fit = input(true);
   readonly projection = input<'mercator' | 'globe'>('mercator');
   readonly markerClick = output<string>();
+  readonly areaClick = output<string>();
 
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
   /** Set once the library is loaded and the map style is ready. */
   private readonly map = signal<MapLibre.Map | undefined>(undefined);
-  private lib?: typeof MapLibre;
   /** Set when the map can't be created, e.g. without WebGL. */
   readonly failed = signal(false);
 
@@ -80,9 +96,8 @@ export class InfoMap {
       const module = await import('maplibre-gl');
       // The UMD build arrives as `default` or as the module itself, depending on the bundler.
       const lib = module as unknown as { default?: typeof MapLibre };
-      this.lib = lib.default ?? (module as unknown as typeof MapLibre);
       try {
-        this.createMap(this.lib);
+        this.createMap(lib.default ?? (module as unknown as typeof MapLibre));
       } catch {
         // No WebGL (old browser, test DOM): leave the map out instead of showing an empty box.
         this.failed.set(true);
@@ -91,18 +106,29 @@ export class InfoMap {
 
     effect(() => {
       const map = this.map();
-      if (map) this.draw(map, this.markers(), this.bounds(), this.maxZoom());
+      if (map) {
+        this.draw(
+          map,
+          this.markers(),
+          this.areas(),
+          this.bounds(),
+          this.maxZoom(),
+          this.fit(),
+        );
+      }
     });
 
     inject(DestroyRef).onDestroy(() => this.map()?.remove());
   }
 
   private createMap(lib: typeof MapLibre): void {
+    const globe = this.projection() === 'globe';
     const map = new lib.Map({
       container: this.container().nativeElement,
       style: MAP_STYLE,
-      center: [0, 20],
-      zoom: 1,
+      center: globe ? [-30, 35] : [0, 20],
+      // The whole globe fits: smaller zoom in narrow containers (phones)
+      zoom: globe ? (this.container().nativeElement.clientWidth < 600 ? 0.7 : 1.4) : 1,
       // Page scrolling stays page scrolling; zoom with the buttons, a pinch or a double click.
       scrollZoom: false,
       attributionControl: { compact: true },
@@ -112,28 +138,53 @@ export class InfoMap {
     const color = cssVar('--text-color-link', '#009eff');
     const hover = cssVar('--text-color-link-hover', '#ff00bf');
     const highlight = cssVar('--text-color-link-external', '#ff8000');
+    const hovering: MapLibre.ExpressionSpecification = [
+      'boolean',
+      ['feature-state', 'hover'],
+      false,
+    ];
 
     map.on('load', () => {
       map.setProjection({ type: this.projection() });
-      map.addSource(SOURCE, {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
-        promoteId: 'id',
-      });
+      const empty = { type: 'FeatureCollection' as const, features: [] };
+      map.addSource(AREAS, { type: 'geojson', data: empty, promoteId: 'id' });
+      map.addSource(PLACES, { type: 'geojson', data: empty, promoteId: 'id' });
+
+      // Areas: shaded by albums (log scale), pink on hover, the box's own area orange
       map.addLayer({
-        id: SOURCE,
-        type: 'circle',
-        source: SOURCE,
+        id: AREAS,
+        type: 'fill',
+        source: AREAS,
         paint: {
-          'circle-radius': ['get', 'radius'],
-          'circle-color': [
+          'fill-color': ['case', ['get', 'main'], highlight, hovering, hover, color],
+          'fill-opacity': [
             'case',
             ['get', 'main'],
-            highlight,
-            ['boolean', ['feature-state', 'hover'], false],
-            hover,
-            color,
+            0.15,
+            hovering,
+            0.6,
+            ['interpolate', ['linear'], ['get', 'weight'], 0, 0.08, 1, 0.5],
           ],
+        },
+      });
+      map.addLayer({
+        id: `${AREAS}-outline`,
+        type: 'line',
+        source: AREAS,
+        paint: {
+          'line-color': ['case', ['get', 'main'], highlight, color],
+          'line-width': ['case', ['get', 'main'], 1.5, 0.5],
+          'line-opacity': 0.7,
+        },
+      });
+
+      map.addLayer({
+        id: PLACES,
+        type: 'circle',
+        source: PLACES,
+        paint: {
+          'circle-radius': ['get', 'radius'],
+          'circle-color': ['case', ['get', 'main'], highlight, hovering, hover, color],
           'circle-opacity': 0.85,
           'circle-stroke-color': '#fff',
           'circle-stroke-width': 1.5,
@@ -145,28 +196,39 @@ export class InfoMap {
         closeOnClick: false,
         offset: 10,
       });
-      let hovered: string | number | undefined;
-      map.on('mousemove', SOURCE, event => {
-        const feature = event.features?.[0];
-        if (!feature) return;
-        if (hovered !== undefined)
-          map.setFeatureState({ source: SOURCE, id: hovered }, { hover: false });
-        hovered = feature.id;
-        if (hovered !== undefined)
-          map.setFeatureState({ source: SOURCE, id: hovered }, { hover: true });
-        map.getCanvas().style.cursor = feature.properties['value'] ? 'pointer' : '';
-        popup.setLngLat(event.lngLat).setText(feature.properties['title']).addTo(map);
-      });
-      map.on('mouseleave', SOURCE, () => {
-        if (hovered !== undefined)
-          map.setFeatureState({ source: SOURCE, id: hovered }, { hover: false });
+      let hovered: { source: string; id: string | number } | undefined;
+      const unhover = () => {
+        if (hovered) map.setFeatureState(hovered, { hover: false });
         hovered = undefined;
         map.getCanvas().style.cursor = '';
         popup.remove();
+      };
+
+      map.on('mousemove', event => {
+        // Places sit on top of areas, so they win when both are under the pointer.
+        const [feature] = map.queryRenderedFeatures(event.point, {
+          layers: [PLACES, AREAS],
+        });
+        if (!feature || feature.id === undefined) return unhover();
+        const id = { source: feature.source, id: feature.id };
+        if (hovered?.source !== id.source || hovered.id !== id.id) {
+          unhover();
+          hovered = id;
+          map.setFeatureState(id, { hover: true });
+        }
+        map.getCanvas().style.cursor = feature.properties['value'] ? 'pointer' : '';
+        popup.setLngLat(event.lngLat).setText(feature.properties['title']).addTo(map);
       });
-      map.on('click', SOURCE, event => {
-        const value = event.features?.[0]?.properties['value'];
-        if (typeof value === 'string' && value) this.markerClick.emit(value);
+      map.on('mouseout', unhover);
+
+      map.on('click', event => {
+        const [feature] = map.queryRenderedFeatures(event.point, {
+          layers: [PLACES, AREAS],
+        });
+        const value = feature?.properties['value'];
+        if (typeof value !== 'string' || !value) return;
+        if (feature.source === PLACES) this.markerClick.emit(value);
+        else this.areaClick.emit(value);
       });
 
       this.map.set(map);
@@ -176,38 +238,72 @@ export class InfoMap {
   private draw(
     map: MapLibre.Map,
     markers: MapMarker[],
+    areas: MapArea[],
     bounds: MapBounds | undefined,
     maxZoom: number,
+    fit: boolean,
   ): void {
+    const title = (label: string, count?: number) =>
+      label + (count !== undefined ? ` (${count.toLocaleString('de-DE')})` : '');
+
     const maxCount = Math.max(1, ...markers.map(marker => marker.count ?? 0));
-    const source = map.getSource<MapLibre.GeoJSONSource>(SOURCE);
-    source?.setData({
+    map.getSource<MapLibre.GeoJSONSource>(PLACES)?.setData({
       type: 'FeatureCollection',
       features: markers.map((marker, id) => ({
         type: 'Feature',
         geometry: { type: 'Point', coordinates: [marker.lon, marker.lat] },
         properties: {
           id,
-          title: marker.label + (marker.count !== undefined ? ` (${marker.count})` : ''),
+          title: title(marker.label, marker.count),
           value: marker.main ? '' : (marker.value ?? ''),
           main: !!marker.main,
-          radius: marker.main ? 9 : 4 + 10 * Math.sqrt((marker.count ?? 0) / maxCount),
+          radius: marker.main ? 9 : 3 + 10 * Math.sqrt((marker.count ?? 0) / maxCount),
         },
       })),
     });
 
+    const maxLog = Math.log1p(Math.max(1, ...areas.map(area => area.count ?? 0)));
+    map.getSource<MapLibre.GeoJSONSource>(AREAS)?.setData({
+      type: 'FeatureCollection',
+      features: areas.map((area, id) => ({
+        ...area.shape,
+        properties: {
+          id,
+          title: title(area.label, area.count),
+          value: area.main ? '' : (area.value ?? ''),
+          main: !!area.main,
+          weight: Math.log1p(area.count ?? 0) / maxLog,
+        },
+      })),
+    });
+
+    if (!fit) return;
     // [[south, west], [north, east]] → MapLibre's [[west, south], [east, north]]
+    const points: [number, number][] = [
+      ...markers.map((m): [number, number] => [m.lon, m.lat]),
+      ...areas.flatMap(area => outerRing(area.shape)),
+    ];
     const area: [[number, number], [number, number]] | undefined = bounds
       ? [
           [bounds[0][1], bounds[0][0]],
           [bounds[1][1], bounds[1][0]],
         ]
-      : markers.length
+      : points.length
         ? [
-            [Math.min(...markers.map(m => m.lon)), Math.min(...markers.map(m => m.lat))],
-            [Math.max(...markers.map(m => m.lon)), Math.max(...markers.map(m => m.lat))],
+            [Math.min(...points.map(p => p[0])), Math.min(...points.map(p => p[1]))],
+            [Math.max(...points.map(p => p[0])), Math.max(...points.map(p => p[1]))],
           ]
         : undefined;
     if (area) map.fitBounds(area, { padding: 36, maxZoom, animate: false });
   }
+}
+
+/** Corner points of the biggest polygon of a shape, enough for framing it. */
+function outerRing(shape: Feature<Polygon | MultiPolygon>): [number, number][] {
+  const polygons =
+    shape.geometry.type === 'Polygon'
+      ? [shape.geometry.coordinates]
+      : shape.geometry.coordinates;
+  const biggest = polygons.reduce((a, b) => (b[0].length > a[0].length ? b : a));
+  return biggest[0] as [number, number][];
 }

@@ -2,6 +2,9 @@
 
 <app-controls-row [(showInfos)]="showInfos" [(showList)]="showList" />
 
+@if (showWorld()) {
+  <app-world-summary />
+}
 @if (albumArtistFilter(); as albumArtist) {
   <app-album-artist-summary [name]="albumArtist" />
 }
