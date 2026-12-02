@@ -17,7 +17,7 @@ type QueryParamValue = string | number | boolean;
 
 /** Drops unset params so they don't end up as `?city=undefined` in the URL. */
 function definedParams(
-  params: AlbumQueryParams | AlbumArtistQuery,
+  params: AlbumQueryParams | AlbumArtistQuery | CategoryQuery,
 ): Record<string, QueryParamValue> {
   return Object.fromEntries(
     Object.entries(params).filter(
@@ -84,14 +84,17 @@ export class AlbumApi {
 
   /**
    * Details of one genre, style, city or country (GET /genre, /style, /city or /country),
-   * looked up by `name`. Idle while `query` returns `undefined`; unknown names end in a 404.
+   * looked up by `name` (or a city/country `key`, a country `iso`). Idle while `query` returns
+   * `undefined`; unknown names end in a 404.
    */
   category(
     query: () => (CategoryQuery & { kind: CategoryKind }) | undefined,
   ): HttpResourceRef<Category | undefined> {
     return httpResource<Category>(() => {
       const q = query();
-      return q?.name ? { url: `/${q.kind}`, params: { name: q.name } } : undefined;
+      if (!q?.name && !q?.key && !q?.iso) return undefined;
+      const { kind, ...params } = q;
+      return { url: `/${kind}`, params: definedParams(params) };
     });
   }
 }

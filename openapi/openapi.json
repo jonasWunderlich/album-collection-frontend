@@ -7,8 +7,20 @@
     "name" : "Albums",
     "description" : "Operations on the album collection"
   }, {
+    "name" : "City",
+    "description" : "Details about cities"
+  }, {
+    "name" : "Country",
+    "description" : "Details about countries"
+  }, {
+    "name" : "Genre",
+    "description" : "Details about genres"
+  }, {
     "name" : "Publisher",
     "description" : "Details about publishers (labels)"
+  }, {
+    "name" : "Style",
+    "description" : "Details about styles"
   }, {
     "name" : "YearsAndDecades",
     "description" : "Operations on the album collection"
@@ -460,6 +472,133 @@
         }
       }
     },
+    "/city" : {
+      "get" : {
+        "summary" : "Get city details",
+        "description" : "Returns the details of a city from cities.json. One of 'name' or 'key' must be given; 'key' takes precedence if both are set. A name that matches no entry is also tried as key. City names can be ambiguous; use 'key' (e.g. \"Osaka, Japan\") to pick a specific city.",
+        "tags" : [ "City" ],
+        "parameters" : [ {
+          "description" : "City key (exact match, case-insensitive), e.g. Osaka, Japan",
+          "name" : "key",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "City name (exact match, case-insensitive), e.g. Osaka",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "City entry as stored in the JSON file",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "None of 'name' or 'key' given"
+          },
+          "404" : {
+            "description" : "City not found"
+          }
+        }
+      }
+    },
+    "/country" : {
+      "get" : {
+        "summary" : "Get country details",
+        "description" : "Returns the details of a country from countries.json. One of 'name', 'key' or 'iso' must be given; precedence: iso, key, name. A name that matches no entry is also tried as key.",
+        "tags" : [ "Country" ],
+        "parameters" : [ {
+          "description" : "ISO 3166-1 code of the country, e.g. JP (case-insensitive)",
+          "name" : "iso",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Country key (exact match, case-insensitive); same as 'code', e.g. Germany",
+          "name" : "key",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Country name as in 'code' or any language of 'name' (exact match, case-insensitive), e.g. Germany",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Country entry as stored in the JSON file",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "None of 'name', 'key' or 'iso' given"
+          },
+          "404" : {
+            "description" : "Country not found"
+          }
+        }
+      }
+    },
+    "/genre" : {
+      "get" : {
+        "summary" : "Get genre details",
+        "description" : "Returns the details of a genre from genres.json. One of 'name' or 'key' must be given; 'key' takes precedence if both are set. A name that matches no entry is also tried as key.",
+        "tags" : [ "Genre" ],
+        "parameters" : [ {
+          "description" : "Genre key (exact match, case-insensitive), e.g. Rock",
+          "name" : "key",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Genre name (exact match, case-insensitive), e.g. Rock",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Genre entry as stored in the JSON file",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "None of 'name' or 'key' given"
+          },
+          "404" : {
+            "description" : "Genre not found"
+          }
+        }
+      }
+    },
     "/publisher" : {
       "get" : {
         "summary" : "Get publisher details",
@@ -496,6 +635,46 @@
           },
           "404" : {
             "description" : "Publisher not found"
+          }
+        }
+      }
+    },
+    "/style" : {
+      "get" : {
+        "summary" : "Get style details",
+        "description" : "Returns the details of a style from style.json. One of 'name' or 'key' must be given; 'key' takes precedence if both are set. A name that matches no entry is also tried as key.",
+        "tags" : [ "Style" ],
+        "parameters" : [ {
+          "description" : "Style key (exact match, case-insensitive), e.g. Post Rock",
+          "name" : "key",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Style name (exact match, case-insensitive), e.g. Post Rock",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Style entry as stored in the JSON file",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "None of 'name' or 'key' given"
+          },
+          "404" : {
+            "description" : "Style not found"
           }
         }
       }

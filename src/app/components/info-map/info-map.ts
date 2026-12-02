@@ -71,6 +71,8 @@ export class InfoMap {
   /** Set once the library is loaded and the map style is ready. */
   private readonly map = signal<MapLibre.Map | undefined>(undefined);
   private lib?: typeof MapLibre;
+  /** Set when the map can't be created, e.g. without WebGL. */
+  readonly failed = signal(false);
 
   constructor() {
     afterNextRender(async () => {
@@ -79,7 +81,12 @@ export class InfoMap {
       // The UMD build arrives as `default` or as the module itself, depending on the bundler.
       const lib = module as unknown as { default?: typeof MapLibre };
       this.lib = lib.default ?? (module as unknown as typeof MapLibre);
-      this.createMap(this.lib);
+      try {
+        this.createMap(this.lib);
+      } catch {
+        // No WebGL (old browser, test DOM): leave the map out instead of showing an empty box.
+        this.failed.set(true);
+      }
     });
 
     effect(() => {
@@ -201,6 +208,6 @@ export class InfoMap {
             [Math.max(...markers.map(m => m.lon)), Math.max(...markers.map(m => m.lat))],
           ]
         : undefined;
-    if (area) map.fitBounds(area, { padding: 24, maxZoom, animate: false });
+    if (area) map.fitBounds(area, { padding: 36, maxZoom, animate: false });
   }
 }

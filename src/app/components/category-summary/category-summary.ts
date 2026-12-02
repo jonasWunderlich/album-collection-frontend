@@ -150,8 +150,8 @@ export class CategorySummary {
   readonly sceneLabels = computed(() => rankingOf(this.category()?.scene?.labels));
 
   /**
-   * Places for the map of a city or country: the city itself, or the cities of a country that
-   * have coordinates (clickable, they switch to that city). Empty for genres and styles.
+   * Places for the map: a city itself, otherwise the cities of the genre, style or country that
+   * have coordinates (clickable, they switch to that city; cities of other countries included).
    */
   readonly mapMarkers = computed((): MapMarker[] => {
     const category = this.category();
@@ -170,16 +170,13 @@ export class CategorySummary {
           ]
         : [];
     }
-    if (this.kind() === 'country') {
-      return (category.cities ?? []).filter(hasCoordinates).map(city => ({
-        lat: city.lat!,
-        lon: city.lon!,
-        label: city.name ?? city.key ?? '',
-        value: city.name,
-        count: city.albums,
-      }));
-    }
-    return [];
+    return (category.cities ?? []).filter(hasCoordinates).map(city => ({
+      lat: city.lat!,
+      lon: city.lon!,
+      label: city.name ?? city.key ?? '',
+      value: city.name,
+      count: city.albums,
+    }));
   });
 
   /** The city's own area from the backend ([[south, west], [north, east]]), if valid. */
@@ -197,7 +194,12 @@ export class CategorySummary {
     return valid ? (bounds as MapBounds) : undefined;
   });
 
-  /** A click on a city on the country map shows that city. */
+  /** Closest zoom when centering: a city up close, a country or the cities of a genre wider. */
+  readonly mapMaxZoom = computed(
+    () => ({ city: 11, country: 6, genre: 5, style: 5 })[this.kind()],
+  );
+
+  /** A click on a city on the map shows that city. */
   showCity(city: string): void {
     this.albumFilterService.replaceFilters({
       city,

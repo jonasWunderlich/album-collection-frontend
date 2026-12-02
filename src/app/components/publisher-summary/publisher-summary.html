@@ -68,6 +68,8 @@
         </p>
       }
 
+      <app-place-map [city]="publisher.area" [country]="publisher.country" />
+
       @if (descriptions().length) {
         <app-description-carousel [texts]="descriptions()" />
       }

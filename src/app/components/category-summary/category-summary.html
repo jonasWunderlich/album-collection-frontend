@@ -59,7 +59,7 @@
         <app-info-map
           [markers]="mapMarkers()"
           [bounds]="mapBounds()"
-          [maxZoom]="kind() === 'country' ? 6 : 11"
+          [maxZoom]="mapMaxZoom()"
           (markerClick)="showCity($event)"
         />
       }

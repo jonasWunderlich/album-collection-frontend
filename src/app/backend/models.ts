@@ -107,10 +107,13 @@ export interface Publisher {
 /** Which kind of category GET /genre, /style, /city and /country describe. */
 export type CategoryKind = 'genre' | 'style' | 'city' | 'country';
 
-/** Query params of GET /genre, /style, /city and /country. */
-export interface CategoryQuery {
-  name?: string;
-}
+/**
+ * Query params of GET /genre, /style, /city and /country (all exact, case-insensitive).
+ * City also takes `key` ("Osaka, Japan"), country `key` or `iso` ("JP").
+ */
+export type CategoryQuery = NonNullable<paths['/genre']['get']['parameters']['query']> &
+  NonNullable<paths['/city']['get']['parameters']['query']> &
+  NonNullable<paths['/country']['get']['parameters']['query']>;
 
 /** An entry of a ranking in a category, e.g. a top artist with its share of the albums. */
 export interface CategoryCount {
