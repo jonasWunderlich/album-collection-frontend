@@ -12,6 +12,8 @@ import { AlbumTileFilterLink } from '../album-tile-filter-link/album-tile-filter
 export class InfoTags {
   readonly tags = input.required<Tag[]>();
   readonly limit = input(14);
+  /** Shown in front of the pills, e.g. "Genres". */
+  readonly label = input<string>();
 
   readonly showAll = linkedSignal({ source: this.tags, computation: () => false });
 

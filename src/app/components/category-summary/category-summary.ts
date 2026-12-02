@@ -10,7 +10,6 @@ import { AlbumApi, CategoryKind } from '../../backend';
 import { AlbumFilterService } from '../../services/album-filter-service';
 import { findCountryShape, loadCountryShapes } from '../../shared/country-shapes';
 import {
-  decadeBarsOf,
   descriptionTextsOf,
   featuredLinksOf,
   imageUrlOf,
@@ -20,6 +19,7 @@ import {
   yearsOf,
 } from '../../shared/info-entry';
 import { DescriptionCarousel } from '../description-carousel/description-carousel';
+import { InfoDecades } from '../info-decades/info-decades';
 import { InfoMap, MapArea, MapBounds, MapMarker } from '../info-map/info-map';
 import { InfoRanking } from '../info-ranking/info-ranking';
 import { InfoTags } from '../info-tags/info-tags';
@@ -44,9 +44,9 @@ const SKIPPED_LABELS = ['Not On Label'];
  */
 @Component({
   selector: 'app-category-summary',
-  imports: [DescriptionCarousel, InfoMap, InfoRanking, InfoTags],
+  imports: [DescriptionCarousel, InfoDecades, InfoMap, InfoRanking, InfoTags],
   templateUrl: './category-summary.html',
-  styleUrls: ['../info-box/info-box.scss', './category-summary.scss'],
+  styleUrl: '../info-box/info-box.scss',
 })
 export class CategorySummary {
   private readonly albumApi = inject(AlbumApi);
@@ -124,12 +124,6 @@ export class CategorySummary {
     if (from && to) return from === to ? `${from}` : `${from}–${to}`;
     return yearsOf(from, to);
   });
-
-  readonly decades = computed(() => decadeBarsOf(this.category()?.decades));
-
-  readonly activeDecade = computed(
-    () => this.albumFilterService.parsedQueryParams().decade,
-  );
 
   readonly descriptions = computed(() => descriptionTextsOf(this.category()));
 
@@ -241,13 +235,6 @@ export class CategorySummary {
       city,
       sortBy: SortOptions.releaseYear,
       sortDir: 'desc',
-    });
-  }
-
-  /** Narrows the wall to one decade; a click on the active decade lifts that again. */
-  toggleDecade(decade: number): void {
-    this.albumFilterService.updateFilters({
-      decade: this.activeDecade() === decade ? undefined : decade,
     });
   }
 }

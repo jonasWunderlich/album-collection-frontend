@@ -1,3 +1,6 @@
+@if (label(); as label) {
+  <span class="label">{{ label }}:</span>
+}
 @for (tag of shown(); track tag.value) {
   <app-album-tile-filter-link
     class="tag"
