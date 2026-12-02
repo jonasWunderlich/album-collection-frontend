@@ -39,7 +39,18 @@ describe('AlbumWall', () => {
     http.expectOne('/yearsAndDecades').flush({ releaseYears: [], decades: [] });
   });
 
-  afterEach(() => http.verify({ ignoreCancelled: true }));
+  afterEach(() => {
+    // The genre summary above the tiles loads the genre; not part of these tests.
+    http.match(r => r.url === '/genre');
+    http.verify({ ignoreCancelled: true });
+  });
+
+  it('loads the summary of the filtered genre', () => {
+    TestBed.tick();
+    const req = http.expectOne(r => r.url === '/genre');
+    expect(req.request.params.get('name')).toBe('Jazz');
+    http.match(r => r.url === '/albums');
+  });
 
   /** Lets the resource pick up a flushed response and the view render it. */
   async function settle() {

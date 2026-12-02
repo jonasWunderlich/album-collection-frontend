@@ -1,0 +1,75 @@
+.tag-row {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  > .muted {
+    margin-right: 2px;
+    line-height: 25px;
+  }
+
+  app-info-tags {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// Albums per decade: small bars, blue, pink on hover, the active decade highlighted
+.decades {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: 480px;
+}
+
+.decade {
+  flex: 1;
+  min-width: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover .bar {
+    background: var(--text-color-link-hover);
+  }
+
+  &:hover .decade-label {
+    color: var(--text-color-link-hover);
+  }
+
+  &.active .bar {
+    background: var(--color-highlight);
+  }
+
+  &.active .decade-label {
+    color: var(--text-color-dark);
+    font-weight: bold;
+  }
+}
+
+.bar-track {
+  display: flex;
+  align-items: flex-end;
+  height: 36px;
+}
+
+.bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: var(--text-color-link);
+  transition: background-color 0.3s;
+}
+
+.decade-label {
+  font-size: 11px;
+  text-align: center;
+  color: var(--text-color-muted);
+}

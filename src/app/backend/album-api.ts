@@ -4,6 +4,9 @@ import {
   AlbumArtist,
   AlbumArtistQuery,
   AlbumQueryParams,
+  Category,
+  CategoryKind,
+  CategoryQuery,
   PagedResponseAlbum,
   Publisher,
   PublisherQuery,
@@ -76,6 +79,19 @@ export class AlbumApi {
       return q?.discogsId || q?.name
         ? { url: '/publisher', params: definedParams(q) }
         : undefined;
+    });
+  }
+
+  /**
+   * Details of one genre, style, city or country (GET /genre, /style, /city or /country),
+   * looked up by `name`. Idle while `query` returns `undefined`; unknown names end in a 404.
+   */
+  category(
+    query: () => (CategoryQuery & { kind: CategoryKind }) | undefined,
+  ): HttpResourceRef<Category | undefined> {
+    return httpResource<Category>(() => {
+      const q = query();
+      return q?.name ? { url: `/${q.kind}`, params: { name: q.name } } : undefined;
     });
   }
 }

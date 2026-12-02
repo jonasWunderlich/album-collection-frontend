@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  max-width: 560px;
+}
+
+.map {
+  height: 240px;
+  border-radius: 6px;
+  overflow: hidden;
+  // Keeps the map's controls below the sticky nav and menus.
+  isolation: isolate;
+}

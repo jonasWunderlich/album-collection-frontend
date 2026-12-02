@@ -32,6 +32,11 @@
     flex-direction: column;
   }
 
+  // Stacked, the body would otherwise take the width of its longest line and run off the screen
+  .body {
+    align-self: stretch;
+  }
+
   .portrait {
     width: 180px;
     height: 180px;

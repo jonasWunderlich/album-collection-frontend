@@ -16,6 +16,7 @@ import { CURRENT_YEAR } from '../../shared/dates';
 import { AlbumArtistSummary } from '../album-artist-summary/album-artist-summary';
 import { AlbumListItem } from '../album-list-item/album-list-item';
 import { AlbumTile } from '../album-tile/album-tile';
+import { CategorySummary } from '../category-summary/category-summary';
 import { ControlsRow } from '../controls-row/controls-row';
 import { Nav } from '../nav/nav';
 import { PublisherSummary } from '../publisher-summary/publisher-summary';
@@ -32,6 +33,7 @@ const SCROLL_THRESHOLD = 500;
     ControlsRow,
     Nav,
     PublisherSummary,
+    CategorySummary,
     ScrollTopButton,
     AlbumListItem,
   ],
@@ -95,6 +97,12 @@ export class AlbumWall {
 
   /** Set while the wall shows one label; the summary above the tiles loads its details. */
   readonly publisherFilter = computed(() => this.filterParams().publisher);
+
+  /** Genre, style, city and country get a summary of their own above the tiles. */
+  readonly genreFilter = computed(() => this.filterParams().genre);
+  readonly styleFilter = computed(() => this.filterParams().style);
+  readonly cityFilter = computed(() => this.filterParams().city);
+  readonly countryFilter = computed(() => this.filterParams().country);
 
   readonly isLastPage = computed(() => {
     if (!this.pageResource.hasValue()) {
