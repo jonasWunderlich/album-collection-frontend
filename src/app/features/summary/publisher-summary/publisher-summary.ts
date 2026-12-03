@@ -21,6 +21,9 @@ import { FilterLink } from '../../filter/filter-link/filter-link';
 import { InfoTags } from '../parts/info-tags/info-tags';
 import { PlaceMap } from '../parts/place-map/place-map';
 
+/** How many sublabels show before "+N weitere". */
+const SUBLABELS_SHOWN = 5;
+
 /**
  * Short summary of a publisher (label), shown above the tiles while the publisher filter is set.
  * Loads the label from GET /publisher (by discogsId if known, otherwise by name) and
@@ -94,6 +97,22 @@ export class PublisherSummary {
   readonly tags = computed(() => tagsOf(this.publisher()));
 
   readonly sublabels = computed(() => namesOf(this.publisher()?.sublabels));
+
+  /** The first few sublabels show right away, the rest behind "+N weitere". */
+  readonly showAllSublabels = linkedSignal({
+    source: this.sublabels,
+    computation: () => false,
+  });
+
+  readonly shownSublabels = computed(() =>
+    this.showAllSublabels()
+      ? this.sublabels()
+      : this.sublabels().slice(0, SUBLABELS_SHOWN),
+  );
+
+  readonly hiddenSublabels = computed(
+    () => this.sublabels().length - this.shownSublabels().length,
+  );
 
   readonly descriptions = computed(() => descriptionTextsOf(this.publisher()));
 }

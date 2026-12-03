@@ -77,14 +77,20 @@
       }
 
       @if (sublabels().length) {
-        <app-collapsible label="Sublabels" [count]="sublabels().length" [resetKey]="publisher.name">
-          <p class="members">
-            @for (sublabel of sublabels(); track sublabel; let last = $last) {
-              <a appFilterLink="publisher" [value]="sublabel" context="entity">{{ sublabel }}</a
-              >{{ last ? '' : ',' }}
-            }
-          </p>
-        </app-collapsible>
+        <p class="members">
+          <span class="muted">Sublabels:</span>
+          @for (sublabel of shownSublabels(); track sublabel; let last = $last) {
+            <a appFilterLink="publisher" [value]="sublabel" context="entity">{{ sublabel }}</a
+            >{{ last ? '' : ',' }}
+          }
+          @if (hiddenSublabels() > 0) {
+            <button type="button" class="link-btn more-toggle" (click)="showAllSublabels.set(true)">
+              +{{ hiddenSublabels() }} weitere
+            </button>
+          } @else if (showAllSublabels()) {
+            <button type="button" class="link-btn more-toggle" (click)="showAllSublabels.set(false)">weniger</button>
+          }
+        </p>
       }
 
       @if (descriptions().length) {
