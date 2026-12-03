@@ -1,5 +1,6 @@
 :host {
   position: relative;
+  display: block;
 }
 
 a {
@@ -11,34 +12,29 @@ nav {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
   background: #fff;
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
   padding: var(--padding-horizontal-md);
 }
 
-.home {
-  font-size: 30px;
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: none;
-    filter: drop-shadow(0 0 8px var(--text-color-link-hover));
-  }
-
-  // Glows while home (this year) is shown
-  &.filter-link--active {
-    filter: drop-shadow(0 0 8px var(--color-highlight));
-  }
+// Same width as the menu button, so the title stays centered.
+.nav-spacer,
+.open-menu-dialog-btn {
+  flex: 0 0 44px;
 }
 
 .open-menu-dialog-btn {
-  flex: 0;
+  height: 44px;
+  padding: 0;
   background: none;
   border: none;
   cursor: pointer;
   z-index: 1001;
   font-size: 30px;
+  transition:
+    filter 0.3s,
+    transform 0.3s;
 
   &:hover {
     filter: drop-shadow(0 0 8px var(--text-color-link-hover));
@@ -46,75 +42,108 @@ nav {
 
   &.active {
     filter: drop-shadow(0 0 8px var(--color-highlight));
+    transform: rotate(20deg);
   }
 }
 
-// Letter-spaced title in the middle
+// Letter-spaced title in the middle, a link home (this year, last played first).
 .title {
   flex: 1;
+  min-width: 0;
   margin: 0;
   text-align: center;
   font-size: clamp(18px, 4vw, 34px);
   font-weight: 400;
-  letter-spacing: clamp(6px, 2.4vw, 28px);
-  text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.home {
+  // The trailing letter space would push the text off center.
+  margin-right: calc(-1 * clamp(6px, 2.4vw, 28px));
+  color: var(--text-color-dark);
+  letter-spacing: clamp(6px, 2.4vw, 28px);
+  text-transform: uppercase;
+  transition:
+    color 0.3s,
+    text-shadow 0.3s;
+
+  &:hover {
+    color: var(--text-color-link-hover);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text-color-link);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+}
+
+// Dropdown card under the menu button.
 .menu-dialog {
   position: absolute;
-  top: 68px;
-  width: calc(100vw - 32px);
-  background-color: var(--text-color-light);
-  color: var(--text-color-dark);
-  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
-  padding: 16px 16px 32px;
+  top: calc(100% + 8px);
+  right: var(--padding-horizontal-md);
   z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 240px;
+  max-width: calc(100vw - 2 * var(--padding-horizontal-md));
+  padding: 10px;
+  background: var(--color-white);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+  transform-origin: top right;
+}
 
-  > * {
-    padding: 6px 12px;
-    text-align: center;
+.menu-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 18px 0 8px;
+  border-radius: 22px;
+  background: var(--text-color-link);
+  color: var(--text-color-light);
+  font-size: 16px;
+  font-weight: 500;
+  transition:
+    background 0.25s,
+    transform 0.15s;
+
+  &:hover {
+    background: var(--text-color-link-hover);
+    color: var(--text-color-light);
+    text-decoration: none;
   }
 
-  .menu-dialog-title {
-    column-span: all;
-    font-size: 1.35em;
-    letter-spacing: 2px;
-    margin-bottom: 12px;
+  &:active {
+    transform: scale(0.97);
   }
 
-  a {
-    color: var(--text-color-link);
-    transition: all 0.2s;
-    display: block;
-    margin-bottom: 8px;
-    cursor: pointer;
+  &.current {
+    background: var(--text-color-link-active);
+  }
 
-    &:hover {
-      color: var(--text-color-link-hover);
-      text-decoration: underline;
-    }
+  &:focus-visible {
+    outline: 2px solid var(--text-color-dark);
+    outline-offset: 2px;
   }
 }
 
-.columns {
-  column-gap: 8px;
-  grid-template-columns: repeat(2, 1fr);
-  max-height: none;
-  column-count: 2;
-  a {
-    padding: 2px 0;
-    font-size: 1.3em;
-  }
-}
-
-@media (min-width: 480px) {
-  .columns {
-    grid-template-columns: repeat(2, 1fr);
-    column-count: 4;
-  }
+.menu-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 16px;
 }
 
 .menu-enter {
@@ -125,9 +154,26 @@ nav {
   animation: menu-in 0.15s ease-in reverse forwards;
 }
 
+.menu-enter .menu-entry {
+  animation: entry-in 0.25s ease-out backwards;
+
+  @for $i from 1 through 6 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{$i * 30}ms;
+    }
+  }
+}
+
 @keyframes menu-in {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-8px) scale(0.96);
+  }
+}
+
+@keyframes entry-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
   }
 }
