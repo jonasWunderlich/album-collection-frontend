@@ -1,5 +1,23 @@
 <button
   type="button"
+  class="round-button state-toggle boxes-toggle"
+  [class.state-on]="view.boxes()"
+  [attr.aria-label]="view.boxes() ? 'Info-Boxen ausblenden' : 'Info-Boxen einblenden'"
+  [title]="(view.boxes() ? 'Info-Boxen ausblenden' : 'Info-Boxen einblenden') + ' (B)'"
+  [attr.aria-pressed]="view.boxes()"
+  (click)="view.toggleBoxes()"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <!-- info box above a row of tiles -->
+    <rect x="4" y="4" width="16" height="8" rx="1.5" />
+    <rect x="4" y="14.5" width="4.5" height="4.5" rx="1" />
+    <rect x="9.75" y="14.5" width="4.5" height="4.5" rx="1" />
+    <rect x="15.5" y="14.5" width="4.5" height="4.5" rx="1" />
+  </svg>
+</button>
+
+<button
+  type="button"
   class="round-button list-toggle"
   [attr.aria-label]="view.list() ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen'"
   [title]="(view.list() ? 'Als Kacheln anzeigen' : 'Als Liste anzeigen') + ' (L)'"
@@ -24,8 +42,8 @@
 @if (!view.list()) {
   <button
     type="button"
-    class="round-button info-toggle"
-    [class.info-on]="view.infos()"
+    class="round-button state-toggle"
+    [class.state-on]="view.infos()"
     [attr.aria-label]="view.infos() ? 'Album-Infos ausblenden' : 'Album-Infos einblenden'"
     [title]="(view.infos() ? 'Album-Infos ausblenden' : 'Album-Infos einblenden') + ' (I)'"
     [attr.aria-pressed]="view.infos()"
