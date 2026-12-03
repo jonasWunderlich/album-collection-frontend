@@ -12,11 +12,23 @@ export interface ShowMore<T> {
   readonly isCut: Signal<boolean>;
 }
 
+/**
+ * A list is only cut when that hides more than this many entries: hiding just one or two
+ * behind "+2 mehr" saves no space, so those are shown right away.
+ */
+export const SHOW_MORE_SLACK = 2;
+
 /** The one "show the first few, rest on demand" logic for all lists in the info boxes. */
-export function showMore<T>(items: () => T[], limit: () => number): ShowMore<T> {
+export function showMore<T>(
+  items: () => T[],
+  limit: () => number,
+  slack = SHOW_MORE_SLACK,
+): ShowMore<T> {
   const showAll = linkedSignal({ source: items, computation: () => false });
-  const isCut = computed(() => items().length > limit());
-  const shown = computed(() => (showAll() ? items() : items().slice(0, limit())));
+  const isCut = computed(() => items().length > limit() + slack);
+  const shown = computed(() =>
+    showAll() || !isCut() ? items() : items().slice(0, limit()),
+  );
   const hiddenCount = computed(() => items().length - shown().length);
   return { showAll, shown, hiddenCount, isCut };
 }

@@ -88,7 +88,7 @@ describe('PublisherSummary', () => {
   it('shows the first five sublabels and the rest behind +N mehr', async () => {
     fixture.componentRef.setInput('name', 'X');
     TestBed.tick();
-    const sublabels = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7'];
+    const sublabels = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'];
     http.expectOne(r => r.url === '/publisher').flush({ name: 'X', sublabels });
     await settle();
 
@@ -98,7 +98,7 @@ describe('PublisherSummary', () => {
     const toggle = () =>
       el.querySelector('app-info-ranking .toggle') as HTMLButtonElement;
     expect(shown()).toEqual(['A1', 'A2', 'A3', 'A4', 'A5']);
-    expect(toggle().textContent?.trim()).toBe('+2 mehr');
+    expect(toggle().textContent?.trim()).toBe('+3 mehr');
 
     toggle().click();
     TestBed.tick();
