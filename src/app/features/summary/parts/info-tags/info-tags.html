@@ -1,7 +1,7 @@
 @if (label(); as label) {
   <span class="label">{{ label }}:</span>
 }
-@for (tag of shown(); track tag.value) {
+@for (tag of list.shown(); track tag.value) {
   <a
     class="tag"
     [class.genre]="tag.genre"
@@ -11,8 +11,4 @@
     >{{ tag.label }}</a
   >
 }
-@if (hiddenCount() > 0) {
-  <button type="button" class="link-btn toggle" (click)="showAll.set(true)">+{{ hiddenCount() }} mehr</button>
-} @else if (showAll() && tags().length > limit()) {
-  <button type="button" class="link-btn toggle" (click)="showAll.set(false)">weniger</button>
-}
+<app-more-toggle [list]="list" />

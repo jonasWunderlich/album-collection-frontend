@@ -24,25 +24,9 @@
           @if (meta(); as meta) {
             <span class="meta">{{ meta }}</span>
           }
-          @if (!compact()) {
-            <ng-container [ngTemplateOutlet]="externalLinks" />
-          }
+          <app-info-links [links]="links()" [limit]="compact() ? 2 : 6" />
         </div>
       }
-
-      @if (compact() && links().length) {
-        <app-collapsible label="Links" [count]="links().length" [resetKey]="publisher.name">
-          <div class="head">
-            <ng-container [ngTemplateOutlet]="externalLinks" />
-          </div>
-        </app-collapsible>
-      }
-
-      <ng-template #externalLinks>
-        @for (link of links(); track link.url) {
-          <a class="external" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
-        }
-      </ng-template>
 
       @if (typeof publisher.myRating === 'number' || typeof publisher.communityRating === 'number') {
         <div class="stats">

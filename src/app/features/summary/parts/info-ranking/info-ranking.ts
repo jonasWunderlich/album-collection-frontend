@@ -1,5 +1,7 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RankedItem } from '../../../../shared/info-entry';
+import { showMore } from '../../../../shared/show-more';
+import { MoreToggle } from '../../../../ui/more-toggle/more-toggle';
 import { FilterLink } from '../../../filter/filter-link/filter-link';
 import { LinkContext } from '../../../filter/link-behavior';
 import { LinkFilterKey } from '../../../filter/types';
@@ -10,7 +12,7 @@ import { LinkFilterKey } from '../../../filter/types';
  */
 @Component({
   selector: 'app-info-ranking',
-  imports: [FilterLink],
+  imports: [FilterLink, MoreToggle],
   templateUrl: './info-ranking.html',
   styleUrl: './info-ranking.scss',
 })
@@ -25,11 +27,5 @@ export class InfoRanking {
   /** Shows the album count behind each name. */
   readonly showCounts = input(true);
 
-  readonly showAll = linkedSignal({ source: this.items, computation: () => false });
-
-  readonly shown = computed(() =>
-    this.showAll() ? this.items() : this.items().slice(0, this.limit()),
-  );
-
-  readonly hiddenCount = computed(() => this.items().length - this.shown().length);
+  readonly list = showMore(this.items, this.limit);
 }

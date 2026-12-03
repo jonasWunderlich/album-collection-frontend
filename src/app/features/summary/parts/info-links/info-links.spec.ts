@@ -1,0 +1,43 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { InfoLinks } from './info-links';
+
+describe('InfoLinks', () => {
+  let fixture: ComponentFixture<InfoLinks>;
+  const links = ['A', 'B', 'C', 'D'].map(label => ({
+    label,
+    url: `https://${label}.example`,
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(InfoLinks);
+    fixture.componentRef.setInput('links', links);
+    fixture.componentRef.setInput('limit', 2);
+    fixture.detectChanges();
+  });
+
+  const el = () => fixture.nativeElement as HTMLElement;
+  const shown = () =>
+    [...el().querySelectorAll('a.external')].map(a => a.textContent?.trim());
+  const toggle = () => el().querySelector('.toggle') as HTMLButtonElement | null;
+
+  it('shows the first links and the rest behind +N mehr', () => {
+    expect(shown()).toEqual(['A ↗', 'B ↗']);
+    expect(toggle()?.textContent?.trim()).toBe('+2 mehr');
+
+    toggle()!.click();
+    fixture.detectChanges();
+    expect(shown().length).toBe(4);
+    expect(toggle()?.textContent?.trim()).toBe('weniger');
+
+    toggle()!.click();
+    fixture.detectChanges();
+    expect(shown().length).toBe(2);
+  });
+
+  it('shows no toggle when all links fit', () => {
+    fixture.componentRef.setInput('limit', 6);
+    fixture.detectChanges();
+    expect(shown().length).toBe(4);
+    expect(toggle()).toBeNull();
+  });
+});
