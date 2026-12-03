@@ -242,6 +242,10 @@ export interface PeriodEntry {
   labels?: CategoryCount[];
   artists?: CategoryCount[];
   highlights?: PeriodHighlight[];
+  /** A written summary per language, e.g. { "de": "…" }. */
+  text?: string | Record<string, string> | null;
+  /** Where `text` comes from, e.g. { type: "ai", model: "…", generatedAt: "2026-12-03" }. */
+  textSource?: { type?: string; model?: string; generatedAt?: string } | null;
   /** Decade only: albums per year. */
   years?: { year?: number | string; albums?: number; share?: number }[];
   [key: string]: unknown;

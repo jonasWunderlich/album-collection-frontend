@@ -94,6 +94,26 @@ describe('PeriodSummary', () => {
     expect(decade?.textContent).toBe('1960s');
   });
 
+  it('shows the written text with its AI source', async () => {
+    fixture.componentRef.setInput('kind', 'decade');
+    fixture.componentRef.setInput('value', 1980);
+    TestBed.tick();
+
+    http
+      .expectOne(r => r.url === '/decade')
+      .flush({
+        decade: 1980,
+        totals: { albums: 10 },
+        text: { de: 'Die 80er waren laut &amp; bunt.' },
+        textSource: { type: 'ai', model: 'claude-opus-5-5', generatedAt: '2026-12-03' },
+      });
+    await settle();
+
+    const text = element().textContent ?? '';
+    expect(text).toContain('Die 80er waren laut & bunt.');
+    expect(text).toContain('KI-generiert (claude-opus-5-5, 03.12.2026)');
+  });
+
   it('shows nothing when the backend does not know the period', async () => {
     fixture.componentRef.setInput('kind', 'releaseYear');
     fixture.componentRef.setInput('value', 1800);
