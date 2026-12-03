@@ -1,4 +1,4 @@
-import { parseFilter, parseSegments, targetParams } from './filter-query';
+import { isPeriodFirst, parseFilter, parseSegments, targetParams } from './filter-query';
 import { SortOptions } from './types';
 
 describe('filter-query', () => {
@@ -84,6 +84,18 @@ describe('filter-query', () => {
       });
     });
 
+    it('add: switching between year and decade keeps the place in the URL', () => {
+      const target = targetParams(
+        'add',
+        { releaseYear: 1994 },
+        {
+          decade: '1990',
+          genre: 'Hip Hop',
+        },
+      );
+      expect(Object.keys(target)).toEqual(['releaseYear', 'genre']);
+    });
+
     it('menu: resets and sorts by release year', () => {
       expect(targetParams('menu', { owned: true }, current)).toEqual({
         owned: true,
@@ -98,6 +110,20 @@ describe('filter-query', () => {
         sortBy: 'lastPlayedDate',
         sortDir: 'desc',
       });
+    });
+  });
+
+  describe('isPeriodFirst', () => {
+    it('is true when the year or decade came before every category', () => {
+      expect(isPeriodFirst({ releaseYear: '2025', tino: 'true', genre: 'Hip Hop' })).toBe(
+        true,
+      );
+      expect(isPeriodFirst({ decade: '1990' })).toBe(true);
+    });
+
+    it('is false when a category came first or there is no period', () => {
+      expect(isPeriodFirst({ genre: 'Hip Hop', releaseYear: '2025' })).toBe(false);
+      expect(isPeriodFirst({ genre: 'Hip Hop' })).toBe(false);
     });
   });
 });

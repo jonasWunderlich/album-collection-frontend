@@ -132,6 +132,38 @@ function withExclusivePeriod(params: Partial<AlbumFilter>): Partial<AlbumFilter>
 }
 
 /**
+ * Switching between year and decade keeps the period's place in the URL (and with it whether
+ * the period comes first and owns the info box).
+ */
+function periodInPlace(current: Params, params: Partial<AlbumFilter>): Params {
+  const next =
+    params.releaseYear !== undefined
+      ? 'releaseYear'
+      : params.decade !== undefined
+        ? 'decade'
+        : undefined;
+  if (!next) return current;
+  const other = next === 'releaseYear' ? 'decade' : 'releaseYear';
+  if (!(other in current) || next in current) return current;
+  return Object.fromEntries(
+    Object.entries(current).map(([key, value]) => [key === other ? next : key, value]),
+  );
+}
+
+/**
+ * Whether the year or decade was set before any category filter, so its info box shows
+ * (the URL keeps the order in which filters were added).
+ */
+export function isPeriodFirst(params: Params): boolean {
+  for (const key of Object.keys(params)) {
+    if (params[key] === undefined || params[key] === null || params[key] === '') continue;
+    if (key === 'releaseYear' || key === 'decade') return true;
+    if (categoryDefinition(key)) return false;
+  }
+  return false;
+}
+
+/**
  * The query params after following a link with the given behavior.
  * `add` keeps the current params (and their order) and appends new ones at the end;
  * a filter of the same kind is replaced in place.
@@ -145,5 +177,9 @@ export function targetParams(
   if (behaviorResets(behavior)) {
     return compact({ ...params, ...sorting });
   }
-  return compact({ ...current, ...withExclusivePeriod(params), ...sorting });
+  return compact({
+    ...periodInPlace(current, params),
+    ...withExclusivePeriod(params),
+    ...sorting,
+  });
 }
