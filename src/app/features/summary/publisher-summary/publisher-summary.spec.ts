@@ -81,7 +81,9 @@ describe('PublisherSummary', () => {
     expect(text()).toContain('Small One');
     expect(text()).toContain('Small Two');
     expect(text()).toContain('Garage Rock');
-    const link = fixture.nativeElement.querySelector('a.external') as HTMLAnchorElement;
+    const link = fixture.nativeElement.querySelector(
+      'a.link-external',
+    ) as HTMLAnchorElement;
     expect(link.href).toBe('https://www.discogs.com/label/46150');
   });
 

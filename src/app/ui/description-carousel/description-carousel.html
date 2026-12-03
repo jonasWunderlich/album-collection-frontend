@@ -33,7 +33,7 @@
         <span class="source">
           Quelle:
           @if (current.url) {
-            <a [href]="current.url" target="_blank" rel="noopener">{{ source }}</a>
+            <a class="link-external" [href]="current.url" target="_blank" rel="noopener">{{ source }}</a>
           } @else {
             {{ source }}
           }

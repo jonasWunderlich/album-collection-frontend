@@ -12,7 +12,7 @@ import { MoreToggle } from '../../../../ui/more-toggle/more-toggle';
   imports: [MoreToggle],
   template: `
     @for (link of list.shown(); track link.url) {
-      <a class="external" [href]="link.url" target="_blank" rel="noopener"
+      <a class="link-external" [href]="link.url" target="_blank" rel="noopener"
         >{{ link.label }} ↗</a
       >
     }
@@ -21,10 +21,6 @@ import { MoreToggle } from '../../../../ui/more-toggle/more-toggle';
   styles: `
     :host {
       display: contents;
-    }
-
-    .external {
-      color: var(--text-color-link-external);
     }
   `,
 })

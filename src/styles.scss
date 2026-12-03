@@ -45,6 +45,11 @@ body {
   min-height: 100vh;
 }
 
+/* Links that leave the app (Wikipedia, Discogs, sources, album pages) are orange everywhere */
+a.link-external {
+  color: var(--text-color-link-external);
+}
+
 .link-btn,
 a {
   color: var(--text-color-link);

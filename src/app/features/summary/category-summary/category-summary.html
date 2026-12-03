@@ -32,9 +32,7 @@
           @if (meta(); as meta) {
             <span class="meta">{{ meta }}</span>
           }
-          @for (link of links(); track link.url) {
-            <a class="external" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
-          }
+          <app-info-links [links]="links()" />
         </div>
       }
 
