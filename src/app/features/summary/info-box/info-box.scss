@@ -5,7 +5,8 @@
 
 .summary {
   display: flex;
-  align-items: flex-start;
+  // The left column is as high as the infos, so its map can fill the free space
+  align-items: stretch;
   gap: 18px;
   padding: 6px 0 4px;
   background: var(--background-info-tile);
@@ -32,6 +33,12 @@
   &:not(:has(.portrait, .map:not(.failed))) {
     display: none;
   }
+
+  // The map keeps its minimum height and takes whatever room the image leaves
+  app-info-map,
+  app-place-map {
+    flex: 1 0 auto;
+  }
 }
 
 // The whole image, never cropped
@@ -54,6 +61,12 @@
   .aside {
     align-self: stretch;
     width: auto;
+
+    // Stacked, the map keeps its own height
+    app-info-map,
+    app-place-map {
+      flex: none;
+    }
   }
 
   .portrait {
