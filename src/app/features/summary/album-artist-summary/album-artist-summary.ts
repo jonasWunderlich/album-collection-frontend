@@ -13,9 +13,11 @@ import {
   tagsOf,
   yearsOf,
 } from '../../../shared/info-entry';
+import { COMPACT_QUERY, mediaQuery } from '../../../shared/media-query';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { FilterLink } from '../../filter/filter-link/filter-link';
+import { InfoLinks } from '../parts/info-links/info-links';
 import { InfoTags } from '../parts/info-tags/info-tags';
 import { PlaceMap } from '../parts/place-map/place-map';
 
@@ -26,7 +28,7 @@ import { PlaceMap } from '../parts/place-map/place-map';
  */
 @Component({
   selector: 'app-album-artist-summary',
-  imports: [FilterLink, DescriptionCarousel, InfoTags, PlaceMap, LoadingBar],
+  imports: [FilterLink, DescriptionCarousel, InfoTags, PlaceMap, LoadingBar, InfoLinks],
   templateUrl: './album-artist-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -35,6 +37,9 @@ export class AlbumArtistSummary {
 
   readonly name = input<string>();
   readonly discogsId = input<string | number>();
+
+  /** Narrow screens: fewer links and tags before "+N mehr", shorter text preview. */
+  readonly compact = mediaQuery(COMPACT_QUERY);
 
   /** Idle without name and discogsId; an unknown artist ends in an error (404). */
   private readonly artistResource = rxResource({

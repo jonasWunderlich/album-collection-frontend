@@ -1,9 +1,9 @@
 <p class="ranking">
   <span class="muted">{{ label() }}:</span>
-  @for (item of shown(); track item.value; let last = $last) {
+  @for (item of list.shown(); track item.value; let last = $last) {
     <span class="item" [class.last]="last">
       @if (filter(); as filter) {
-        <a [appFilterLink]="filter" [value]="item.value" context="summary">{{ item.label }}</a>
+        <a [appFilterLink]="filter" [value]="item.value" [context]="context()">{{ item.label }}</a>
       } @else {
         <span>{{ item.label }}</span>
       }
@@ -12,9 +12,5 @@
       }
     </span>
   }
-  @if (hiddenCount() > 0) {
-    <button type="button" class="link-btn toggle" (click)="showAll.set(true)">+{{ hiddenCount() }} mehr</button>
-  } @else if (showAll() && items().length > limit()) {
-    <button type="button" class="link-btn toggle" (click)="showAll.set(false)">weniger</button>
-  }
+  <app-more-toggle [list]="list" />
 </p>

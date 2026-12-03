@@ -78,10 +78,36 @@ describe('PublisherSummary', () => {
     expect(text()).toContain('community 8.2');
     expect(text()).not.toContain('my rating');
     expect(text()).toContain('Barn Homes');
-    expect(text()).toContain('Small One, Small Two');
+    expect(text()).toContain('Small One');
+    expect(text()).toContain('Small Two');
     expect(text()).toContain('Garage Rock');
     const link = fixture.nativeElement.querySelector('a.external') as HTMLAnchorElement;
     expect(link.href).toBe('https://www.discogs.com/label/46150');
+  });
+
+  it('shows the first five sublabels and the rest behind +N mehr', async () => {
+    fixture.componentRef.setInput('name', 'X');
+    TestBed.tick();
+    const sublabels = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'];
+    http.expectOne(r => r.url === '/publisher').flush({ name: 'X', sublabels });
+    await settle();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const shown = () =>
+      [...el.querySelectorAll('app-info-ranking a')].map(a => a.textContent?.trim());
+    const toggle = () =>
+      el.querySelector('app-info-ranking .toggle') as HTMLButtonElement;
+    expect(shown()).toEqual(['A1', 'A2', 'A3', 'A4', 'A5']);
+    expect(toggle().textContent?.trim()).toBe('+3 mehr');
+
+    toggle().click();
+    TestBed.tick();
+    expect(shown()).toEqual(sublabels);
+    expect(toggle().textContent?.trim()).toBe('weniger');
+
+    toggle().click();
+    TestBed.tick();
+    expect(shown().length).toBe(5);
   });
 
   it('asks by discogsId when one is given', () => {
