@@ -1,27 +1,28 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, effect, ElementRef, inject, signal, untracked } from '@angular/core';
 import { CURRENT_YEAR } from '../../../shared/dates';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { AlbumFilter } from '../../filter/types';
-import { AlbumMetaService } from '../album-meta-service';
 
 interface MenuEntry {
   label: string;
+  icon: string;
   params: Partial<AlbumFilter>;
 }
 
 /** Lists in the menu. Every menu entry resets the filters (see LINK_BEHAVIOR.menu). */
 const MENU_LISTS: MenuEntry[] = [
-  { label: 'Alles', params: {} },
-  { label: 'Sammlung', params: { owned: true } },
-  { label: 'Favoriten', params: { favorite: true } },
-  { label: 'Wunschliste', params: { wishlist: true } },
-  { label: 'Sampler', params: { albumArtist: 'Wunderlich' } },
+  { label: 'Alles', icon: '🌍', params: {} },
+  { label: 'Sammlung', icon: '💿', params: { owned: true } },
+  { label: 'Favoriten', icon: '❤️', params: { favorite: true } },
+  { label: 'Wunschliste', icon: '✨', params: { wishlist: true } },
+  { label: 'Sampler', icon: '🎛️', params: { albumArtist: 'Wunderlich' } },
 ];
 
 /**
- * Top bar: home (this year, last played first), title, and the menu with lists,
- * decades and years. Which filters are active is shown in the controls row below.
+ * Top bar: the title is the home link (this year, last played first), the menu holds the lists.
+ * Which filters are active is shown in the controls row below; years and decades are picked
+ * in the period chip there.
  */
 @Component({
   selector: 'app-nav',
@@ -30,10 +31,13 @@ const MENU_LISTS: MenuEntry[] = [
   styleUrl: './nav.scss',
   host: {
     '(document:keydown.escape)': 'menuOpen.set(false)',
+    '(document:click)': 'onDocumentClick($event)',
   },
 })
 export class Nav {
-  readonly yearsAndDecades = inject(AlbumMetaService).data;
+  private readonly filters = inject(AlbumFilterService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   readonly menuOpen = signal(false);
 
   readonly lists = MENU_LISTS;
@@ -41,7 +45,7 @@ export class Nav {
 
   constructor() {
     // Any navigation (a menu entry, home, a filter link) closes the menu.
-    const params = inject(AlbumFilterService).params;
+    const params = this.filters.params;
     effect(() => {
       params();
       untracked(() => this.closeMenu());
@@ -56,11 +60,26 @@ export class Nav {
     this.menuOpen.set(false);
   }
 
-  yearParams(year: string | number): Partial<AlbumFilter> {
-    return { releaseYear: Number(year) };
+  /** The list shown right now: exactly its filters, nothing else (no year, no other filter). */
+  isCurrent(entry: MenuEntry): boolean {
+    const keys = Object.keys(entry.params);
+    const segments = this.filters.segments();
+    return (
+      !this.filters.period() &&
+      !this.filters.hasRatingFilter() &&
+      segments.length === keys.length &&
+      segments.every(
+        s =>
+          keys.includes(s.key) &&
+          !s.negated &&
+          (s.kind === 'flag' || s.label === entry.params[s.key as keyof AlbumFilter]),
+      )
+    );
   }
 
-  decadeParams(decade: string | number): Partial<AlbumFilter> {
-    return { decade: Number(decade) };
+  protected onDocumentClick(event: MouseEvent): void {
+    if (this.menuOpen() && !this.host.nativeElement.contains(event.target as Node)) {
+      this.closeMenu();
+    }
   }
 }

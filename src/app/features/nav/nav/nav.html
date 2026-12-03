@@ -1,13 +1,18 @@
 <nav>
-  <a class="home" appFilterLink [params]="homeParams" context="home" title="Dieses Jahr, zuletzt gehört">🗞️</a>
+  <span class="nav-spacer" aria-hidden="true"></span>
 
-  <h1 class="title">its to mutch</h1>
+  <h1 class="title">
+    <a class="home" appFilterLink [params]="homeParams" context="home" title="Dieses Jahr, zuletzt gehört">
+      its to mutch
+    </a>
+  </h1>
 
   <button
     type="button"
     class="open-menu-dialog-btn"
     [class.active]="menuOpen()"
     [attr.aria-expanded]="menuOpen()"
+    aria-haspopup="menu"
     aria-label="Menü"
     title="Menü"
     (click)="toggleMenu()"
@@ -17,32 +22,19 @@
 </nav>
 
 @if (menuOpen()) {
-  <div class="menu-dialog" animate.enter="menu-enter" animate.leave="menu-leave">
-    <h2 class="menu-dialog-title">Listen</h2>
-    <div class="columns">
-      @for (entry of lists; track entry.label) {
-        <a appFilterLink [params]="entry.params" context="menu">{{ entry.label }}</a>
-      }
-    </div>
-
-    @if (yearsAndDecades.isLoading()) {
-      <p>Lade Dekaden...</p>
-    } @else if (yearsAndDecades.error()) {
-      <p>Fehler beim Laden!</p>
-    } @else if (yearsAndDecades.hasValue()) {
-      <h2 class="menu-dialog-title">Dekaden</h2>
-      <div class="columns">
-        @for (decade of yearsAndDecades.value().decades; track decade) {
-          <a appFilterLink [params]="decadeParams(decade)" context="menu">{{ decade }}s</a>
-        }
-      </div>
-
-      <h2 class="menu-dialog-title">Jahre</h2>
-      <div class="columns">
-        @for (year of yearsAndDecades.value().releaseYears; track year) {
-          <a appFilterLink [params]="yearParams(year)" context="menu">{{ year }}</a>
-        }
-      </div>
+  <div class="menu-dialog" role="menu" aria-label="Listen" animate.enter="menu-enter" animate.leave="menu-leave">
+    @for (entry of lists; track entry.label) {
+      <a
+        class="menu-entry"
+        role="menuitem"
+        appFilterLink
+        [params]="entry.params"
+        context="menu"
+        [class.current]="isCurrent(entry)"
+      >
+        <span class="menu-icon" aria-hidden="true">{{ entry.icon }}</span>
+        {{ entry.label }}
+      </a>
     }
   </div>
 }

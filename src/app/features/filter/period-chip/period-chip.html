@@ -1,5 +1,5 @@
-@if (period(); as period) {
-  <div class="period-chip" animate.enter="chip-enter">
+<div class="period-chip" [class.open]="open()" [class.empty]="!period()">
+  @if (period()) {
     <button
       type="button"
       class="period-step"
@@ -10,9 +10,28 @@
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7" /></svg>
     </button>
+  }
 
-    <span class="period-value">
-      {{ label() }}
+  <span class="period-value">
+    <button
+      type="button"
+      class="period-open"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="open()"
+      [attr.aria-label]="(period() ? label() + '. ' : '') + 'Jahr oder Dekade wählen'"
+      (click)="toggle()"
+    >
+      @if (period()) {
+        {{ label() }}
+      } @else {
+        <svg class="calendar" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="15" rx="2" />
+          <path d="M4 10h16M9 3v4M15 3v4" />
+        </svg>
+        Jahr
+      }
+    </button>
+    @if (period()) {
       <button
         type="button"
         class="period-clear"
@@ -22,8 +41,10 @@
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l8 8M16 8l-8 8" /></svg>
       </button>
-    </span>
+    }
+  </span>
 
+  @if (period()) {
     <button
       type="button"
       class="period-step"
@@ -34,5 +55,57 @@
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
     </button>
+  }
+</div>
+
+@if (open()) {
+  <div
+    class="period-picker"
+    role="dialog"
+    aria-label="Jahr oder Dekade wählen"
+    animate.enter="picker-enter"
+    animate.leave="picker-leave"
+  >
+    <div class="picker-decades" role="group" aria-label="Dekaden">
+      @for (decade of decades(); track decade) {
+        <button
+          type="button"
+          class="picker-pill"
+          [class.selected]="activeDecade() === decade && activeYear() === undefined"
+          [class.contains]="activeDecade() === decade && activeYear() !== undefined"
+          [attr.aria-pressed]="activeDecade() === decade && activeYear() === undefined"
+          (click)="selectDecade(decade)"
+        >
+          {{ decade }}s
+        </button>
+      }
+    </div>
+
+    @for (decade of [activeDecade()]; track decade) {
+      @if (decade !== undefined) {
+        <div
+          class="picker-years"
+          role="group"
+          [attr.aria-label]="'Jahre der ' + decade + 's'"
+          animate.enter="years-enter"
+        >
+          @for (entry of years(); track entry.year) {
+            <button
+              type="button"
+              class="picker-pill"
+              [class.selected]="activeYear() === entry.year"
+              [attr.aria-pressed]="activeYear() === entry.year"
+              [disabled]="!entry.available"
+              [title]="entry.available ? '' : 'Keine Alben aus ' + entry.year"
+              (click)="selectYear(entry.year)"
+            >
+              {{ entry.year }}
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="picker-hint">Erst eine Dekade wählen, dann ein Jahr daraus.</p>
+      }
+    }
   </div>
 }

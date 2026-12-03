@@ -175,6 +175,11 @@ export class AlbumFilterService {
     }
   }
 
+  /** Shows this year or decade instead of the current one; the other filters stay. */
+  setPeriod(period: Period): void {
+    this.merge({ [period.key]: period.value });
+  }
+
   clearPeriod(): void {
     this.merge({ releaseYear: undefined, decade: undefined });
   }
