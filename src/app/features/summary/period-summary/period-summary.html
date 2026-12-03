@@ -84,6 +84,10 @@
         <app-info-ranking label="Cities" [items]="cities()" filter="city" [limit]="8" />
       }
 
+      @if (descriptions().length) {
+        <app-description-carousel [texts]="descriptions()" />
+      }
+
       @if (highlights().length) {
         <div class="highlights">
           <span class="muted">Highlights:</span>

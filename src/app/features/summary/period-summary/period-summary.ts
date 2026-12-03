@@ -6,10 +6,12 @@ import { findCountryShape, loadCountryShapes } from '../../../shared/country-sha
 import { PeriodEntry } from '../../../shared/entry-types';
 import {
   decodeEntities,
+  DescriptionText,
   RankedItem,
   rankingOf,
   rankingTagsOf,
 } from '../../../shared/info-entry';
+import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { InfoMap, MapArea } from '../../../ui/info-map/info-map';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { FilterLink } from '../../filter/filter-link/filter-link';
@@ -30,7 +32,7 @@ const SKIPPED_LABELS = ['Not On Label'];
  */
 @Component({
   selector: 'app-period-summary',
-  imports: [FilterLink, InfoMap, InfoRanking, InfoTags, InfoYears],
+  imports: [DescriptionCarousel, FilterLink, InfoMap, InfoRanking, InfoTags, InfoYears],
   templateUrl: './period-summary.html',
   styleUrls: ['../info-box/info-box.scss', './period-summary.scss'],
 })
@@ -118,6 +120,33 @@ export class PeriodSummary {
   );
 
   /** Country outlines, only loaded once there are countries to show. */
+  /**
+   * The written summary (`text`, German first) with its source, e.g. "KI-generiert
+   * (claude-opus-5-5, 03.12.2026)" for `textSource: { type: "ai", model, generatedAt }`.
+   */
+  readonly descriptions = computed((): DescriptionText[] => {
+    const period = this.period();
+    const raw = period?.text;
+    const byLang = typeof raw === 'string' ? { de: raw } : (raw ?? {});
+    const lang = byLang['de'] ? 'de' : Object.keys(byLang).find(key => byLang[key]);
+    const text = lang ? decodeEntities(byLang[lang]).trim() : '';
+    if (!text) return [];
+    const source = period?.textSource;
+    const date = source?.generatedAt
+      ? new Date(source.generatedAt).toLocaleDateString('de-DE', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+        })
+      : undefined;
+    const details = [source?.model, date && date !== 'Invalid Date' ? date : undefined]
+      .filter(Boolean)
+      .join(', ');
+    const kind = source?.type === 'ai' ? 'KI-generiert' : (source?.type ?? '');
+    const label = [kind, details ? `(${details})` : ''].filter(Boolean).join(' ');
+    return [{ text, source: label, lang: lang === 'de' ? undefined : lang }];
+  });
+
   private readonly shapes = resource({
     params: () => (this.period()?.countries?.length ? true : undefined),
     loader: () => loadCountryShapes(),
