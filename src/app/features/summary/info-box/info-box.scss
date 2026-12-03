@@ -106,12 +106,3 @@
 .tagline {
   font-style: italic;
 }
-
-// "+N weitere" / "weniger" behind a cut list, bold like the tag toggle
-.more-toggle {
-  border: none;
-  padding: 0 0 0 4px;
-  font: inherit;
-  font-weight: bold;
-  cursor: pointer;
-}

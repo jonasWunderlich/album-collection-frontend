@@ -77,20 +77,14 @@
       }
 
       @if (sublabels().length) {
-        <p class="members">
-          <span class="muted">Sublabels:</span>
-          @for (sublabel of shownSublabels(); track sublabel; let last = $last) {
-            <a appFilterLink="publisher" [value]="sublabel" context="entity">{{ sublabel }}</a
-            >{{ last ? '' : ',' }}
-          }
-          @if (hiddenSublabels() > 0) {
-            <button type="button" class="link-btn more-toggle" (click)="showAllSublabels.set(true)">
-              +{{ hiddenSublabels() }} weitere
-            </button>
-          } @else if (showAllSublabels()) {
-            <button type="button" class="link-btn more-toggle" (click)="showAllSublabels.set(false)">weniger</button>
-          }
-        </p>
+        <app-info-ranking
+          label="Sublabels"
+          [items]="sublabels()"
+          filter="publisher"
+          context="entity"
+          [showCounts]="false"
+          [limit]="5"
+        />
       }
 
       @if (descriptions().length) {

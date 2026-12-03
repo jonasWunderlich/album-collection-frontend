@@ -1,6 +1,7 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import { RankedItem } from '../../../../shared/info-entry';
 import { FilterLink } from '../../../filter/filter-link/filter-link';
+import { LinkContext } from '../../../filter/link-behavior';
 import { LinkFilterKey } from '../../../filter/types';
 
 /**
@@ -18,6 +19,8 @@ export class InfoRanking {
   readonly items = input.required<RankedItem[]>();
   /** Filter that a click on a name sets, e.g. "albumArtist"; plain text without it. */
   readonly filter = input<LinkFilterKey>();
+  /** How a click on a name treats the other filters; info boxes add, entity lists reset. */
+  readonly context = input<LinkContext>('summary');
   readonly limit = input(10);
   /** Shows the album count behind each name. */
   readonly showCounts = input(true);
