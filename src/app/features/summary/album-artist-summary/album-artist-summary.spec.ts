@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { BASE_PATH } from '../../../api';
 import { AlbumArtistSummary } from './album-artist-summary';
 
 describe('AlbumArtistSummary', () => {
@@ -14,7 +15,12 @@ describe('AlbumArtistSummary', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AlbumArtistSummary],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: BASE_PATH, useValue: '' },
+      ],
     }).compileComponents();
 
     http = TestBed.inject(HttpTestingController);

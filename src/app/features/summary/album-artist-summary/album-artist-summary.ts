@@ -1,5 +1,8 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { AlbumApi } from '../../../backend';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
+import { AlbumArtistService } from '../../../api';
+import { AlbumArtist, lookupParams } from '../../../shared/entry-types';
 import {
   descriptionTextsOf,
   featuredLinksOf,
@@ -27,15 +30,20 @@ import { PlaceMap } from '../parts/place-map/place-map';
   styleUrl: '../info-box/info-box.scss',
 })
 export class AlbumArtistSummary {
-  private readonly albumApi = inject(AlbumApi);
+  private readonly albumArtistService = inject(AlbumArtistService);
 
   readonly name = input<string>();
   readonly discogsId = input<string | number>();
 
-  private readonly artistResource = this.albumApi.albumArtist(() => ({
-    name: this.name(),
-    discogsId: this.discogsId(),
-  }));
+  /** Idle without name and discogsId; an unknown artist ends in an error (404). */
+  private readonly artistResource = rxResource({
+    params: () => lookupParams(this.name(), this.discogsId()),
+    stream: ({ params }) =>
+      this.albumArtistService.albumArtistGet(
+        params.discogsId,
+        params.name,
+      ) as Observable<AlbumArtist>,
+  });
 
   readonly artist = computed(() =>
     this.artistResource.hasValue() ? this.artistResource.value() : undefined,

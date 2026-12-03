@@ -1,20 +1,20 @@
-import type { components, paths } from './generated/openapi';
+// Types for the entries the backend passes through from its JSON files. The Swagger client
+// in src/app/api (npm run api:generate) only knows them as `object`, so their fields are
+// written down here.
 
-// Friendly names for the types generated from openapi/openapi.json (npm run backend:types).
-
-export type Album = components['schemas']['Album'];
-export type PagedResponseAlbum = components['schemas']['PagedResponseAlbum'];
-export type YearsAndDecadesResponse = components['schemas']['YearsAndDecadesResponse'];
-
-/** Query params accepted by GET /albums. */
-export type AlbumQueryParams = NonNullable<
-  paths['/albums']['get']['parameters']['query']
->;
-
-/** Query params accepted by GET /albumArtist; `discogsId` wins over `name`. */
-export interface AlbumArtistQuery {
-  name?: string;
-  discogsId?: string | number;
+/**
+ * Params for GET /albumArtist and /publisher, which look an entry up by `discogsId` if given,
+ * otherwise by `name`. `undefined` (no request) while neither is set.
+ */
+export function lookupParams(
+  name: string | undefined,
+  discogsId: string | number | undefined,
+): { name?: string; discogsId?: string } | undefined {
+  if (!name && !discogsId) return undefined;
+  return {
+    name: name || undefined,
+    discogsId: discogsId ? String(discogsId) : undefined,
+  };
 }
 
 /** A longer text about an artist or label as stored in the `about` list. */
@@ -69,9 +69,6 @@ export interface AlbumArtist {
   [key: string]: unknown;
 }
 
-/** Query params accepted by GET /publisher; `discogsId` wins over `name`. */
-export type PublisherQuery = AlbumArtistQuery;
-
 /**
  * An entry of the backend's publisher.json (a label), returned unchanged and only documented
  * as a plain object. Fields as known from the file; all optional, many may be null.
@@ -106,14 +103,6 @@ export interface Publisher {
 
 /** Which kind of category GET /genre, /style, /city and /country describe. */
 export type CategoryKind = 'genre' | 'style' | 'city' | 'country';
-
-/**
- * Query params of GET /genre, /style, /city and /country (all exact, case-insensitive).
- * City also takes `key` ("Osaka, Japan"), country `key` or `iso` ("JP").
- */
-export type CategoryQuery = NonNullable<paths['/genre']['get']['parameters']['query']> &
-  NonNullable<paths['/city']['get']['parameters']['query']> &
-  NonNullable<paths['/country']['get']['parameters']['query']>;
 
 /** An entry of a ranking in a category, e.g. a top artist with its share of the albums. */
 export interface CategoryCount {

@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { BASE_PATH } from '../../../api';
 import { PublisherSummary } from './publisher-summary';
 
 describe('PublisherSummary', () => {
@@ -14,7 +15,12 @@ describe('PublisherSummary', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PublisherSummary],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: BASE_PATH, useValue: '' },
+      ],
     }).compileComponents();
 
     http = TestBed.inject(HttpTestingController);
@@ -46,7 +52,8 @@ describe('PublisherSummary', () => {
     TestBed.tick();
 
     const req = http.expectOne(r => r.url === '/publisher');
-    expect(req.request.params.get('name')).toBe('1 + 2 Records');
+    // The Swagger client encodes the values itself, so "+" reaches the backend as %2B.
+    expect(req.request.urlWithParams).toBe('/publisher?name=1%20%2B%202%20Records');
     req.flush({
       name: '1 + 2 Records',
       discogsId: 46150,

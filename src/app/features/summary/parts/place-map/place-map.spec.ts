@@ -4,6 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BASE_PATH } from '../../../../api';
 import { PlaceMap } from './place-map';
 
 describe('PlaceMap', () => {
@@ -13,7 +14,11 @@ describe('PlaceMap', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PlaceMap],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: BASE_PATH, useValue: '' },
+      ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(PlaceMap);

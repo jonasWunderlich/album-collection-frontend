@@ -1,6 +1,10 @@
-import { Component, computed, inject, input } from '@angular/core';
-import { AlbumApi } from '../../../../backend';
+import { Component, computed, input } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { InfoMap, MapBounds, MapMarker } from '../../../../ui/info-map/info-map';
+import {
+  CategoryQuery,
+  injectCategoryLoader,
+} from '../../category-summary/category-summary';
 
 /**
  * Map of where an artist or label comes from. Looks the place up in GET /city (by name) and
@@ -21,16 +25,19 @@ import { InfoMap, MapBounds, MapMarker } from '../../../../ui/info-map/info-map'
   `,
 })
 export class PlaceMap {
-  private readonly albumApi = inject(AlbumApi);
+  private readonly loadCategory = injectCategoryLoader();
 
   /** City name, e.g. "London". */
   readonly city = input<string | null>();
   /** Country as ISO code ("GB") or name ("United Kingdom"). */
   readonly country = input<string | null>();
 
-  private readonly cityResource = this.albumApi.category(() => {
-    const name = this.city()?.trim();
-    return name ? { kind: 'city', name } : undefined;
+  private readonly cityResource = rxResource({
+    params: (): CategoryQuery | undefined => {
+      const name = this.city()?.trim();
+      return name ? { kind: 'city', name } : undefined;
+    },
+    stream: ({ params }) => this.loadCategory(params),
   });
 
   readonly marker = computed((): MapMarker | undefined => {
@@ -41,13 +48,16 @@ export class PlaceMap {
   });
 
   /** Only asked for once the city is unknown, so the usual case costs one request. */
-  private readonly countryResource = this.albumApi.category(() => {
-    const country = this.country()?.trim();
-    const cityDone = !this.city()?.trim() || this.cityResource.status() === 'error';
-    if (!country || !cityDone) return undefined;
-    return /^[A-Za-z]{2}$/.test(country)
-      ? { kind: 'country', iso: country }
-      : { kind: 'country', name: country };
+  private readonly countryResource = rxResource({
+    params: (): CategoryQuery | undefined => {
+      const country = this.country()?.trim();
+      const cityDone = !this.city()?.trim() || this.cityResource.status() === 'error';
+      if (!country || !cityDone) return undefined;
+      return /^[A-Za-z]{2}$/.test(country)
+        ? { kind: 'country', iso: country }
+        : { kind: 'country', name: country };
+    },
+    stream: ({ params }) => this.loadCategory(params),
   });
 
   readonly countryBounds = computed((): MapBounds | undefined => {

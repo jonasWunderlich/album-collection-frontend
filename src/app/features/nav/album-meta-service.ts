@@ -1,8 +1,14 @@
 import { inject, Service } from '@angular/core';
-import { AlbumApi } from '../../backend';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { YearsAndDecadesService } from '../../api';
 
 /** Release years and decades that exist in the collection (for the menu). */
 @Service()
 export class AlbumMetaService {
-  readonly data = inject(AlbumApi).yearsAndDecades();
+  private readonly yearsAndDecadesService = inject(YearsAndDecadesService);
+
+  readonly data = rxResource({
+    stream: () => this.yearsAndDecadesService.yearsAndDecadesGet(),
+    defaultValue: { releaseYears: [], decades: [] },
+  });
 }

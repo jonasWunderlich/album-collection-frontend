@@ -1,5 +1,8 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { AlbumApi } from '../../../backend';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
+import { PublisherService } from '../../../api';
+import { lookupParams, Publisher } from '../../../shared/entry-types';
 import {
   descriptionTextsOf,
   featuredLinksOf,
@@ -26,15 +29,20 @@ import { PlaceMap } from '../parts/place-map/place-map';
   styleUrl: '../info-box/info-box.scss',
 })
 export class PublisherSummary {
-  private readonly albumApi = inject(AlbumApi);
+  private readonly publisherService = inject(PublisherService);
 
   readonly name = input<string>();
   readonly discogsId = input<string | number>();
 
-  private readonly publisherResource = this.albumApi.publisher(() => ({
-    name: this.name(),
-    discogsId: this.discogsId(),
-  }));
+  /** Idle without name and discogsId; an unknown label ends in an error (404). */
+  private readonly publisherResource = rxResource({
+    params: () => lookupParams(this.name(), this.discogsId()),
+    stream: ({ params }) =>
+      this.publisherService.publisherGet(
+        params.discogsId,
+        params.name,
+      ) as Observable<Publisher>,
+  });
 
   readonly publisher = computed(() =>
     this.publisherResource.hasValue() ? this.publisherResource.value() : undefined,
