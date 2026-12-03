@@ -89,6 +89,10 @@ export class InfoMap {
   private readonly map = signal<MapLibre.Map | undefined>(undefined);
   /** Set when the map can't be created, e.g. without WebGL. */
   readonly failed = signal(false);
+  /** What the map was last framed on, to frame it again when its size changes. */
+  private frame?: { area: [[number, number], [number, number]]; maxZoom: number };
+  /** Set once the user moves or zooms the map, so a resize doesn't undo that. */
+  private userMoved = false;
 
   constructor() {
     afterNextRender(async () => {
@@ -175,6 +179,21 @@ export class InfoMap {
         .nativeElement.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')
         ?.classList.remove('maplibregl-compact-show');
     map.once('idle', collapseAttribution);
+
+    // MapLibre follows its container's size by itself; keep the place framed when the map grows
+    // (e.g. stretched to the height of the infos beside it), unless the user moved it.
+    map.on('movestart', event => {
+      if (event.originalEvent) this.userMoved = true;
+    });
+    map.on('resize', () => {
+      if (this.frame && !this.userMoved) {
+        map.fitBounds(this.frame.area, {
+          padding: 36,
+          maxZoom: this.frame.maxZoom,
+          animate: false,
+        });
+      }
+    });
 
     map.on('load', () => {
       collapseAttribution();
@@ -327,7 +346,10 @@ export class InfoMap {
             [Math.max(...points.map(p => p[0])), Math.max(...points.map(p => p[1]))],
           ]
         : undefined;
-    if (area) map.fitBounds(area, { padding: 36, maxZoom, animate: false });
+    if (!area) return;
+    this.frame = { area, maxZoom };
+    this.userMoved = false;
+    map.fitBounds(area, { padding: 36, maxZoom, animate: false });
   }
 }
 

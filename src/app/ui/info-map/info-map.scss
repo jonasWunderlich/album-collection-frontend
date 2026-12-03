@@ -1,9 +1,12 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   max-width: 560px;
 }
 
+// At least this high; grows when its parent stretches the host (info box left column).
 .map {
+  flex: 1 0 auto;
   height: 240px;
   border-radius: 6px;
   overflow: hidden;

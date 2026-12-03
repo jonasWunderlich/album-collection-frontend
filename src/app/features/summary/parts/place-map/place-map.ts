@@ -23,6 +23,8 @@ import {
       />
     }
   `,
+  // Passes the height of the info box column on to the map
+  styles: ':host { display: flex; flex-direction: column; } app-info-map { flex: 1; }',
 })
 export class PlaceMap {
   private readonly loadCategory = injectCategoryLoader();
