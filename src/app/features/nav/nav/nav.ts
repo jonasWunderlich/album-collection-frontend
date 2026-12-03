@@ -3,7 +3,6 @@ import { CURRENT_YEAR } from '../../../shared/dates';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { AlbumFilter } from '../../filter/types';
-import { AlbumMetaService } from '../album-meta-service';
 
 interface MenuEntry {
   label: string;
@@ -20,8 +19,9 @@ const MENU_LISTS: MenuEntry[] = [
 ];
 
 /**
- * Top bar: home (this year, last played first), title, and the menu with lists,
- * decades and years. Which filters are active is shown in the controls row below.
+ * Top bar: home (this year, last played first), title, and the menu with lists.
+ * Which filters are active is shown in the controls row below; years and decades are picked
+ * in the period chip there.
  */
 @Component({
   selector: 'app-nav',
@@ -33,7 +33,6 @@ const MENU_LISTS: MenuEntry[] = [
   },
 })
 export class Nav {
-  readonly yearsAndDecades = inject(AlbumMetaService).data;
   readonly menuOpen = signal(false);
 
   readonly lists = MENU_LISTS;
@@ -54,13 +53,5 @@ export class Nav {
 
   closeMenu(): void {
     this.menuOpen.set(false);
-  }
-
-  yearParams(year: string | number): Partial<AlbumFilter> {
-    return { releaseYear: Number(year) };
-  }
-
-  decadeParams(decade: string | number): Partial<AlbumFilter> {
-    return { decade: Number(decade) };
   }
 }

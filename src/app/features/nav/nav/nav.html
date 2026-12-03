@@ -24,25 +24,5 @@
         <a appFilterLink [params]="entry.params" context="menu">{{ entry.label }}</a>
       }
     </div>
-
-    @if (yearsAndDecades.isLoading()) {
-      <p>Lade Dekaden...</p>
-    } @else if (yearsAndDecades.error()) {
-      <p>Fehler beim Laden!</p>
-    } @else if (yearsAndDecades.hasValue()) {
-      <h2 class="menu-dialog-title">Dekaden</h2>
-      <div class="columns">
-        @for (decade of yearsAndDecades.value().decades; track decade) {
-          <a appFilterLink [params]="decadeParams(decade)" context="menu">{{ decade }}s</a>
-        }
-      </div>
-
-      <h2 class="menu-dialog-title">Jahre</h2>
-      <div class="columns">
-        @for (year of yearsAndDecades.value().releaseYears; track year) {
-          <a appFilterLink [params]="yearParams(year)" context="menu">{{ year }}</a>
-        }
-      </div>
-    }
   </div>
 }

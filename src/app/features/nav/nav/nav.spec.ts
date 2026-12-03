@@ -1,11 +1,5 @@
-import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { BASE_PATH } from '../../../api';
 
 import { Nav } from './nav';
 
@@ -16,24 +10,23 @@ describe('Nav', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Nav],
-      providers: [
-        provideRouter([]),
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: BASE_PATH, useValue: '' },
-      ],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Nav);
     component = fixture.componentInstance;
-    TestBed.tick();
-    TestBed.inject(HttpTestingController)
-      .expectOne('/yearsAndDecades')
-      .flush({ releaseYears: ['2024'], decades: ['2020'] });
     await fixture.whenStable();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('no longer lists decades and years in the menu', async () => {
+    component.toggleMenu();
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Listen');
+    expect(text).not.toContain('Dekaden');
   });
 });
