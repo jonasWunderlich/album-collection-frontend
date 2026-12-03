@@ -1,0 +1,10 @@
+@if (bars().length > 1) {
+  <div class="decades" role="group" aria-label="Albums per year">
+    @for (bar of bars(); track bar.year) {
+      <button type="button" class="decade" [title]="bar.count + ' albums in ' + bar.year" (click)="showYear(bar.year)">
+        <span class="bar-track"><span class="bar" [style.height.%]="bar.ratio * 100"></span></span>
+        <span class="decade-label">{{ bar.year.toString().slice(-2) }}</span>
+      </button>
+    }
+  </div>
+}

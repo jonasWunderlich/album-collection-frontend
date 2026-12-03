@@ -1,0 +1,108 @@
+@if (period(); as period) {
+  <section class="summary" [attr.aria-label]="isDecade() ? 'Decade' : 'Year'">
+    <div class="aside">
+      @if (countryAreas().length) {
+        <app-info-map [areas]="countryAreas()" [maxZoom]="3" (areaClick)="showCountry($event)" />
+      }
+    </div>
+    <div class="body">
+      <header class="head">
+        <h2 class="name">{{ title() }}</h2>
+        <span class="meta">
+          {{ isDecade() ? 'Decade' : 'Year' }}
+          @if (decadeOfYear(); as decade) {
+            · <a appFilterLink="decade" [value]="decade" context="summary" behavior="add">{{ decade }}s</a>
+          }
+        </span>
+      </header>
+
+      @if (totals(); as totals) {
+        <div class="stats">
+          @if (typeof totals.albums === 'number') {
+            <span class="stat"
+              ><strong>{{ totals.albums.toLocaleString('de-DE') }}</strong> albums
+              @if (share(); as share) {
+                <span class="muted">({{ share }} of the collection)</span>
+              }
+            </span>
+          }
+          @if (typeof totals.artists === 'number') {
+            <span class="stat"
+              ><strong>{{ totals.artists.toLocaleString('de-DE') }}</strong> artists</span
+            >
+          }
+          @if (typeof totals.labels === 'number') {
+            <span class="stat"
+              ><strong>{{ totals.labels.toLocaleString('de-DE') }}</strong> labels</span
+            >
+          }
+          @if (typeof totals.countries === 'number') {
+            <span class="stat"
+              ><strong>{{ totals.countries }}</strong> countries</span
+            >
+          }
+          @if (typeof totals.cities === 'number') {
+            <span class="stat"
+              ><strong>{{ totals.cities.toLocaleString('de-DE') }}</strong> cities</span
+            >
+          }
+          @if (typeof totals.myRating === 'number') {
+            <span class="stat"
+              >my rating <strong>{{ totals.myRating }}</strong></span
+            >
+          }
+          @if (typeof totals.popularity === 'number') {
+            <span class="stat"
+              >popularity <strong>{{ totals.popularity }}</strong></span
+            >
+          }
+        </div>
+      }
+
+      <app-info-years [years]="period.years" />
+
+      @if (genres().length) {
+        <app-info-tags label="Genres" [tags]="genres()" [limit]="10" />
+      }
+      @if (styles().length) {
+        <app-info-tags label="Styles" [tags]="styles()" [limit]="12" />
+      }
+      @if (typicalStyles().length) {
+        <app-info-tags label="Typical here" [tags]="typicalStyles()" [limit]="10" />
+      }
+
+      @if (topArtists().length) {
+        <app-info-ranking label="Top artists" [items]="topArtists()" filter="albumArtist" />
+      }
+      @if (topLabels().length) {
+        <app-info-ranking label="Top labels" [items]="topLabels()" filter="publisher" />
+      }
+      @if (countries().length) {
+        <app-info-ranking label="Countries" [items]="countries()" filter="country" [limit]="8" />
+      }
+      @if (cities().length) {
+        <app-info-ranking label="Cities" [items]="cities()" filter="city" [limit]="8" />
+      }
+
+      @if (highlights().length) {
+        <div class="highlights">
+          <span class="muted">Highlights:</span>
+          <ul>
+            @for (highlight of highlights(); track highlight.artist + highlight.title) {
+              <li>
+                <a appFilterLink="albumArtist" [value]="highlight.artist" context="summary">{{ highlight.artist }}</a>
+                – {{ highlight.title }}
+                @if (isDecade() && highlight.year) {
+                  <span class="muted">({{ highlight.year }})</span>
+                }
+                @if (highlight.rating !== undefined) {
+                  <span class="rating">★ {{ highlight.rating }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </section>
+}

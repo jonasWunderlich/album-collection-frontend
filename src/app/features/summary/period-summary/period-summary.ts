@@ -1,0 +1,160 @@
+import { Component, computed, inject, input, resource } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
+import { DecadeService, YearService } from '../../../api';
+import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
+import { PeriodEntry } from '../../../shared/entry-types';
+import {
+  decodeEntities,
+  RankedItem,
+  rankingOf,
+  rankingTagsOf,
+} from '../../../shared/info-entry';
+import { InfoMap, MapArea } from '../../../ui/info-map/info-map';
+import { AlbumFilterService } from '../../filter/album-filter-service';
+import { FilterLink } from '../../filter/filter-link/filter-link';
+import { PeriodKey } from '../../filter/types';
+import { InfoRanking } from '../parts/info-ranking/info-ranking';
+import { InfoTags } from '../parts/info-tags/info-tags';
+import { InfoYears } from '../parts/info-years/info-years';
+
+/** Placeholder names in the rankings that aren't worth a filter link. */
+const SKIPPED_ARTISTS = ['Various', 'Various Artists'];
+const SKIPPED_LABELS = ['Not On Label'];
+
+/**
+ * Summary of a release year or decade, shown above the tiles while it is the first filter (set
+ * before any category; filters added later only narrow the wall). Loads GET /year or /decade and shows nothing while loading or
+ * when the backend doesn't know the period: the totals, a map with the countries (shaded by
+ * albums), the albums per year of a decade, genres, styles, rankings and highlights.
+ */
+@Component({
+  selector: 'app-period-summary',
+  imports: [FilterLink, InfoMap, InfoRanking, InfoTags, InfoYears],
+  templateUrl: './period-summary.html',
+  styleUrls: ['../info-box/info-box.scss', './period-summary.scss'],
+})
+export class PeriodSummary {
+  private readonly yearService = inject(YearService);
+  private readonly decadeService = inject(DecadeService);
+  private readonly albumFilterService = inject(AlbumFilterService);
+
+  readonly kind = input.required<PeriodKey>();
+  readonly value = input.required<number>();
+
+  private readonly periodResource = rxResource({
+    params: () => ({ kind: this.kind(), value: String(this.value()) }),
+    stream: ({ params }) =>
+      (params.kind === 'decade'
+        ? this.decadeService.decadeGet(params.value)
+        : this.yearService.yearGet(params.value)) as Observable<PeriodEntry>,
+  });
+
+  readonly period = computed(() =>
+    this.periodResource.hasValue() ? this.periodResource.value() : undefined,
+  );
+
+  readonly isDecade = computed(() => this.kind() === 'decade');
+
+  /** "1990s" or "1968". */
+  readonly title = computed(() =>
+    this.isDecade() ? `${this.value()}s` : `${this.value()}`,
+  );
+
+  /** The decade a year belongs to, as a link target. */
+  readonly decadeOfYear = computed(() => {
+    if (this.isDecade()) return undefined;
+    const decade = Number(this.period()?.decade);
+    return Number.isFinite(decade) ? decade : undefined;
+  });
+
+  readonly totals = computed(() => this.period()?.totals);
+
+  /** Share of the whole collection, e.g. "16.7 %". */
+  readonly share = computed(() => {
+    const share = this.totals()?.share;
+    if (typeof share !== 'number' || share <= 0) return undefined;
+    const percent = share * 100;
+    return `${percent.toLocaleString('de-DE', { maximumFractionDigits: percent < 1 ? 2 : 1 })} %`;
+  });
+
+  readonly genres = computed(() => rankingTagsOf(this.period()?.genres, true));
+  readonly styles = computed(() => rankingTagsOf(this.period()?.styles, false));
+  readonly typicalStyles = computed(() =>
+    rankingTagsOf(this.period()?.typicalStyles, false),
+  );
+
+  readonly topArtists = computed(() =>
+    rankingOf(this.period()?.artists, SKIPPED_ARTISTS),
+  );
+  readonly topLabels = computed(() => rankingOf(this.period()?.labels, SKIPPED_LABELS));
+  readonly countries = computed(() => rankingOf(this.period()?.countries));
+
+  /**
+   * Cities come only as key ("New York, US"); the city filter takes the name in front of the
+   * country, the key stays as label.
+   */
+  readonly cities = computed((): RankedItem[] => {
+    const seen = new Set<string>();
+    return (this.period()?.cities ?? []).flatMap(city => {
+      const key = city.key ?? city.name;
+      if (!key) return [];
+      const name = decodeEntities(key.replace(/,[^,]*$/, '').trim() || key);
+      if (seen.has(name.toLowerCase())) return [];
+      seen.add(name.toLowerCase());
+      return [{ value: name, label: decodeEntities(key), count: city.albums }];
+    });
+  });
+
+  readonly highlights = computed(() =>
+    (this.period()?.highlights ?? [])
+      .filter(highlight => highlight.artist && highlight.title)
+      .map(highlight => ({
+        artist: decodeEntities(highlight.artist!),
+        title: decodeEntities(highlight.title!),
+        year: highlight.releaseYear,
+        rating: typeof highlight.myRating === 'number' ? highlight.myRating : undefined,
+      })),
+  );
+
+  /** Country outlines, only loaded once there are countries to show. */
+  private readonly shapes = resource({
+    params: () => (this.period()?.countries?.length ? true : undefined),
+    loader: () => loadCountryShapes(),
+  });
+
+  /** Countries with an outline, shaded by albums; spellings sharing an outline are added up. */
+  readonly countryAreas = computed((): MapArea[] => {
+    const shapes = this.shapes.hasValue() ? this.shapes.value() : undefined;
+    if (!shapes) return [];
+    const byShape = new Map<object, MapArea & { best: number }>();
+    for (const country of this.period()?.countries ?? []) {
+      if (!country.code) continue;
+      const shape = findCountryShape(shapes, [country.code]);
+      if (!shape) continue;
+      const albums = country.albums ?? 0;
+      const area = byShape.get(shape);
+      if (!area) {
+        byShape.set(shape, {
+          shape,
+          label: country.code,
+          value: country.code,
+          count: albums,
+          best: albums,
+        });
+      } else {
+        area.count = (area.count ?? 0) + albums;
+        if (albums > area.best) {
+          area.best = albums;
+          area.value = area.label = country.code;
+        }
+      }
+    }
+    return [...byShape.values()];
+  });
+
+  /** A click on a country on the map adds it to the filters (see LINK_BEHAVIOR.map). */
+  showCountry(country: string): void {
+    this.albumFilterService.follow('map', { country });
+  }
+}

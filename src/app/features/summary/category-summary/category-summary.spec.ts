@@ -6,6 +6,7 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BASE_PATH } from '../../../api';
+import { loadCountryShapes } from '../../../shared/country-shapes';
 import { CategorySummary } from './category-summary';
 
 describe('CategorySummary', () => {
@@ -27,7 +28,11 @@ describe('CategorySummary', () => {
     fixture = TestBed.createComponent(CategorySummary);
   });
 
-  afterEach(() => http.verify({ ignoreCancelled: true }));
+  afterEach(async () => {
+    http.verify({ ignoreCancelled: true });
+    // The country box loads the outlines lazily; let that finish before the test ends.
+    await loadCountryShapes();
+  });
 
   async function settle() {
     await new Promise(resolve => setTimeout(resolve));

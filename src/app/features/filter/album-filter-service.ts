@@ -2,7 +2,7 @@ import { computed, inject, Service } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { CURRENT_DECADE, CURRENT_YEAR } from '../../shared/dates';
-import { parseFilter, parseSegments, targetParams } from './filter-query';
+import { isPeriodFirst, parseFilter, parseSegments, targetParams } from './filter-query';
 import { FilterBehavior, LINK_BEHAVIOR, LinkContext } from './link-behavior';
 import {
   AlbumFilter,
@@ -71,6 +71,14 @@ export class AlbumFilterService {
     if (decade !== undefined) return { key: 'decade', value: decade };
     return undefined;
   });
+
+  /**
+   * The year or decade when it was set before any category, otherwise undefined. Like the
+   * first category it owns the info box; filters added later only narrow the wall.
+   */
+  readonly primaryPeriod = computed(() =>
+    isPeriodFirst(this.params()) ? this.period() : undefined,
+  );
 
   readonly previousPeriod = computed(() => {
     const period = this.period();

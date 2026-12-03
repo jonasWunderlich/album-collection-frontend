@@ -218,3 +218,31 @@ export interface World {
   artists?: CategoryCount[];
   [key: string]: unknown;
 }
+
+/** A notable album of a year or decade. */
+export interface PeriodHighlight {
+  artist?: string;
+  title?: string;
+  releaseYear?: number;
+  myRating?: number | null;
+  popularity?: number | null;
+}
+
+/** A year or decade as returned by GET /year and /decade (year.json / decade.json unchanged). */
+export interface PeriodEntry {
+  year?: string | number;
+  decade?: string | number;
+  totals?: WorldTotals & { share?: number };
+  genres?: CategoryCount[];
+  styles?: CategoryCount[];
+  typicalStyles?: CategoryCount[];
+  countries?: CategoryCount[];
+  /** Cities by key only ("New York, US"), without coordinates. */
+  cities?: CategoryCount[];
+  labels?: CategoryCount[];
+  artists?: CategoryCount[];
+  highlights?: PeriodHighlight[];
+  /** Decade only: albums per year. */
+  years?: { year?: number | string; albums?: number; share?: number }[];
+  [key: string]: unknown;
+}

@@ -71,6 +71,30 @@ describe('AlbumWall', () => {
     http.match(r => r.url === '/albums');
   });
 
+  it('keeps the year box while it is the first filter, a later genre only narrows', async () => {
+    await router.navigateByUrl('/?releaseYear=2025&genre=Hip%20Hop');
+    TestBed.tick();
+    expect(fixture.componentInstance.period()).toEqual({
+      key: 'releaseYear',
+      value: 2025,
+    });
+    expect(fixture.componentInstance.categoryBox()).toBeUndefined();
+    http.match(() => true);
+
+    // The router treats the same params in another order as unchanged, so go via another URL.
+    await router.navigateByUrl('/?genre=Hip%20Hop');
+    TestBed.tick();
+    http.match(() => true);
+    await router.navigateByUrl('/?genre=Hip%20Hop&releaseYear=2025');
+    TestBed.tick();
+    expect(fixture.componentInstance.period()).toBeUndefined();
+    expect(fixture.componentInstance.categoryBox()).toEqual({
+      kind: 'genre',
+      name: 'Hip Hop',
+    });
+    http.match(() => true);
+  });
+
   /** Lets the resource pick up a flushed response and the view render it. */
   async function settle() {
     await new Promise(resolve => setTimeout(resolve));

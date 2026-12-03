@@ -20,6 +20,7 @@ import {
   CategorySummary,
   isCategoryKind,
 } from '../../summary/category-summary/category-summary';
+import { PeriodSummary } from '../../summary/period-summary/period-summary';
 import { PublisherSummary } from '../../summary/publisher-summary/publisher-summary';
 import { WorldSummary } from '../../summary/world-summary/world-summary';
 import { AlbumListItem } from '../album-list-item/album-list-item';
@@ -37,6 +38,7 @@ const SCROLL_THRESHOLD = 500;
     AlbumTile,
     ControlsRow,
     Nav,
+    PeriodSummary,
     PublisherSummary,
     CategorySummary,
     WorldSummary,
@@ -132,10 +134,13 @@ export class AlbumWall {
   readonly isLoading = this.pageResource.isLoading;
 
   /**
-   * The info box above the tiles: the first category filter (artist, label, genre, …),
-   * or the world map while no filter is set.
+   * The info box above the tiles: the first filter, a category (artist, label, genre, …) or a
+   * year or decade, whichever was set first, or the world map while no filter is set.
    */
-  private readonly primaryCategory = this.albumFilterService.primaryCategory;
+  readonly period = this.albumFilterService.primaryPeriod;
+  private readonly primaryCategory = computed(() =>
+    this.period() ? undefined : this.albumFilterService.primaryCategory(),
+  );
   readonly artistBox = computed(() =>
     this.primaryCategory()?.key === 'albumArtist'
       ? this.primaryCategory()!.value
