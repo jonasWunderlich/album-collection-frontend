@@ -1,4 +1,4 @@
-import { Album } from '../app/backend';
+import { Album } from '../app/api';
 
 /** A complete album for component tests. */
 export function testAlbum(overrides: Partial<Album> = {}): Album {

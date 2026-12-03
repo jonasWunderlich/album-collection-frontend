@@ -6,8 +6,11 @@ import {
   linkedSignal,
   resource,
 } from '@angular/core';
-import { AlbumApi, CategoryKind } from '../../../backend';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
+import { CityService, CountryService, GenreService, StyleService } from '../../../api';
 import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
+import { Category, CategoryKind } from '../../../shared/entry-types';
 import {
   descriptionTextsOf,
   featuredLinksOf,
@@ -23,6 +26,39 @@ import { AlbumFilterService } from '../../filter/album-filter-service';
 import { InfoDecades } from '../parts/info-decades/info-decades';
 import { InfoRanking } from '../parts/info-ranking/info-ranking';
 import { InfoTags } from '../parts/info-tags/info-tags';
+
+/** What GET /genre, /style, /city and /country look an entry up by (all exact, case-insensitive). */
+export interface CategoryQuery {
+  kind: CategoryKind;
+  name?: string;
+  /** City or country key, e.g. "Osaka, Japan". */
+  key?: string;
+  /** Country only, e.g. "JP". */
+  iso?: string;
+}
+
+/**
+ * Returns a loader for one genre, style, city or country through the Swagger client. Call it in
+ * an injection context (a field initializer); an unknown name ends in an error (404).
+ */
+export function injectCategoryLoader(): (query: CategoryQuery) => Observable<Category> {
+  const genres = inject(GenreService);
+  const styles = inject(StyleService);
+  const cities = inject(CityService);
+  const countries = inject(CountryService);
+  return ({ kind, name, key, iso }) => {
+    switch (kind) {
+      case 'genre':
+        return genres.genreGet(key, name) as Observable<Category>;
+      case 'style':
+        return styles.styleGet(key, name) as Observable<Category>;
+      case 'city':
+        return cities.cityGet(key, name) as Observable<Category>;
+      case 'country':
+        return countries.countryGet(iso, key, name) as Observable<Category>;
+    }
+  };
+}
 
 /** Whether a filter key has a category box of its own. */
 export function isCategoryKind(key: string): key is CategoryKind {
@@ -53,16 +89,17 @@ const SKIPPED_LABELS = ['Not On Label'];
   styleUrl: '../info-box/info-box.scss',
 })
 export class CategorySummary {
-  private readonly albumApi = inject(AlbumApi);
+  private readonly loadCategory = injectCategoryLoader();
   private readonly albumFilterService = inject(AlbumFilterService);
 
   readonly kind = input.required<CategoryKind>();
   readonly name = input<string>();
 
-  private readonly categoryResource = this.albumApi.category(() => ({
-    kind: this.kind(),
-    name: this.name(),
-  }));
+  private readonly categoryResource = rxResource({
+    params: (): CategoryQuery | undefined =>
+      this.name() ? { kind: this.kind(), name: this.name() } : undefined,
+    stream: ({ params }) => this.loadCategory(params),
+  });
 
   readonly category = computed(() =>
     this.categoryResource.hasValue() ? this.categoryResource.value() : undefined,

@@ -2,4 +2,4 @@ dist
 .angular
 node_modules
 coverage
-src/app/backend/generated/openapi.d.ts
+src/app/api

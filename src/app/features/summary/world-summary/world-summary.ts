@@ -1,6 +1,9 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
-import { AlbumApi } from '../../../backend';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
+import { WorldService } from '../../../api';
 import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
+import { World } from '../../../shared/entry-types';
 import { rankingOf, rankingTagsOf, taglineOf } from '../../../shared/info-entry';
 import { InfoMap, MapArea, MapMarker } from '../../../ui/info-map/info-map';
 import { AlbumFilterService } from '../../filter/album-filter-service';
@@ -37,10 +40,12 @@ function storeProjection(projection: Projection): void {
   styleUrls: ['../info-box/info-box.scss', './world-summary.scss'],
 })
 export class WorldSummary {
-  private readonly albumApi = inject(AlbumApi);
+  private readonly worldService = inject(WorldService);
   private readonly albumFilterService = inject(AlbumFilterService);
 
-  private readonly worldResource = this.albumApi.world();
+  private readonly worldResource = rxResource({
+    stream: () => this.worldService.worldGet() as Observable<World>,
+  });
 
   /** Globe or flat world map, kept in a cookie. */
   readonly projection = signal<Projection>(readProjection());

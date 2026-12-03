@@ -6,7 +6,7 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { testAlbum } from '../../../../testing/test-album';
-import { PagedResponseAlbum } from '../../../backend';
+import { BASE_PATH, PagedResponseAlbum } from '../../../api';
 import { AlbumWall } from './album-wall';
 
 function page(index: number, totalPages: number, titles: string[]): PagedResponseAlbum {
@@ -27,7 +27,12 @@ describe('AlbumWall', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AlbumWall],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: BASE_PATH, useValue: '' },
+      ],
     }).compileComponents();
 
     http = TestBed.inject(HttpTestingController);

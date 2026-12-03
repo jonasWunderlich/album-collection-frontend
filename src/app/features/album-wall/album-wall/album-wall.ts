@@ -9,7 +9,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Album, AlbumApi, PagedResponseAlbum } from '../../../backend';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Album, AlbumsService, PagedResponseAlbum } from '../../../api';
 import { CURRENT_YEAR } from '../../../shared/dates';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { ControlsRow } from '../../filter/controls-row/controls-row';
@@ -52,7 +53,7 @@ const SCROLL_THRESHOLD = 500;
 export class AlbumWall {
   private readonly location = inject(Location);
   private readonly albumFilterService = inject(AlbumFilterService);
-  private readonly albumApi = inject(AlbumApi);
+  private readonly albumsService = inject(AlbumsService);
 
   readonly pageSize = 40;
   readonly view = inject(WallView);
@@ -68,11 +69,47 @@ export class AlbumWall {
   });
 
   /** The current page, loaded from the backend. Aborts outdated requests by itself. */
-  private readonly pageResource = this.albumApi.albums(() =>
-    this.initialised()
-      ? { ...this.filterParams(), page: this.page(), size: this.pageSize }
-      : undefined,
-  );
+  private readonly pageResource = rxResource({
+    params: () =>
+      this.initialised()
+        ? { ...this.filterParams(), page: this.page(), size: this.pageSize }
+        : undefined,
+    stream: ({ params: p }) =>
+      this.albumsService.albumsGet(
+        p.addedDateFrom,
+        p.addedDateTo,
+        p.albumArtist,
+        p.artist,
+        p.city,
+        p.country,
+        p.decade,
+        p.fan,
+        p.favorite,
+        p.genre,
+        p.hasVideo,
+        undefined, // lastPlayedDateFrom
+        undefined, // lastPlayedDateTo
+        p.owned,
+        p.page,
+        p.publisher,
+        p.rating,
+        p.ratingMax,
+        p.ratingMin,
+        p.reissue,
+        p.releaseDateFrom,
+        p.releaseDateTo,
+        p.releaseYear,
+        p.search,
+        p.size,
+        p.sortBy,
+        p.sortDir,
+        p.style,
+        p.tino,
+        p.title,
+        p.wire,
+        p.wishlist,
+      ),
+  });
 
   /** All albums loaded so far for the current filters (page 0 … page). */
   readonly albums = linkedSignal<
