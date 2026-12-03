@@ -79,6 +79,16 @@ describe('PublisherSummary', () => {
     expect(text()).not.toContain('my rating');
     expect(text()).toContain('Barn Homes');
     expect(text()).toContain('Small One, Small Two');
+    // The sublabels start folded in behind their pill
+    const toggle = fixture.nativeElement.querySelector(
+      'app-collapsible .toggle',
+    ) as HTMLButtonElement;
+    expect(toggle.textContent).toContain('Sublabels');
+    expect(toggle.textContent).toContain('2');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(
+      fixture.nativeElement.querySelector('app-collapsible .panel').hasAttribute('inert'),
+    ).toBe(true);
     expect(text()).toContain('Garage Rock');
     const link = fixture.nativeElement.querySelector('a.external') as HTMLAnchorElement;
     expect(link.href).toBe('https://www.discogs.com/label/46150');

@@ -24,11 +24,25 @@
           @if (meta(); as meta) {
             <span class="meta">{{ meta }}</span>
           }
-          @for (link of links(); track link.url) {
-            <a class="external" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
+          @if (!compact()) {
+            <ng-container [ngTemplateOutlet]="externalLinks" />
           }
         </div>
       }
+
+      @if (compact() && links().length) {
+        <app-collapsible label="Links" [count]="links().length" [resetKey]="publisher.name">
+          <div class="head">
+            <ng-container [ngTemplateOutlet]="externalLinks" />
+          </div>
+        </app-collapsible>
+      }
+
+      <ng-template #externalLinks>
+        @for (link of links(); track link.url) {
+          <a class="external" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
+        }
+      </ng-template>
 
       @if (typeof publisher.myRating === 'number' || typeof publisher.communityRating === 'number') {
         <div class="stats">
@@ -52,7 +66,7 @@
       }
 
       @if (tags().length) {
-        <app-info-tags [tags]="tags()" />
+        <app-info-tags [tags]="tags()" [limit]="compact() ? 6 : 14" />
       }
 
       @if (publisher.parentLabel) {
@@ -63,17 +77,18 @@
       }
 
       @if (sublabels().length) {
-        <p class="members">
-          <span class="muted">Sublabels:</span>
-          @for (sublabel of sublabels(); track sublabel; let last = $last) {
-            <a appFilterLink="publisher" [value]="sublabel" context="entity">{{ sublabel }}</a
-            >{{ last ? '' : ',' }}
-          }
-        </p>
+        <app-collapsible label="Sublabels" [count]="sublabels().length" [resetKey]="publisher.name">
+          <p class="members">
+            @for (sublabel of sublabels(); track sublabel; let last = $last) {
+              <a appFilterLink="publisher" [value]="sublabel" context="entity">{{ sublabel }}</a
+              >{{ last ? '' : ',' }}
+            }
+          </p>
+        </app-collapsible>
       }
 
       @if (descriptions().length) {
-        <app-description-carousel [texts]="descriptions()" />
+        <app-description-carousel [texts]="descriptions()" [previewLength]="compact() ? 240 : 600" />
       }
     </div>
   </section>

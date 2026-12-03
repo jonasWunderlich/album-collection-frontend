@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
@@ -12,6 +13,8 @@ import {
   tagsOf,
   yearsOf,
 } from '../../../shared/info-entry';
+import { COMPACT_QUERY, mediaQuery } from '../../../shared/media-query';
+import { Collapsible } from '../../../ui/collapsible/collapsible';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { FilterLink } from '../../filter/filter-link/filter-link';
@@ -25,7 +28,15 @@ import { PlaceMap } from '../parts/place-map/place-map';
  */
 @Component({
   selector: 'app-publisher-summary',
-  imports: [FilterLink, DescriptionCarousel, InfoTags, PlaceMap, LoadingBar],
+  imports: [
+    FilterLink,
+    DescriptionCarousel,
+    InfoTags,
+    PlaceMap,
+    LoadingBar,
+    Collapsible,
+    NgTemplateOutlet,
+  ],
   templateUrl: './publisher-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -34,6 +45,9 @@ export class PublisherSummary {
 
   readonly name = input<string>();
   readonly discogsId = input<string | number>();
+
+  /** Narrow screens: external links fold into a pill, shorter text preview, fewer tags. */
+  readonly compact = mediaQuery(COMPACT_QUERY);
 
   /** Idle without name and discogsId; an unknown label ends in an error (404). */
   private readonly publisherResource = rxResource({
