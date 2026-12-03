@@ -3,8 +3,9 @@ import { ScrollTopButton } from '../../../ui/scroll-top-button/scroll-top-button
 import { WallView } from '../wall-view';
 
 /**
- * Round buttons in the bottom right corner: tiles/list, infos on/off (tiles only),
- * and "back to top", which only appears after scrolling down. Keys: L and I.
+ * Round buttons in the bottom right corner: info boxes on/off, tiles/list, infos on/off
+ * (tiles only), and "back to top", which only appears after scrolling down. Keys: B, L
+ * and I. All three settings are kept in cookies (see WallView).
  */
 @Component({
   selector: 'app-view-controls',

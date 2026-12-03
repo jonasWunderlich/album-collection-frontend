@@ -42,11 +42,11 @@
   }
 }
 
-// Info toggle: yellow while infos are shown, red while hidden
-.info-toggle {
+// On/off toggles (info boxes, infos on tiles): yellow while on, red while off
+.state-toggle {
   background: var(--text-color-link-active);
 
-  &.info-on {
+  &.state-on {
     background: var(--color-highlight);
     color: var(--text-color-dark);
   }

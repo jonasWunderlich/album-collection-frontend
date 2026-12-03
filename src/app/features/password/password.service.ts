@@ -1,6 +1,7 @@
 import { inject, Service, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { PASSWORD_CONFIG } from '../../../password.config';
+import { readCookie, writeCookie } from '../../shared/cookie';
 
 const COOKIE_NAME = 'app_auth';
 /** Query parameter of a share link: `?key=<sha256 of the password>` (see scripts/share-link.mjs). */
@@ -23,7 +24,7 @@ export class PasswordService {
    */
   async isAuthenticated(): Promise<boolean> {
     await this.consumeShareKey();
-    const cookieHash = this.getCookie(COOKIE_NAME);
+    const cookieHash = readCookie(COOKIE_NAME);
     if (!cookieHash) return false;
     const currentHash = await this.configuredHash;
     const result = cookieHash === currentHash;
@@ -41,9 +42,7 @@ export class PasswordService {
     const currentHash = await this.configuredHash;
     if (hash !== currentHash) return false;
     // Store hash in cookie – valid for 365 days
-    const expires = new Date();
-    expires.setFullYear(expires.getFullYear() + 1);
-    document.cookie = `${COOKIE_NAME}=${hash}; expires=${expires.toUTCString()}; path=/; SameSite=Strict`;
+    writeCookie(COOKIE_NAME, hash);
     this.authenticated.set(true);
     return true;
   }
@@ -59,10 +58,6 @@ export class PasswordService {
     });
   }
 
-  private getCookie(name: string): string | null {
-    const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-    return match ? decodeURIComponent(match[1]) : null;
-  }
 
   private async sha256(message: string): Promise<string> {
     const msgBuffer = new TextEncoder().encode(message);

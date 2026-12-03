@@ -2,6 +2,7 @@ import { Component, computed, inject, resource, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { WorldService } from '../../../api';
+import { readCookie, writeCookie } from '../../../shared/cookie';
 import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
 import { World } from '../../../shared/entry-types';
 import { rankingOf, rankingTagsOf, taglineOf } from '../../../shared/info-entry';
@@ -18,14 +19,11 @@ type Projection = 'globe' | 'mercator';
 const PROJECTION_COOKIE = 'world_projection';
 
 function readProjection(): Projection {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${PROJECTION_COOKIE}=([^;]*)`));
-  return match?.[1] === 'mercator' ? 'mercator' : 'globe';
+  return readCookie(PROJECTION_COOKIE) === 'mercator' ? 'mercator' : 'globe';
 }
 
 function storeProjection(projection: Projection): void {
-  const expires = new Date();
-  expires.setFullYear(expires.getFullYear() + 1);
-  document.cookie = `${PROJECTION_COOKIE}=${projection}; expires=${expires.toUTCString()}; path=/; SameSite=Strict`;
+  writeCookie(PROJECTION_COOKIE, projection);
 }
 
 /**

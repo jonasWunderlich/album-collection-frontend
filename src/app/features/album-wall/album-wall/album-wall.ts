@@ -222,6 +222,9 @@ export class AlbumWall {
     } else if (event.key === 'l' || event.key === 'L') {
       event.preventDefault();
       this.view.toggleList();
+    } else if (event.key === 'b' || event.key === 'B') {
+      event.preventDefault();
+      this.view.toggleBoxes();
     }
   }
 
