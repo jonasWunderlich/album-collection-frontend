@@ -17,7 +17,7 @@ describe('InfoLinks', () => {
 
   const el = () => fixture.nativeElement as HTMLElement;
   const shown = () =>
-    [...el().querySelectorAll('a.external')].map(a => a.textContent?.trim());
+    [...el().querySelectorAll('a.link-external')].map(a => a.textContent?.trim());
   const toggle = () => el().querySelector('.toggle') as HTMLButtonElement | null;
 
   it('shows the first links and the rest behind +N mehr', () => {

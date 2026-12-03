@@ -76,7 +76,7 @@ describe('AlbumArtistSummary', () => {
     expect(text()).toContain('musicbrainz 4.1');
     expect(text()).toContain('German band from Cologne.');
     const discogs = fixture.nativeElement.querySelector(
-      'a.external',
+      'a.link-external',
     ) as HTMLAnchorElement;
     expect(discogs.href).toBe('https://www.discogs.com/artist/22917');
   });
@@ -176,7 +176,7 @@ describe('AlbumArtistSummary', () => {
     expect(fixture.nativeElement.querySelector('img.portrait').getAttribute('src')).toBe(
       'https://img/davachi.jpg',
     );
-    const links = [...fixture.nativeElement.querySelectorAll('a.external')].map(
+    const links = [...fixture.nativeElement.querySelectorAll('a.link-external')].map(
       (a: HTMLAnchorElement) => a.textContent?.trim(),
     );
     expect(links).toEqual(['Wikipedia ↗', 'Bandcamp ↗']);

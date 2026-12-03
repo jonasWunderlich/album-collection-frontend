@@ -25,6 +25,7 @@ import { InfoMap, MapArea, MapBounds, MapMarker } from '../../../ui/info-map/inf
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { InfoDecades } from '../parts/info-decades/info-decades';
+import { InfoLinks } from '../parts/info-links/info-links';
 import { InfoRanking } from '../parts/info-ranking/info-ranking';
 import { InfoTags } from '../parts/info-tags/info-tags';
 
@@ -85,7 +86,15 @@ const SKIPPED_LABELS = ['Not On Label'];
  */
 @Component({
   selector: 'app-category-summary',
-  imports: [DescriptionCarousel, InfoDecades, InfoMap, InfoRanking, InfoTags, LoadingBar],
+  imports: [
+    DescriptionCarousel,
+    InfoDecades,
+    InfoLinks,
+    InfoMap,
+    InfoRanking,
+    InfoTags,
+    LoadingBar,
+  ],
   templateUrl: './category-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })

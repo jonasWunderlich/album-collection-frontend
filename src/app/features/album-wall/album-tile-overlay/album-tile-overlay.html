@@ -30,7 +30,7 @@
       <span class="reissue-badge">♻ </span>
     }
     @if (album.urlAlbum) {
-      <a [href]="album.urlAlbum" target="_blank">{{ album.title }}</a>
+      <a class="link-external" [href]="album.urlAlbum" target="_blank" rel="noopener">{{ album.title }}</a>
     } @else {
       {{ album.title }}
     }
