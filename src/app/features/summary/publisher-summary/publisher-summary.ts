@@ -13,6 +13,7 @@ import {
   yearsOf,
 } from '../../../shared/info-entry';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
+import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { InfoTags } from '../parts/info-tags/info-tags';
 import { PlaceMap } from '../parts/place-map/place-map';
@@ -24,7 +25,7 @@ import { PlaceMap } from '../parts/place-map/place-map';
  */
 @Component({
   selector: 'app-publisher-summary',
-  imports: [FilterLink, DescriptionCarousel, InfoTags, PlaceMap],
+  imports: [FilterLink, DescriptionCarousel, InfoTags, PlaceMap, LoadingBar],
   templateUrl: './publisher-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -47,6 +48,9 @@ export class PublisherSummary {
   readonly publisher = computed(() =>
     this.publisherResource.hasValue() ? this.publisherResource.value() : undefined,
   );
+
+  /** True while the box's data is on its way, also when it switches to another entry. */
+  readonly loading = computed(() => this.publisherResource.isLoading());
 
   /** e.g. "Original Production · Wandsworth · since 1980 · LC 05807". */
   readonly meta = computed(() => {

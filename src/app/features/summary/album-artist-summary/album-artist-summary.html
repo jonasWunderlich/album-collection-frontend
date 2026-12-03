@@ -1,3 +1,6 @@
+@if (loading()) {
+  <app-loading-bar />
+}
 @if (artist(); as artist) {
   <section class="summary" aria-label="Album artist">
     <div class="aside">

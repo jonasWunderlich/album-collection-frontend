@@ -1,3 +1,6 @@
+@if (loading()) {
+  <app-loading-bar />
+}
 @if (publisher(); as publisher) {
   <section class="summary" aria-label="Label">
     <div class="aside">
