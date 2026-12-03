@@ -6,6 +6,7 @@ import { findCountryShape, loadCountryShapes } from '../../../shared/country-sha
 import { World } from '../../../shared/entry-types';
 import { rankingOf, rankingTagsOf, taglineOf } from '../../../shared/info-entry';
 import { InfoMap, MapArea, MapMarker } from '../../../ui/info-map/info-map';
+import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { InfoDecades } from '../parts/info-decades/info-decades';
 import { InfoRanking } from '../parts/info-ranking/info-ranking';
@@ -35,7 +36,7 @@ function storeProjection(projection: Projection): void {
  */
 @Component({
   selector: 'app-world-summary',
-  imports: [InfoDecades, InfoMap, InfoRanking, InfoTags],
+  imports: [InfoDecades, InfoMap, InfoRanking, InfoTags, LoadingBar],
   templateUrl: './world-summary.html',
   styleUrls: ['../info-box/info-box.scss', './world-summary.scss'],
 })
@@ -53,6 +54,9 @@ export class WorldSummary {
   readonly world = computed(() =>
     this.worldResource.hasValue() ? this.worldResource.value() : undefined,
   );
+
+  /** True while the box's data is on its way, also when it switches to another entry. */
+  readonly loading = computed(() => this.worldResource.isLoading());
 
   private readonly shapes = resource({ loader: () => loadCountryShapes() });
 

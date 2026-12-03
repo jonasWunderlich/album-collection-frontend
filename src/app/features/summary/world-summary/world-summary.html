@@ -1,3 +1,6 @@
+@if (loading()) {
+  <app-loading-bar />
+}
 @if (world(); as world) {
   <section class="world" aria-label="Collection">
     @if (totals(); as totals) {

@@ -1,3 +1,6 @@
+@if (loading()) {
+  <app-loading-bar />
+}
 @if (category(); as category) {
   <section class="summary" [attr.aria-label]="kindLabel()">
     <div class="aside">

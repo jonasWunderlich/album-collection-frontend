@@ -1,0 +1,52 @@
+:host {
+  position: relative;
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text-color-link) 12%, transparent);
+  animation: appear 0.3s ease-out 0.2s both;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 30%;
+    border-radius: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--text-color-link),
+      var(--text-color-link-hover)
+    );
+    animation: glide 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes glide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host::after {
+    width: 100%;
+    animation: pulse 1.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes pulse {
+    from {
+      opacity: 0.25;
+    }
+  }
+}

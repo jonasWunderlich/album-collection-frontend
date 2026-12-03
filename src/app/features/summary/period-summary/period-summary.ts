@@ -11,6 +11,7 @@ import {
   rankingTagsOf,
 } from '../../../shared/info-entry';
 import { InfoMap, MapArea } from '../../../ui/info-map/info-map';
+import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { PeriodKey } from '../../filter/types';
@@ -30,7 +31,7 @@ const SKIPPED_LABELS = ['Not On Label'];
  */
 @Component({
   selector: 'app-period-summary',
-  imports: [FilterLink, InfoMap, InfoRanking, InfoTags, InfoYears],
+  imports: [FilterLink, InfoMap, InfoRanking, InfoTags, InfoYears, LoadingBar],
   templateUrl: './period-summary.html',
   styleUrls: ['../info-box/info-box.scss', './period-summary.scss'],
 })
@@ -53,6 +54,9 @@ export class PeriodSummary {
   readonly period = computed(() =>
     this.periodResource.hasValue() ? this.periodResource.value() : undefined,
   );
+
+  /** True while the box's data is on its way, also when it switches to another entry. */
+  readonly loading = computed(() => this.periodResource.isLoading());
 
   readonly isDecade = computed(() => this.kind() === 'decade');
 

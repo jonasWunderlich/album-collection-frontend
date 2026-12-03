@@ -1,3 +1,6 @@
+@if (loading()) {
+  <app-loading-bar />
+}
 @if (period(); as period) {
   <section class="summary" [attr.aria-label]="isDecade() ? 'Decade' : 'Year'">
     <div class="aside">
