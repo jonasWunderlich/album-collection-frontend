@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 12px;
   margin: 12px 0 0 0;
   padding-left: var(--padding-horizontal-md);
   padding-right: var(--padding-horizontal-md);
@@ -18,13 +18,13 @@
   .search-input {
     flex: 1;
     width: 100%;
-    height: 40px;
-    padding: 0 40px 0 14px;
+    height: var(--chip-height);
+    padding: 0 40px 0 12px;
     background: #ffffff;
-    border: 2px solid var(--text-color-link);
+    border: 1px solid var(--color-control);
     color: var(--text-color-dark);
-    border-radius: 8px;
-    font-size: 16px;
+    border-radius: 0;
+    font-size: 14px;
     box-sizing: border-box;
     transition: border-color 0.3s;
     min-width: 240px;
@@ -67,8 +67,8 @@
   flex-direction: column;
   gap: 2px;
   background: var(--color-white);
-  border: 2px solid var(--text-color-link-hover);
-  border-radius: 8px;
+  border: 1px solid var(--color-control);
+  border-radius: 0;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
 }
 
@@ -83,7 +83,7 @@
   align-items: baseline;
   gap: 8px;
   padding: 6px 10px;
-  border-radius: 16px;
+  border-radius: 0;
   cursor: pointer;
   color: var(--text-color-dark);
   transition:
@@ -114,4 +114,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+// Phones zoom into inputs with smaller text.
+@media (pointer: coarse) {
+  .search-container .search-input {
+    font-size: 16px;
+  }
 }

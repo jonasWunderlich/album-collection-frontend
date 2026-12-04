@@ -1,0 +1,210 @@
+// Chips of the controls row (sort chip, filter bar). Every chip is a row of flat boxes:
+//   .chip-label          purple caption that opens a menu (SORT, FILTER)
+//   .chip-part           one box, blue by default: a filter value
+//   .chip-part--control  purple: arrows, numbers, anything that isn't the filter itself
+//   .chip-part--critical red: the ✕ that removes a filter, "no …" flags
+//   .chip-part--icon     a square box with an icon (arrows, ✕)
+//   .chip-grip           the drag handle in front of a value
+//   .chip-menu           the card that drops down under a chip, with .chip-option entries
+// Clickable boxes turn pink on hover.
+
+:root {
+  --chip-height: 28px;
+  --chip-font-size: 13px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --chip-height: 36px;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  flex: none;
+  height: var(--chip-height);
+}
+
+.chip-part,
+.chip-label {
+  --part-bg: var(--color-filter);
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: var(--chip-height);
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--part-bg);
+  color: var(--color-white);
+  font: inherit;
+  font-size: var(--chip-font-size);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.25s;
+}
+
+button.chip-part,
+button.chip-label {
+  cursor: pointer;
+}
+
+.chip-part--control,
+.chip-label {
+  --part-bg: var(--color-control);
+}
+
+.chip-part--critical {
+  --part-bg: var(--color-critical);
+}
+
+button.chip-part:hover:not(:disabled),
+button.chip-label:hover,
+.chip-part.open,
+.chip-label.open {
+  --part-bg: var(--text-color-link-hover);
+}
+
+.chip-part:disabled {
+  cursor: default;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.chip-label {
+  padding: 0 14px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.chip-part--icon {
+  width: var(--chip-height);
+  padding: 0;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.chip-part--critical.chip-part--icon svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+// A button inside a value box (e.g. the year that opens the picker) takes the whole box.
+.chip-part-button {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.chip-grip {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  margin: 0 -2px 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: grab;
+  touch-action: none;
+
+  svg {
+    width: 8px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  .dragging & {
+    cursor: grabbing;
+  }
+}
+
+.chip-part:focus-visible,
+.chip-label:focus-visible,
+.chip-part-button:focus-visible,
+.chip-grip:focus-visible,
+.chip-option:focus-visible {
+  outline: 2px solid var(--text-color-dark);
+  outline-offset: -3px;
+}
+
+.chip-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 100;
+  box-sizing: border-box;
+  min-width: 140px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--color-white);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  animation: chip-menu-in 0.2s ease-out;
+}
+
+.chip-menu-group + .chip-menu-group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.chip-option {
+  display: block;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-color-dark);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--text-color-link-hover);
+    color: var(--color-white);
+  }
+
+  &.selected {
+    background: var(--color-filter);
+    color: var(--color-white);
+  }
+}
+
+@keyframes chip-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-menu {
+    animation-duration: 1ms;
+  }
+}

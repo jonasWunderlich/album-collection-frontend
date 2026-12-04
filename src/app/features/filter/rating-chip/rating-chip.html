@@ -1,7 +1,7 @@
-<div class="rating-chip" [class.active]="active()">
+<div class="chip rating-chip">
   <button
     type="button"
-    class="rating-type"
+    class="chip-part rating-type"
     [class.open]="openMenu() === 'type'"
     aria-haspopup="listbox"
     [attr.aria-expanded]="openMenu() === 'type'"
@@ -11,10 +11,10 @@
     {{ label() }}
   </button>
 
-  @if (active()) {
+  @if (value() !== null) {
     <button
       type="button"
-      class="rating-value"
+      class="chip-part chip-part--control rating-value"
       [class.open]="openMenu() === 'value'"
       aria-haspopup="listbox"
       [attr.aria-expanded]="openMenu() === 'value'"
@@ -25,16 +25,26 @@
       {{ value() }}
     </button>
   }
+
+  <button
+    type="button"
+    class="chip-part chip-part--critical chip-part--icon rating-clear"
+    aria-label="Rating-Filter entfernen"
+    title="Rating-Filter entfernen"
+    (click)="clear()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+  </button>
 </div>
 
 @if (openMenu() === 'type') {
-  <ul class="rating-menu" role="listbox" aria-label="Rating-Filter">
+  <ul class="chip-menu" role="listbox" aria-label="Rating-Filter">
     @for (item of types; track item.value) {
       <li>
         <button
           type="button"
           role="option"
-          class="rating-option"
+          class="chip-option rating-option"
           [class.selected]="item.value === type()"
           [attr.aria-selected]="item.value === type()"
           (click)="selectType(item.value)"
@@ -43,22 +53,17 @@
         </button>
       </li>
     }
-    @if (active()) {
-      <li class="separator">
-        <button type="button" class="rating-option" (click)="clear()">Kein Rating-Filter</button>
-      </li>
-    }
   </ul>
 }
 
 @if (openMenu() === 'value') {
-  <ul class="rating-menu value-menu" role="listbox" aria-label="Rating-Wert">
+  <ul class="chip-menu value-menu" role="listbox" aria-label="Rating-Wert">
     @for (v of values; track v) {
       <li>
         <button
           type="button"
           role="option"
-          class="rating-option"
+          class="chip-option rating-option"
           [class.selected]="v === value()"
           [attr.aria-selected]="v === value()"
           [title]="valueTitle(v)"

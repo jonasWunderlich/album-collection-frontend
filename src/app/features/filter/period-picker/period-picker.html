@@ -1,0 +1,41 @@
+<div class="picker-decades" role="group" aria-label="Dekaden">
+  @for (decade of decades(); track decade) {
+    <button
+      type="button"
+      class="picker-pill"
+      [class.selected]="activeDecade() === decade && activeYear() === undefined"
+      [class.contains]="activeDecade() === decade && activeYear() !== undefined"
+      [attr.aria-pressed]="activeDecade() === decade && activeYear() === undefined"
+      (click)="selectDecade(decade)"
+    >
+      {{ decade }}s
+    </button>
+  }
+</div>
+
+@for (decade of [activeDecade()]; track decade) {
+  @if (decade !== undefined) {
+    <div
+      class="picker-years"
+      role="group"
+      [attr.aria-label]="'Jahre der ' + decade + 's'"
+      animate.enter="years-enter"
+    >
+      @for (entry of years(); track entry.year) {
+        <button
+          type="button"
+          class="picker-pill"
+          [class.selected]="activeYear() === entry.year"
+          [attr.aria-pressed]="activeYear() === entry.year"
+          [disabled]="!entry.available"
+          [title]="entry.available ? '' : 'Keine Alben aus ' + entry.year"
+          (click)="selectYear(entry.year)"
+        >
+          {{ entry.year }}
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="picker-hint">Erst eine Dekade wählen, dann ein Jahr daraus.</p>
+  }
+}

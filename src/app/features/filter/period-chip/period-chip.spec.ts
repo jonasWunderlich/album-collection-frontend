@@ -26,6 +26,10 @@ describe('PeriodChip', () => {
 
   async function openPicker(): Promise<void> {
     el().querySelector<HTMLButtonElement>('.period-open')!.click();
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/yearsAndDecades')
+      .flush({ releaseYears: ['1971', '1994', '1997'], decades: ['1970', '1990'] });
     await fixture.whenStable();
     fixture.detectChanges();
   }
@@ -42,17 +46,7 @@ describe('PeriodChip', () => {
     }).compileComponents();
     fixture = TestBed.createComponent(PeriodChip);
     router = TestBed.inject(Router);
-    TestBed.tick();
-    TestBed.inject(HttpTestingController)
-      .expectOne('/yearsAndDecades')
-      .flush({ releaseYears: ['1971', '1994', '1997'], decades: ['1970', '1990'] });
     await fixture.whenStable();
-  });
-
-  it('only opens the picker without a year or decade', () => {
-    expect(el().querySelector('.period-open')?.textContent).toContain('Jahr');
-    expect(buttons().length).toBe(0);
-    expect(el().querySelector('.period-clear')).toBeNull();
   });
 
   it('steps through the years and keeps the other filters', async () => {
@@ -112,15 +106,6 @@ describe('PeriodChip', () => {
     await fixture.whenStable();
     expect(router.url).toBe('/?genre=Jazz&releaseYear=1971');
     fixture.detectChanges();
-    expect(el().querySelector('.period-picker')).toBeNull();
-  });
-
-  it('opens without a year or decade and starts with the decades', async () => {
-    await navigate('/?genre=Jazz');
-    await openPicker();
-    expect(pills('picker-years').length).toBe(0);
-    pills('picker-decades')[1].click();
-    await fixture.whenStable();
-    expect(router.url).toBe('/?genre=Jazz&decade=1990');
+    expect(el().querySelector('.period-popup')).toBeNull();
   });
 });

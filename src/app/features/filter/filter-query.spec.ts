@@ -1,4 +1,4 @@
-import { isPeriodFirst, parseFilter, parseSegments, targetParams } from './filter-query';
+import { parseFilter, parseSegments, reorderContent, targetParams } from './filter-query';
 import { SortOptions } from './types';
 
 describe('filter-query', () => {
@@ -24,7 +24,7 @@ describe('filter-query', () => {
   });
 
   describe('parseSegments', () => {
-    it('lists categories and flags in URL order with the first category first', () => {
+    it('lists content filters in URL order, the first one primary, flags at the end', () => {
       const segments = parseSegments({
         sortBy: 'rating',
         owned: 'true',
@@ -35,12 +35,28 @@ describe('filter-query', () => {
       });
       expect(segments.map(s => s.label)).toEqual([
         'Hip Hop',
-        'Owned',
+        '2024',
         'Backwoodz Studioz',
+        'Owned',
         'no Wire',
       ]);
-      expect(segments.map(s => s.primary)).toEqual([true, false, false, false]);
-      expect(segments[3].negated).toBe(true);
+      expect(segments.map(s => s.kind)).toEqual([
+        'category',
+        'period',
+        'category',
+        'flag',
+        'flag',
+      ]);
+      expect(segments.map(s => s.primary)).toEqual([true, false, false, false, false]);
+      expect(segments[4].negated).toBe(true);
+    });
+
+    it('makes a year or decade primary when it comes first', () => {
+      const segments = parseSegments({ decade: '1990', genre: 'Jazz' });
+      expect(segments.map(s => [s.label, s.primary])).toEqual([
+        ['1990s', true],
+        ['Jazz', false],
+      ]);
     });
 
     it('has no primary segment without a category', () => {
@@ -113,17 +129,14 @@ describe('filter-query', () => {
     });
   });
 
-  describe('isPeriodFirst', () => {
-    it('is true when the year or decade came before every category', () => {
-      expect(isPeriodFirst({ releaseYear: '2025', tino: 'true', genre: 'Hip Hop' })).toBe(
-        true,
+  describe('reorderContent', () => {
+    it('puts the content filters in the given order and keeps the rest', () => {
+      const target = reorderContent(
+        { releaseYear: '2026', tino: 'true', genre: 'Hip Hop', sortBy: 'rating' },
+        ['genre', 'releaseYear'],
       );
-      expect(isPeriodFirst({ decade: '1990' })).toBe(true);
-    });
-
-    it('is false when a category came first or there is no period', () => {
-      expect(isPeriodFirst({ genre: 'Hip Hop', releaseYear: '2025' })).toBe(false);
-      expect(isPeriodFirst({ genre: 'Hip Hop' })).toBe(false);
+      expect(Object.keys(target)).toEqual(['genre', 'releaseYear', 'tino', 'sortBy']);
+      expect(parseSegments(target)[0].label).toBe('Hip Hop');
     });
   });
 });

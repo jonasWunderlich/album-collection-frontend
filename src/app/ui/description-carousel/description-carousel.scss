@@ -45,8 +45,7 @@
   border: none;
   padding: 0;
   margin-left: 4px;
-  font: inherit;
-  font-weight: bold;
+  font-family: inherit;
   cursor: pointer;
 }
 
@@ -59,13 +58,13 @@
   font-size: 14px;
 }
 
-// Small round pill buttons: blue by default, pink on hover
+// Small square buttons: purple (internal control), pink on hover
 .arrow {
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 50%;
-  background: var(--text-color-link);
+  border-radius: 0;
+  background: var(--color-control);
   color: var(--text-color-light);
   font-size: 18px;
   line-height: 1;

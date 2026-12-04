@@ -4,182 +4,49 @@
   max-width: 100%;
 }
 
-// Scrolls sideways when the filters don't fit (small screens).
-.filter-chip {
-  display: inline-flex;
-  gap: 2px;
-  max-width: 100%;
-  height: 40px;
-  border-radius: 20px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  box-shadow: var(--box-shadow-subtle);
-  background: var(--color-white);
-}
-
-.filter-title {
-  flex: none;
-  border: 0;
-  margin: 0;
-  height: 100%;
-  padding: 0 14px 0 18px;
-  cursor: pointer;
-  background: var(--text-color-link);
-  color: var(--text-color-light);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background 0.3s;
-
-  &:only-child {
-    padding: 0 18px;
-  }
-
-  &:hover:not(:disabled),
-  &.open {
-    background: var(--text-color-link-hover);
-  }
-
-  &:disabled {
-    cursor: default;
-  }
-}
-
-// One set filter: label toggles active/falsy (flags only), ✕ removes it.
-.filter-segment {
-  --segment-bg: var(--color-highlight);
-  --segment-fg: var(--text-color-dark);
-
+// Wraps onto a second line when the filters don't fit (small screens), so the menus of the
+// chips are never cut off.
+.filter-bar {
+  position: relative;
   display: flex;
-  flex: none;
+  flex-wrap: wrap;
   align-items: center;
-  height: 100%;
-  overflow: hidden;
-  background: var(--segment-bg);
-  color: var(--segment-fg);
-  transition:
-    background 0.35s,
-    color 0.35s;
+  gap: 4px;
+}
 
-  // The first category: drives the info box.
-  &.primary {
-    --segment-bg: var(--text-color-link-external);
-    --segment-fg: var(--color-white);
-  }
+.bar-item {
+  position: relative;
+  display: inline-flex;
 
-  &.falsy {
-    --segment-bg: var(--text-color-link-active);
-    --segment-fg: var(--color-white);
-  }
-
-  &:hover {
-    --segment-bg: var(--text-color-link-hover);
-    --segment-fg: var(--color-white);
-  }
-
-  &:last-child {
-    padding-right: 6px;
+  // Lifted while dragged.
+  &.dragging {
+    z-index: 2;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
   }
 }
 
 .filter-segment-label {
-  border: 0;
-  margin: 0;
-  height: 100%;
-  padding: 0 8px 0 14px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 
-  // Categories can't be negated (yet): the label is just a label.
-  &.static {
-    cursor: default;
+  &:has(.chip-grip:hover) {
+    --part-bg: var(--text-color-link-hover);
   }
 }
 
-.filter-segment-remove {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin-right: 10px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  // Inverted colors: dark circle on yellow, white circle on red/pink.
-  background: var(--segment-fg);
-  color: var(--segment-bg);
-  cursor: pointer;
-  transition:
-    background 0.3s,
-    color 0.3s;
-
-  svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3;
-    stroke-linecap: round;
-  }
+.period-menu {
+  width: 344px;
+  max-width: calc(100vw - 2 * var(--padding-horizontal-md, 16px));
+  padding: 10px;
 }
 
-.filter-title:focus-visible,
-.filter-segment-label:focus-visible,
-.filter-option:focus-visible {
-  outline: 2px solid var(--text-color-dark);
-  outline-offset: -4px;
+// Animations: filters grow in from the left and shrink out.
+.segment-enter,
+.segment-leave {
+  overflow: hidden;
 }
 
-.filter-segment-remove:focus-visible {
-  outline: 2px solid var(--text-color-dark);
-  outline-offset: 2px;
-}
-
-.filter-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 100;
-  min-width: 140px;
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-  background: var(--color-white);
-  border-radius: 12px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
-  box-sizing: border-box;
-}
-
-.filter-option {
-  display: block;
-  width: 100%;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-color-dark);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  white-space: nowrap;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--text-color-link-hover);
-    color: var(--text-color-light);
-  }
-}
-
-// Animations: segments grow in from the left and shrink out; the menu drops in.
 .segment-enter {
   animation: segment-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
@@ -199,7 +66,7 @@
     opacity: 1;
   }
   to {
-    max-width: 320px;
+    max-width: 400px;
     opacity: 1;
     transform: translateX(0);
   }
@@ -207,7 +74,7 @@
 
 @keyframes segment-out {
   from {
-    max-width: 320px;
+    max-width: 400px;
     opacity: 1;
   }
   to {
@@ -217,21 +84,9 @@
   }
 }
 
-.menu-enter {
-  animation: menu-in 0.2s ease-out;
-}
-
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .segment-enter,
-  .segment-leave,
-  .menu-enter {
+  .segment-leave {
     animation-duration: 1ms;
   }
 }

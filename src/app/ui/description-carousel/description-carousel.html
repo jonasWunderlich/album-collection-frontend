@@ -12,13 +12,13 @@
           }
         </div>
         @if (isLong()) {
-          <button type="button" class="link-btn more" (click)="toggle()" aria-expanded="true">Weniger</button>
+          <button type="button" class="link-btn control-link more" (click)="toggle()" aria-expanded="true">Weniger</button>
         }
       } @else {
         <p class="text">
           {{ previewText() }}
           @if (isLong()) {
-            <button type="button" class="link-btn more" (click)="toggle()" aria-expanded="false">Weiterlesen</button>
+            <button type="button" class="link-btn control-link more" (click)="toggle()" aria-expanded="false">Weiterlesen</button>
           }
         </p>
       }

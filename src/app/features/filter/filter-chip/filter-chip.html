@@ -1,62 +1,123 @@
-<div class="filter-chip">
+<div class="filter-bar">
   <button
     type="button"
-    class="filter-title"
-    [class.open]="open()"
-    aria-haspopup="listbox"
-    [attr.aria-expanded]="open()"
+    class="chip-label filter-title"
+    [class.open]="menu() !== null"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="menu() !== null"
     aria-label="Filter hinzufügen"
-    [disabled]="availableFlags().length === 0"
     (click)="toggleMenu()"
   >
     Filter
   </button>
 
-  @for (segment of segments(); track segment.key + ':' + segment.label) {
+  <!-- Content filters: reorderable, the first one drives the info box -->
+  @for (segment of contentSegments(); track segment.kind === 'period' ? 'period' : segment.key) {
     <div
-      class="filter-segment"
-      [class.filter-segment--category]="segment.kind === 'category'"
-      [class.filter-segment--flag]="segment.kind === 'flag'"
-      [class.primary]="segment.primary"
-      [class.falsy]="segment.negated"
+      class="bar-item"
+      [class.primary]="$first"
+      [attr.data-sort-key]="segment.key"
+      [attr.data-filter]="segment.key"
+      animate.enter="segment-enter"
+      animate.leave="segment-leave"
+    >
+      @if (segment.kind === 'period') {
+        <app-period-chip [draggable]="draggable()" />
+      } @else {
+        <div class="chip">
+          <span class="chip-part filter-segment-label" [title]="segment.title">
+            @if (draggable()) {
+              <app-chip-grip [label]="segment.title" />
+            }
+            {{ segment.label }}
+          </span>
+          <button
+            type="button"
+            class="chip-part chip-part--critical chip-part--icon filter-segment-remove"
+            [attr.aria-label]="segment.title + ' entfernen'"
+            [title]="segment.title + ' entfernen'"
+            (click)="remove(segment)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Rating and yes/no filters: always at the end, not draggable -->
+  @if (hasRating()) {
+    <div class="bar-item" data-filter="rating" animate.enter="segment-enter" animate.leave="segment-leave">
+      <app-rating-chip />
+    </div>
+  }
+
+  @for (segment of flagSegments(); track segment.key) {
+    <div
+      class="bar-item chip"
       [attr.data-filter]="segment.key"
       animate.enter="segment-enter"
       animate.leave="segment-leave"
     >
       <button
         type="button"
-        class="filter-segment-label"
-        [class.static]="!segment.negatable"
-        [title]="segment.title"
-        [attr.aria-label]="segment.negatable ? segment.title + '. Klicken zum Umschalten' : segment.title"
-        [attr.aria-pressed]="segment.negatable ? !segment.negated : null"
+        class="chip-part filter-segment-label"
+        [class.chip-part--critical]="segment.negated"
+        [title]="segment.title + '. Klicken zum Umschalten'"
+        [attr.aria-label]="segment.title + '. Klicken zum Umschalten'"
+        [attr.aria-pressed]="!segment.negated"
         (click)="toggle(segment)"
       >
         {{ segment.label }}
       </button>
       <button
         type="button"
-        class="filter-segment-remove"
+        class="chip-part chip-part--critical chip-part--icon filter-segment-remove"
         [attr.aria-label]="segment.title + ' entfernen'"
         [title]="segment.title + ' entfernen'"
         (click)="remove(segment)"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M8 8l8 8M16 8l-8 8" />
-        </svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
       </button>
     </div>
   }
 </div>
 
-@if (open()) {
-  <ul class="filter-menu" role="listbox" aria-label="Filter hinzufügen" animate.enter="menu-enter">
-    @for (flag of availableFlags(); track flag.key) {
-      <li>
-        <button type="button" role="option" aria-selected="false" class="filter-option" (click)="add(flag.key)">
-          {{ flag.label }}
+@if (menu() === 'period') {
+  <div class="chip-menu filter-menu period-menu" role="dialog" aria-label="Jahr oder Dekade wählen">
+    <app-period-picker (yearPicked)="closeMenu()" />
+  </div>
+} @else if (menu() === 'main') {
+  <div class="chip-menu filter-menu" role="menu" aria-label="Filter hinzufügen">
+    @if (!period()) {
+      <div class="chip-menu-group">
+        <button type="button" role="menuitem" class="chip-option filter-option" (click)="showPeriodPicker()">
+          Jahr / Dekade …
         </button>
-      </li>
+      </div>
     }
-  </ul>
+    <div class="chip-menu-group" role="group" aria-label="Rating">
+      @for (item of ratingTypes; track item.value) {
+        <button
+          type="button"
+          role="menuitemradio"
+          class="chip-option filter-option rating-option"
+          [class.selected]="item.value === ratingType()"
+          [attr.aria-checked]="item.value === ratingType()"
+          (click)="selectRatingType(item.value)"
+        >
+          {{ item.label }}
+        </button>
+      }
+    </div>
+    @if (availableFlags().length > 0) {
+      <div class="chip-menu-group" role="group" aria-label="Ja/Nein-Filter">
+        @for (flag of availableFlags(); track flag.key) {
+          <button type="button" role="menuitem" class="chip-option filter-option flag-option" (click)="addFlag(flag.key)">
+            {{ flag.label }}
+          </button>
+        }
+      </div>
+    }
+  </div>
 }
