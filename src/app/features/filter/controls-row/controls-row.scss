@@ -54,3 +54,64 @@
     cursor: pointer;
   }
 }
+
+// Filters matching the search text, picked with click, arrow keys and Enter.
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--color-white);
+  border: 2px solid var(--text-color-link-hover);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+.suggestion {
+  display: flex;
+  width: 100%;
+  border: 0;
+  margin: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  cursor: pointer;
+  color: var(--text-color-dark);
+  transition:
+    background 0.2s,
+    color 0.2s;
+
+  &.active {
+    background: var(--text-color-link-hover);
+    color: var(--color-white);
+
+    .suggestion-kind {
+      color: inherit;
+    }
+  }
+}
+
+.suggestion-kind {
+  flex: none;
+  min-width: 52px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-color-link);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.suggestion-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

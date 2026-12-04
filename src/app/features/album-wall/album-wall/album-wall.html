@@ -14,7 +14,7 @@
   }
 }
 
-<app-controls-row />
+<app-controls-row [albums]="albums()" [loading]="isLoading()" />
 
 <div class="grid-container">
   @if (view.list()) {
