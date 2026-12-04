@@ -5,7 +5,7 @@
 
 .sort-chip {
   display: inline-flex;
-  gap: 3px;
+  gap: var(--chip-gap);
 }
 
 .sort-direction svg {

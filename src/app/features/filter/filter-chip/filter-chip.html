@@ -25,15 +25,13 @@
         <app-period-chip [draggable]="draggable()" />
       } @else {
         <div class="chip">
-          <span class="chip-part filter-segment-label" [title]="segment.title">
-            @if (draggable()) {
-              <app-chip-grip [label]="segment.title" />
-            }
-            {{ segment.label }}
-          </span>
+          @if (draggable()) {
+            <app-chip-grip [label]="segment.title" />
+          }
+          <span class="chip-value filter-segment-label" [title]="segment.title"><span class="cut">{{ segment.label }}</span></span>
           <button
             type="button"
-            class="chip-part chip-part--critical chip-part--icon filter-segment-remove"
+            class="chip-remove filter-segment-remove"
             [attr.aria-label]="segment.title + ' entfernen'"
             [title]="segment.title + ' entfernen'"
             (click)="remove(segment)"
@@ -61,8 +59,8 @@
     >
       <button
         type="button"
-        class="chip-part filter-segment-label"
-        [class.chip-part--critical]="segment.negated"
+        class="chip-value filter-segment-label"
+        [class.no]="segment.negated"
         [title]="segment.title + '. Klicken zum Umschalten'"
         [attr.aria-label]="segment.title + '. Klicken zum Umschalten'"
         [attr.aria-pressed]="!segment.negated"
@@ -72,7 +70,7 @@
       </button>
       <button
         type="button"
-        class="chip-part chip-part--critical chip-part--icon filter-segment-remove"
+        class="chip-remove filter-segment-remove"
         [attr.aria-label]="segment.title + ' entfernen'"
         [title]="segment.title + ' entfernen'"
         (click)="remove(segment)"

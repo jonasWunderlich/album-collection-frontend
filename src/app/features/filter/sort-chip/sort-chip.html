@@ -13,7 +13,7 @@
 
   <button
     type="button"
-    class="chip-part sort-title"
+    class="chip-value sort-title"
     [class.open]="open()"
     aria-haspopup="listbox"
     [attr.aria-expanded]="open()"
@@ -25,7 +25,7 @@
 
   <button
     type="button"
-    class="chip-part chip-part--control chip-part--icon sort-direction"
+    class="chip-control sort-direction"
     [attr.aria-label]="'Sortierrichtung: ' + directionLabel() + '. Richtung umkehren'"
     [title]="directionLabel()"
     (click)="toggleDirection()"

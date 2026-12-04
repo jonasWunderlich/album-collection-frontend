@@ -3,16 +3,6 @@
   display: inline-flex;
 }
 
-.period-value {
-  font-variant-numeric: tabular-nums;
-
-  // Pink while the value is hovered or the picker is open.
-  &:has(.period-open:hover),
-  &:has(.chip-grip:hover) {
-    --part-bg: var(--text-color-link-hover);
-  }
-}
-
 .period-popup {
   width: 344px;
   max-width: calc(100vw - 2 * var(--padding-horizontal-md, 16px));

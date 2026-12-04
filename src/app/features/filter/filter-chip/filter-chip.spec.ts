@@ -159,7 +159,7 @@ describe('FilterChip', () => {
     expect(router.url).toBe('/?tino=false');
     expect(items()).toEqual(['no Tino']);
     expect(el().querySelector('.filter-segment-label')?.classList).toContain(
-      'chip-part--critical',
+      'no',
     );
 
     el().querySelector<HTMLButtonElement>('.filter-segment-remove')!.click();

@@ -11,7 +11,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: var(--chip-gap);
 }
 
 .bar-item {
@@ -25,14 +25,11 @@
   }
 }
 
-.filter-segment-label {
-  max-width: 260px;
+// Very long names (labels, artists) are cut with "…".
+.cut {
+  max-width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
-
-  &:has(.chip-grip:hover) {
-    --part-bg: var(--text-color-link-hover);
-  }
 }
 
 .period-menu {

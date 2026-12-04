@@ -25,7 +25,7 @@ describe('PeriodChip', () => {
   }
 
   async function openPicker(): Promise<void> {
-    el().querySelector<HTMLButtonElement>('.period-open')!.click();
+    el().querySelector<HTMLButtonElement>('.period-value')!.click();
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
       .expectOne('/yearsAndDecades')

@@ -1,7 +1,7 @@
 <div class="chip rating-chip">
   <button
     type="button"
-    class="chip-part rating-type"
+    class="chip-value rating-type"
     [class.open]="openMenu() === 'type'"
     aria-haspopup="listbox"
     [attr.aria-expanded]="openMenu() === 'type'"
@@ -14,7 +14,7 @@
   @if (value() !== null) {
     <button
       type="button"
-      class="chip-part chip-part--control rating-value"
+      class="chip-control rating-value"
       [class.open]="openMenu() === 'value'"
       aria-haspopup="listbox"
       [attr.aria-expanded]="openMenu() === 'value'"
@@ -28,7 +28,7 @@
 
   <button
     type="button"
-    class="chip-part chip-part--critical chip-part--icon rating-clear"
+    class="chip-remove rating-clear"
     aria-label="Rating-Filter entfernen"
     title="Rating-Filter entfernen"
     (click)="clear()"

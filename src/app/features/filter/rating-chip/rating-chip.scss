@@ -3,11 +3,6 @@
   display: inline-flex;
 }
 
-.rating-value {
-  min-width: var(--chip-height);
-  font-variant-numeric: tabular-nums;
-}
-
 // The numbers as a small grid under the value.
 .value-menu {
   min-width: 0;
