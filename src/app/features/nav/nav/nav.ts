@@ -6,17 +6,16 @@ import { AlbumFilter } from '../../filter/types';
 
 interface MenuEntry {
   label: string;
-  icon: string;
   params: Partial<AlbumFilter>;
 }
 
 /** Lists in the menu. Every menu entry resets the filters (see LINK_BEHAVIOR.menu). */
 const MENU_LISTS: MenuEntry[] = [
-  { label: 'Alles', icon: '🌍', params: {} },
-  { label: 'Sammlung', icon: '💿', params: { owned: true } },
-  { label: 'Favoriten', icon: '❤️', params: { favorite: true } },
-  { label: 'Wunschliste', icon: '✨', params: { wishlist: true } },
-  { label: 'Sampler', icon: '🎛️', params: { albumArtist: 'Wunderlich' } },
+  { label: 'Alles', params: {} },
+  { label: 'Sammlung', params: { owned: true } },
+  { label: 'Favoriten', params: { favorite: true } },
+  { label: 'Wunschliste', params: { wishlist: true } },
+  { label: 'Sampler', params: { albumArtist: 'Wunderlich' } },
 ];
 
 /**
