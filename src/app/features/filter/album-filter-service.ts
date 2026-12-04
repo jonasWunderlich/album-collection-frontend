@@ -4,6 +4,7 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { CURRENT_DECADE, CURRENT_YEAR } from '../../shared/dates';
 import { isPeriodFirst, parseFilter, parseSegments, targetParams } from './filter-query';
 import { FilterBehavior, LINK_BEHAVIOR, LinkContext } from './link-behavior';
+import { SearchSuggestion } from './search-suggestions';
 import {
   AlbumFilter,
   CategoryKey,
@@ -220,6 +221,11 @@ export class AlbumFilterService {
 
   setSearch(search: string): void {
     this.merge({ search: search || undefined });
+  }
+
+  /** Adds a filter picked under the search field and clears the search text. */
+  applySuggestion(suggestion: Pick<SearchSuggestion, 'key' | 'value'>): void {
+    this.merge({ [suggestion.key]: suggestion.value, search: undefined });
   }
 
   /** Keeps only the search term and drops every filter. */

@@ -4,7 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { BASE_PATH } from '../../../api';
 
 import { ControlsRow } from './controls-row';
@@ -36,5 +36,29 @@ describe('ControlsRow', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('turns a suggestion into a filter, keeps the other filters and clears the search', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?tino=true&search=hop');
+    fixture.componentRef.setInput('albums', [
+      { genre: ['Hip Hop'], style: ['Trip Hop'] },
+    ]);
+    await fixture.whenStable();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('.search-input');
+    input.dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    const options = fixture.nativeElement.querySelectorAll('.suggestion');
+    expect(
+      [...options].map((o: Element) =>
+        [...o.querySelectorAll('span')].map(span => span.textContent).join(' '),
+      ),
+    ).toEqual(['Genre Hip Hop', 'Style Trip Hop']);
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await fixture.whenStable();
+    expect(router.url).toBe('/?tino=true&genre=Hip%20Hop');
   });
 });
