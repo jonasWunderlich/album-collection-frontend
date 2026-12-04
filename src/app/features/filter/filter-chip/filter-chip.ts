@@ -81,6 +81,7 @@ interface Drag {
     '(document:keydown.escape)': 'closeMenu()',
     '(pointerdown)': 'onPointerDown($event)',
     '(keydown)': 'onKeydown($event)',
+    '[class.sorting]': 'sorting()',
   },
 })
 export class FilterChip implements OnDestroy {
@@ -124,6 +125,9 @@ export class FilterChip implements OnDestroy {
     const set = new Set(this.flagSegments().map(s => s.key));
     return FLAG_FILTERS.filter(flag => !set.has(flag.key));
   });
+
+  /** True while a filter is dragged: shows where it can go (see the styles). */
+  readonly sorting = signal(false);
 
   private drag: Drag | null = null;
   private readonly listeners: [string, (event: PointerEvent) => void][] = [
@@ -204,6 +208,15 @@ export class FilterChip implements OnDestroy {
       if (Math.hypot(drag.dx, drag.dy) < DRAG_THRESHOLD) return;
       drag.moved = true;
       item.classList.add('dragging');
+      this.sorting.set(true);
+      // Place the drop slot as soon as it is rendered.
+      afterNextRender(
+        () => {
+          const dragged = this.drag && this.item(this.drag.key);
+          if (dragged && this.drag) this.follow(dragged, this.drag);
+        },
+        { injector: this.injector },
+      );
       this.closeMenu();
     }
     this.follow(item, drag);
@@ -228,6 +241,7 @@ export class FilterChip implements OnDestroy {
       document.removeEventListener(type, listener as EventListener);
     }
     this.drag = null;
+    this.sorting.set(false);
     if (!drag.moved) return;
     swallowNextClick();
     const item = this.item(drag.key);
@@ -258,11 +272,21 @@ export class FilterChip implements OnDestroy {
     }
   }
 
-  /** Keeps the dragged item under the pointer, wherever its slot is now. */
+  /**
+   * Keeps the dragged item under the pointer, wherever its slot is now, and moves the dashed
+   * drop slot to the place it will land in.
+   */
   private follow(item: HTMLElement, drag: Drag): void {
     const x = drag.dx - (item.offsetLeft - drag.startLeft);
     const y = drag.dy - (item.offsetTop - drag.startTop);
     item.style.transform = `translate(${x}px, ${y}px)`;
+    const slot = this.host.nativeElement.querySelector<HTMLElement>('.drop-slot');
+    if (slot) {
+      slot.style.left = `${item.offsetLeft}px`;
+      slot.style.top = `${item.offsetTop}px`;
+      slot.style.width = `${item.offsetWidth}px`;
+      slot.style.height = `${item.offsetHeight}px`;
+    }
   }
 
   /**

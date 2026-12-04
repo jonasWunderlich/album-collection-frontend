@@ -14,6 +14,11 @@
   gap: var(--chip-gap);
 }
 
+.bar-item,
+.filter-title {
+  transition: opacity 0.2s;
+}
+
 .bar-item {
   position: relative;
   display: inline-flex;
@@ -23,6 +28,35 @@
     z-index: 2;
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
   }
+}
+
+// While a filter is dragged, show where it can go: the other year/category filters get a
+// dashed frame, the fixed ones (FILTER, rating, yes/no) fade, and a dashed slot marks the
+// place the dragged one lands in.
+:host(.sorting) {
+  .filter-title,
+  .bar-item:not([data-sort-key]) {
+    opacity: 0.3;
+  }
+
+  .bar-item[data-sort-key]:not(.dragging) {
+    outline: 2px dashed var(--color-filter);
+    outline-offset: 2px;
+    border-radius: var(--chip-radius);
+  }
+}
+
+.drop-slot {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed var(--color-filter);
+  border-radius: var(--chip-radius);
+  background: color-mix(in srgb, var(--color-filter) 12%, transparent);
+  pointer-events: none;
+  transition:
+    left 0.18s ease-out,
+    top 0.18s ease-out,
+    width 0.18s ease-out;
 }
 
 // Very long names (labels, artists) are cut with "…".

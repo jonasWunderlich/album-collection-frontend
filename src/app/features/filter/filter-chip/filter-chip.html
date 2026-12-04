@@ -1,4 +1,7 @@
 <div class="filter-bar">
+  @if (sorting()) {
+    <div class="drop-slot" aria-hidden="true"></div>
+  }
   <button
     type="button"
     class="chip-label filter-title"
