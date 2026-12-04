@@ -11,7 +11,8 @@
 // Add .open to a box while its menu is open, .no to a value that is negated ("no Tino").
 // Menus under a chip: .chip-menu with .chip-option entries (.selected = current).
 //
-// To change the look, start with the settings right below.
+// To change the look, start with the settings right below. The colors are the central
+// color roles from styles.scss (--color-filter, --color-control, --color-critical, --color-hover).
 
 // ─── Settings ──────────────────────────────────────────────────────────────
 
@@ -24,15 +25,6 @@
   --chip-label-font-size: 14px;
   --chip-label-letter-spacing: 0.12em;
   --chip-radius: 6px; // outer corners only, see "Rounding" below
-
-  // Colors (see the color roles in styles.scss)
-  --chip-text: var(--color-white);
-  --chip-label-bg: var(--color-control);
-  --chip-value-bg: var(--color-filter);
-  --chip-control-bg: var(--color-control);
-  --chip-remove-bg: var(--color-critical);
-  --chip-no-bg: var(--color-critical);
-  --chip-hover-bg: var(--text-color-link-hover);
 }
 
 // Bigger boxes for fingers.
@@ -90,7 +82,7 @@
   margin: 0;
   padding: 0 var(--chip-padding);
   border: 0;
-  color: var(--chip-text);
+  color: var(--color-white);
   font: inherit;
   font-size: var(--chip-font-size);
   font-weight: 500;
@@ -101,7 +93,7 @@
 
   &:hover:not(:disabled),
   &.open {
-    background: var(--chip-hover-bg);
+    background: var(--color-hover);
   }
 
   &:focus-visible {
@@ -123,17 +115,17 @@
 
 .chip-label {
   padding: 0 14px;
-  background: var(--chip-label-bg);
+  background: var(--color-control);
   font-size: var(--chip-label-font-size);
   text-transform: uppercase;
   letter-spacing: var(--chip-label-letter-spacing);
 }
 
 .chip-value {
-  background: var(--chip-value-bg);
+  background: var(--color-filter);
 
   &.no {
-    background: var(--chip-no-bg);
+    background: var(--color-critical);
   }
 }
 
@@ -142,12 +134,12 @@ span.chip-value {
   cursor: default;
 
   &:hover {
-    background: var(--chip-value-bg);
+    background: var(--color-filter);
   }
 }
 
 .chip-control {
-  background: var(--chip-control-bg);
+  background: var(--color-control);
 
   &:disabled {
     color: rgba(255, 255, 255, 0.45);
@@ -157,7 +149,7 @@ span.chip-value {
 
 .chip-remove {
   padding: 0;
-  background: var(--chip-remove-bg);
+  background: var(--color-critical);
 
   svg {
     width: 18px;
@@ -169,7 +161,7 @@ span.chip-value {
 .chip-grip {
   min-width: 0;
   padding: 0 0 0 8px;
-  background: var(--chip-value-bg);
+  background: var(--color-filter);
   cursor: grab;
   touch-action: none;
 
@@ -223,13 +215,13 @@ span.chip-value {
   cursor: pointer;
 
   &:hover {
-    background: var(--chip-hover-bg);
-    color: var(--chip-text);
+    background: var(--color-hover);
+    color: var(--color-white);
   }
 
   &.selected {
-    background: var(--chip-value-bg);
-    color: var(--chip-text);
+    background: var(--color-filter);
+    color: var(--color-white);
   }
 
   &:focus-visible {

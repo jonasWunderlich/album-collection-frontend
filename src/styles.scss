@@ -25,10 +25,11 @@
   --color-control: #721ebc;
   --color-critical: #ff595e;
   --color-external: #ff8000;
+  --color-hover: #ff00bf; // everything clickable turns pink on hover
 
   --text-color-link: var(--color-filter);
   --text-color-link-external: var(--color-external);
-  --text-color-link-hover: #ff00bf;
+  --text-color-link-hover: var(--color-hover);
   --text-color-link-active: var(--color-critical);
   --color-highlight: #ffd700;
 
