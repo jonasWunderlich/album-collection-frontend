@@ -19,13 +19,13 @@
 
 :root {
   // Size
-  --chip-height: 28px;
+  --chip-height: 48px;
   --chip-padding: 10px; // left/right inside a box with text
-  --chip-gap: 4px; // between chips (and between the boxes of the sort chip)
-  --chip-font-size: 13px;
+  --chip-gap: 2px; // between chips (and between the boxes of the sort chip)
+  --chip-font-size: 14px;
   --chip-label-font-size: 14px;
   --chip-label-letter-spacing: 0.12em;
-  --chip-radius: 6px; // outer corners only, see "Rounding" below
+  --chip-radius: 16px; // outer corners only, see "Rounding" below
 }
 
 // Bigger boxes for fingers.
@@ -114,10 +114,14 @@
 
 .chip-label {
   padding: 0 14px;
-  background: var(--color-control);
   font-size: var(--chip-label-font-size);
   text-transform: uppercase;
   letter-spacing: var(--chip-label-letter-spacing);
+  font-family: "Michroma", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  background: none;
+  color: var(--color-control);
 }
 
 .chip-value {
