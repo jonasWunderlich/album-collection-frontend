@@ -70,41 +70,41 @@
       <app-info-decades [decades]="category.decades" />
 
       @if (genres().length) {
-        <app-info-tags label="Genres" [tags]="genres()" [limit]="10" />
+        <app-info-list label="Genres" [items]="genres()" filter="genre" />
       }
       @if (styles().length) {
-        <app-info-tags label="Styles" [tags]="styles()" [limit]="12" />
+        <app-info-list label="Styles" [items]="styles()" filter="style" />
       }
       @if (relatedStyles().length) {
-        <app-info-tags label="Related styles" [tags]="relatedStyles()" [limit]="12" />
+        <app-info-list label="Related styles" [items]="relatedStyles()" filter="style" />
       }
       @if (typicalStyles().length) {
-        <app-info-tags label="Typical here" [tags]="typicalStyles()" [limit]="10" />
+        <app-info-list label="Typical here" [items]="typicalStyles()" filter="style" />
       }
 
       @if (topArtists().length) {
-        <app-info-ranking label="Top artists" [items]="topArtists()" filter="albumArtist" />
+        <app-info-list label="Top artists" [items]="topArtists()" filter="albumArtist" />
       }
       @if (topLabels().length) {
-        <app-info-ranking label="Top labels" [items]="topLabels()" filter="publisher" />
+        <app-info-list label="Top labels" [items]="topLabels()" filter="publisher" />
       }
       @if (countries().length) {
-        <app-info-ranking label="Countries" [items]="countries()" filter="country" [limit]="8" />
+        <app-info-list label="Countries" [items]="countries()" filter="country" />
       }
       @if (cities().length) {
-        <app-info-ranking label="Cities" [items]="cities()" filter="city" [limit]="8" />
+        <app-info-list label="Cities" [items]="cities()" filter="city" />
       }
       @if (parentGenres().length) {
-        <app-info-ranking label="Part of" [items]="parentGenres()" [showCounts]="false" />
+        <app-info-list label="Part of" [items]="parentGenres()" [showCounts]="false" />
       }
       @if (subgenres().length) {
-        <app-info-ranking label="Subgenres" [items]="subgenres()" [showCounts]="false" [limit]="12" />
+        <app-info-list label="Subgenres" [items]="subgenres()" [showCounts]="false" />
       }
       @if (sceneArtists().length) {
-        <app-info-ranking label="Scene" [items]="sceneArtists()" filter="albumArtist" [showCounts]="false" />
+        <app-info-list label="Scene" [items]="sceneArtists()" filter="albumArtist" [showCounts]="false" />
       }
       @if (sceneLabels().length) {
-        <app-info-ranking label="Scene labels" [items]="sceneLabels()" filter="publisher" [showCounts]="false" />
+        <app-info-list label="Scene labels" [items]="sceneLabels()" filter="publisher" [showCounts]="false" />
       }
 
       @if (descriptions().length) {

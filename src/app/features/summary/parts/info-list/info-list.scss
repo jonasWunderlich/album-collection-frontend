@@ -2,22 +2,19 @@
   display: block;
 }
 
-.ranking {
+.list {
   margin: 0;
   line-height: 1.4;
 }
 
 .label {
+  margin-right: 4px;
   color: var(--text-color-muted);
-  font-family: "Michroma", sans-serif;
+  font-family: 'Michroma', sans-serif;
 }
 
 .muted {
   color: var(--text-color-muted);
-}
-
-.ranking > .muted:first-child {
-  margin-right: 4px;
 }
 
 // The comma sits in CSS so template formatting can't put a space in front of it

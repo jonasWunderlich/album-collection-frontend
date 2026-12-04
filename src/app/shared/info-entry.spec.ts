@@ -2,11 +2,11 @@ import {
   decadeBarsOf,
   descriptionTextsOf,
   featuredLinksOf,
+  genresAndStylesOf,
   imageUrlOf,
   plainText,
   rankingOf,
   taglineOf,
-  tagsOf,
   textBlocks,
   yearsOf,
 } from './info-entry';
@@ -121,21 +121,19 @@ describe('info-entry helpers', () => {
     expect(yearsOf('', null)).toBeUndefined();
   });
 
-  it('builds genre and style tags without duplicates and with decoded labels', () => {
+  it('lists genres and styles without duplicates and with decoded labels', () => {
     expect(
-      tagsOf({
+      genresAndStylesOf({
         genres: ['Rock', 'Folk, World, &amp; Country'],
         styles: ['rock', 'Shoegaze'],
       }),
-    ).toEqual([
-      { value: 'Rock', label: 'Rock', genre: true },
-      {
-        value: 'Folk, World, &amp; Country',
-        label: 'Folk, World, & Country',
-        genre: true,
-      },
-      { value: 'Shoegaze', label: 'Shoegaze', genre: false },
-    ]);
+    ).toEqual({
+      genres: [
+        { value: 'Rock', label: 'Rock' },
+        { value: 'Folk, World, &amp; Country', label: 'Folk, World, & Country' },
+      ],
+      styles: [{ value: 'Shoegaze', label: 'Shoegaze' }],
+    });
   });
 
   it('splits Wikipedia text into paragraphs and headings', () => {

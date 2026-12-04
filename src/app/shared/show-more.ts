@@ -18,6 +18,9 @@ export interface ShowMore<T> {
  */
 export const SHOW_MORE_SLACK = 2;
 
+/** How many names every list in the info boxes (genres, styles, top artists, …) shows before "+N mehr". */
+export const INFO_LIST_LIMIT = 7;
+
 /** The one "show the first few, rest on demand" logic for all lists in the info boxes. */
 export function showMore<T>(
   items: () => T[],

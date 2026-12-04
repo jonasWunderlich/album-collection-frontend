@@ -9,7 +9,6 @@ import {
   DescriptionText,
   RankedItem,
   rankingOf,
-  rankingTagsOf,
 } from '../../../shared/info-entry';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { InfoMap, MapArea } from '../../../ui/info-map/info-map';
@@ -17,8 +16,7 @@ import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { PeriodKey } from '../../filter/types';
-import { InfoRanking } from '../parts/info-ranking/info-ranking';
-import { InfoTags } from '../parts/info-tags/info-tags';
+import { InfoList } from '../parts/info-list/info-list';
 import { InfoYears } from '../parts/info-years/info-years';
 
 /** Placeholder names in the rankings that aren't worth a filter link. */
@@ -33,15 +31,7 @@ const SKIPPED_LABELS = ['Not On Label'];
  */
 @Component({
   selector: 'app-period-summary',
-  imports: [
-    DescriptionCarousel,
-    FilterLink,
-    InfoMap,
-    InfoRanking,
-    InfoTags,
-    InfoYears,
-    LoadingBar,
-  ],
+  imports: [DescriptionCarousel, FilterLink, InfoMap, InfoList, InfoYears, LoadingBar],
   templateUrl: './period-summary.html',
   styleUrls: ['../info-box/info-box.scss', './period-summary.scss'],
 })
@@ -92,11 +82,9 @@ export class PeriodSummary {
     return `${percent.toLocaleString('de-DE', { maximumFractionDigits: percent < 1 ? 2 : 1 })} %`;
   });
 
-  readonly genres = computed(() => rankingTagsOf(this.period()?.genres, true));
-  readonly styles = computed(() => rankingTagsOf(this.period()?.styles, false));
-  readonly typicalStyles = computed(() =>
-    rankingTagsOf(this.period()?.typicalStyles, false),
-  );
+  readonly genres = computed(() => rankingOf(this.period()?.genres));
+  readonly styles = computed(() => rankingOf(this.period()?.styles));
+  readonly typicalStyles = computed(() => rankingOf(this.period()?.typicalStyles));
 
   readonly topArtists = computed(() =>
     rankingOf(this.period()?.artists, SKIPPED_ARTISTS),
