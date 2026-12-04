@@ -165,13 +165,15 @@ span.chip-value:not([data-grip]) {
   }
 }
 
-// A value you can drag sideways (the whole box, dots and text).
+// A value you can drag (the whole box, dots and text). On touch screens the finger drags
+// it in every direction (the bar wraps into rows), so the page doesn't scroll from here.
 .chip-value[data-grip] {
   gap: 6px;
   padding-left: 8px;
   cursor: grab;
   user-select: none;
-  touch-action: pan-y;
+  -webkit-user-select: none;
+  touch-action: none;
 
   .dragging & {
     cursor: grabbing;

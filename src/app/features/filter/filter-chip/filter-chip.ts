@@ -34,13 +34,29 @@ function swallowNextClick(): void {
   setTimeout(() => document.removeEventListener('click', swallow, { capture: true }));
 }
 
+function contains(rect: DOMRect, point: { clientX: number; clientY: number }): boolean {
+  return (
+    point.clientX >= rect.left &&
+    point.clientX <= rect.right &&
+    point.clientY >= rect.top &&
+    point.clientY <= rect.bottom
+  );
+}
+
 interface Drag {
   key: string;
   pointerId: number;
   startX: number;
-  /** The item's layout position (offsetLeft) when the drag started. */
+  startY: number;
+  /** The item's layout position (offsetLeft/Top) when the drag started. */
   startLeft: number;
+  startTop: number;
+  /** Pointer offset from the start, kept to place the item again after a swap. */
+  dx: number;
+  dy: number;
   moved: boolean;
+  /** The item just swapped with; ignored until the pointer leaves it (no flip-flopping). */
+  blocked: string | null;
 }
 
 /**
@@ -48,7 +64,7 @@ interface Drag {
  * a red ✕ to remove it:
  * - content filters first (year/decade with its arrows, artist, label, genre, …), in the order
  *   of the URL. The first one drives the info box. With more than one, each value shows ⠿ and
- *   can be dragged sideways as a whole (or moved with ←/→); dropping it first hands it the
+ *   can be dragged as a whole, also across rows (or moved with ←/→); dropping it first hands it the
  *   info box.
  * - then the rating (label = type, number = value) and the yes/no filters; they always stay
  *   at the end and can't be dragged. A click on a yes/no filter flips it to "no …" (red).
@@ -151,8 +167,10 @@ export class FilterChip implements OnDestroy {
     this.filters.removeSegment(segment);
   }
 
-  // Reordering: drag a value (with its ⠿) sideways, or focus it and press ←/→.
-  // A drag only starts after a few pixels, so a plain click still opens e.g. the year picker.
+  // Reordering: drag a value (with its ⠿), or focus it and press ←/→. The bar wraps into
+  // several rows on small screens, so the value follows the pointer in both directions and
+  // takes the place of the filter it is dropped on. A drag only starts after a few pixels,
+  // so a plain click still opens e.g. the year picker.
 
   protected onPointerDown(event: PointerEvent): void {
     if (event.button !== 0 || this.drag) return;
@@ -162,8 +180,13 @@ export class FilterChip implements OnDestroy {
       key: item.dataset['sortKey']!,
       pointerId: event.pointerId,
       startX: event.clientX,
+      startY: event.clientY,
       startLeft: item.offsetLeft,
+      startTop: item.offsetTop,
+      dx: 0,
+      dy: 0,
       moved: false,
+      blocked: null,
     };
     for (const [type, listener] of this.listeners) {
       document.addEventListener(type, listener as EventListener);
@@ -175,26 +198,26 @@ export class FilterChip implements OnDestroy {
     if (!drag || event.pointerId !== drag.pointerId) return;
     const item = this.item(drag.key);
     if (!item) return;
-    const dx = event.clientX - drag.startX;
+    drag.dx = event.clientX - drag.startX;
+    drag.dy = event.clientY - drag.startY;
     if (!drag.moved) {
-      if (Math.abs(dx) < DRAG_THRESHOLD) return;
+      if (Math.hypot(drag.dx, drag.dy) < DRAG_THRESHOLD) return;
       drag.moved = true;
       item.classList.add('dragging');
       this.closeMenu();
     }
-    const shift = dx - (item.offsetLeft - drag.startLeft);
-    item.style.transform = `translateX(${shift}px)`;
+    this.follow(item, drag);
 
-    // Swap with a neighbour once the dragged item's middle passes the neighbour's middle.
-    const order = this.order();
-    const index = order.indexOf(drag.key);
-    const center = item.offsetLeft + shift + item.offsetWidth / 2;
-    const next = this.item(order[index + 1]);
-    const previous = this.item(order[index - 1]);
-    if (next && center > next.offsetLeft + next.offsetWidth / 2) {
-      this.move(drag.key, 1, dx);
-    } else if (previous && center < previous.offsetLeft + previous.offsetWidth / 2) {
-      this.move(drag.key, -1, dx);
+    // Take the place of the filter under the pointer.
+    const over = this.order().find(key => {
+      if (key === drag.key) return false;
+      const other = this.item(key);
+      return !!other && contains(other.getBoundingClientRect(), event);
+    });
+    if (drag.blocked && drag.blocked !== over) drag.blocked = null;
+    if (over && over !== drag.blocked) {
+      drag.blocked = over;
+      this.moveTo(drag.key, this.order().indexOf(over));
     }
   }
 
@@ -226,7 +249,8 @@ export class FilterChip implements OnDestroy {
     if (!item) return;
     event.preventDefault();
     const key = item.dataset['sortKey']!;
-    if (this.move(key, event.key === 'ArrowLeft' ? -1 : 1)) {
+    const index = this.order().indexOf(key) + (event.key === 'ArrowLeft' ? -1 : 1);
+    if (this.moveTo(key, index)) {
       this.commit();
       afterNextRender(() => this.item(key)?.querySelector<HTMLElement>('[data-grip]')?.focus(), {
         injector: this.injector,
@@ -234,34 +258,49 @@ export class FilterChip implements OnDestroy {
     }
   }
 
+  /** Keeps the dragged item under the pointer, wherever its slot is now. */
+  private follow(item: HTMLElement, drag: Drag): void {
+    const x = drag.dx - (item.offsetLeft - drag.startLeft);
+    const y = drag.dy - (item.offsetTop - drag.startTop);
+    item.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
   /**
-   * Moves a content filter one place left or right in the shown order. The neighbour slides
-   * over (FLIP); while dragging, the dragged item stays under the pointer (`dragX`).
+   * Moves a content filter to another place in the shown order. The filters in between slide
+   * to their new places (FLIP), also across rows.
    */
-  private move(key: string, direction: -1 | 1, dragX?: number): boolean {
+  private moveTo(key: string, target: number): boolean {
     const order = [...this.order()];
     const index = order.indexOf(key);
-    const target = index + direction;
-    if (index < 0 || target < 0 || target >= order.length) return false;
-    const neighbourKey = order[target];
-    const neighbourLeft = this.item(neighbourKey)?.offsetLeft;
-    [order[index], order[target]] = [order[target], order[index]];
+    if (index < 0 || target < 0 || target >= order.length || target === index) return false;
+    const before = new Map(
+      order
+        .filter(k => k !== key)
+        .map(k => {
+          const el = this.item(k);
+          return [k, el ? { left: el.offsetLeft, top: el.offsetTop } : undefined] as const;
+        }),
+    );
+    order.splice(index, 1);
+    order.splice(target, 0, key);
     this.order.set(order);
 
     afterNextRender(
       () => {
-        const neighbour = this.item(neighbourKey);
-        if (neighbour && neighbourLeft !== undefined) {
-          const from = neighbourLeft - neighbour.offsetLeft;
-          neighbour.animate?.(
-            [{ transform: `translateX(${from}px)` }, { transform: 'none' }],
-            { duration: 180, easing: 'ease-out' },
-          );
+        for (const [k, from] of before) {
+          const el = this.item(k);
+          if (!el || !from) continue;
+          const x = from.left - el.offsetLeft;
+          const y = from.top - el.offsetTop;
+          if (x || y) {
+            el.animate?.(
+              [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }],
+              { duration: 180, easing: 'ease-out' },
+            );
+          }
         }
         const item = this.item(key);
-        if (item && dragX !== undefined && this.drag) {
-          item.style.transform = `translateX(${dragX - (item.offsetLeft - this.drag.startLeft)}px)`;
-        }
+        if (item && this.drag?.key === key) this.follow(item, this.drag);
       },
       { injector: this.injector },
     );
