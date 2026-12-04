@@ -10,18 +10,19 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7" /></svg>
   </button>
 
-  @if (draggable()) {
-    <app-chip-grip [label]="label()" />
-  }
   <button
     type="button"
     class="chip-value period-value"
     [class.open]="open()"
+    [attr.data-grip]="draggable() ? '' : null"
     aria-haspopup="dialog"
     [attr.aria-expanded]="open()"
-    [attr.aria-label]="label() + '. Jahr oder Dekade wählen'"
+    [attr.aria-label]="label() + '. Jahr oder Dekade wählen' + (draggable() ? ', mit Pfeiltasten verschieben' : '')"
     (click)="toggle()"
   >
+    @if (draggable()) {
+      <app-chip-grip />
+    }
     {{ label() }}
   </button>
 

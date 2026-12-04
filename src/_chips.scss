@@ -6,7 +6,8 @@
 //   .chip-value    blue filter value                         2026, Hip Hop, Rating min, Tino
 //   .chip-control  purple control                            ← → ↓, the rating number
 //   .chip-remove   red ✕ that removes the filter
-//   .chip-grip     drag handle ⠿ in front of a value
+//
+// A value that can be dragged carries [data-grip] and shows the dots ⠿ (.chip-grip) inside.
 //
 // Add .open to a box while its menu is open, .no to a value that is negated ("no Tino").
 // Menus under a chip: .chip-menu with .chip-option entries (.selected = current).
@@ -51,7 +52,6 @@
 .chip-value,
 .chip-control,
 .chip-remove,
-.chip-grip,
 .chip-menu {
   border-radius: var(--chip-radius);
 }
@@ -70,8 +70,7 @@
 .chip-label,
 .chip-value,
 .chip-control,
-.chip-remove,
-.chip-grip {
+.chip-remove {
   display: flex;
   flex: none;
   align-items: center;
@@ -129,8 +128,8 @@
   }
 }
 
-// A value that only shows text (categories) is no button.
-span.chip-value {
+// A value that only shows text (a category while it can't be dragged) is no button.
+span.chip-value:not([data-grip]) {
   cursor: default;
 
   &:hover {
@@ -158,22 +157,28 @@ span.chip-value {
   }
 }
 
-.chip-grip {
-  min-width: 0;
-  padding: 0 0 0 8px;
-  background: var(--color-filter);
+// A value you can drag sideways (the whole box, dots and text).
+.chip-value[data-grip] {
+  gap: 6px;
+  padding-left: 8px;
   cursor: grab;
-  touch-action: none;
+  user-select: none;
+  touch-action: pan-y;
+
+  .dragging & {
+    cursor: grabbing;
+  }
+}
+
+// The dots ⠿ inside a draggable value.
+.chip-grip {
+  display: flex;
 
   svg {
     width: 8px;
     height: 12px;
     fill: currentColor;
     stroke: none;
-  }
-
-  .dragging & {
-    cursor: grabbing;
   }
 }
 

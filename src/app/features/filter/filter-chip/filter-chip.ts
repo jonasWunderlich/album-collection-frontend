@@ -21,6 +21,19 @@ import {
 } from '../rating-chip/rating-chip';
 import { FilterSegment, FlagKey, RatingFilterType } from '../types';
 
+/** Pixels the pointer has to move before a press on a value becomes a drag. */
+const DRAG_THRESHOLD = 5;
+
+/** The click after a drag must not open the year picker; dropped if no click follows. */
+function swallowNextClick(): void {
+  const swallow = (event: Event) => {
+    event.stopPropagation();
+    event.preventDefault();
+  };
+  document.addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => document.removeEventListener('click', swallow, { capture: true }));
+}
+
 interface Drag {
   key: string;
   pointerId: number;
@@ -34,8 +47,9 @@ interface Drag {
  * The filter bar: the purple "Filter" label, then every set filter as its own chip, each with
  * a red ✕ to remove it:
  * - content filters first (year/decade with its arrows, artist, label, genre, …), in the order
- *   of the URL. The first one drives the info box. With more than one, each shows a grip
- *   (⠿) to drag it sideways (or move it with ←/→); dropping it first hands it the info box.
+ *   of the URL. The first one drives the info box. With more than one, each value shows ⠿ and
+ *   can be dragged sideways as a whole (or moved with ←/→); dropping it first hands it the
+ *   info box.
  * - then the rating (label = type, number = value) and the yes/no filters; they always stay
  *   at the end and can't be dragged. A click on a yes/no filter flips it to "no …" (red).
  * The "Filter" label opens the menu: year/decade (while none is set), the rating types and the
@@ -137,14 +151,13 @@ export class FilterChip implements OnDestroy {
     this.filters.removeSegment(segment);
   }
 
-  // Reordering: drag a grip sideways, or focus it and press ←/→
+  // Reordering: drag a value (with its ⠿) sideways, or focus it and press ←/→.
+  // A drag only starts after a few pixels, so a plain click still opens e.g. the year picker.
 
   protected onPointerDown(event: PointerEvent): void {
     if (event.button !== 0 || this.drag) return;
     const item = this.itemOfGrip(event.target);
     if (!item) return;
-    event.preventDefault();
-    this.closeMenu();
     this.drag = {
       key: item.dataset['sortKey']!,
       pointerId: event.pointerId,
@@ -152,7 +165,6 @@ export class FilterChip implements OnDestroy {
       startLeft: item.offsetLeft,
       moved: false,
     };
-    item.classList.add('dragging');
     for (const [type, listener] of this.listeners) {
       document.addEventListener(type, listener as EventListener);
     }
@@ -163,8 +175,13 @@ export class FilterChip implements OnDestroy {
     if (!drag || event.pointerId !== drag.pointerId) return;
     const item = this.item(drag.key);
     if (!item) return;
-    drag.moved = true;
     const dx = event.clientX - drag.startX;
+    if (!drag.moved) {
+      if (Math.abs(dx) < DRAG_THRESHOLD) return;
+      drag.moved = true;
+      item.classList.add('dragging');
+      this.closeMenu();
+    }
     const shift = dx - (item.offsetLeft - drag.startLeft);
     item.style.transform = `translateX(${shift}px)`;
 
@@ -188,6 +205,8 @@ export class FilterChip implements OnDestroy {
       document.removeEventListener(type, listener as EventListener);
     }
     this.drag = null;
+    if (!drag.moved) return;
+    swallowNextClick();
     const item = this.item(drag.key);
     if (item) {
       item.classList.remove('dragging');

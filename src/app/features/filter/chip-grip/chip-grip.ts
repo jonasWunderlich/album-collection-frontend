@@ -1,8 +1,8 @@
-import { Component, input } from '@angular/core';
+import { Component } from '@angular/core';
 
 /**
- * The drag handle (⠿) in front of a reorderable filter. It only marks the spot; the filter bar
- * does the dragging (pointer) and the moving with ←/→ keys for every element with `data-grip`.
+ * The grip dots (⠿) inside a value that can be dragged. Only the look: the value itself
+ * carries `data-grip`, and the filter bar drags it (pointer) or moves it (←/→ keys).
  */
 @Component({
   selector: 'app-chip-grip',
@@ -16,16 +16,6 @@ import { Component, input } from '@angular/core';
       <circle cx="6" cy="10" r="1.2" />
     </svg>
   `,
-  host: {
-    class: 'chip-grip',
-    'data-grip': '',
-    role: 'button',
-    tabindex: '0',
-    '[attr.aria-label]': 'label() + " verschieben (Pfeiltasten links/rechts)"',
-    '[title]': '"Ziehen, um die Reihenfolge zu ändern"',
-  },
+  host: { class: 'chip-grip', 'aria-hidden': 'true' },
 })
-export class ChipGrip {
-  /** What is moved, for screen readers. */
-  readonly label = input.required<string>();
-}
+export class ChipGrip {}

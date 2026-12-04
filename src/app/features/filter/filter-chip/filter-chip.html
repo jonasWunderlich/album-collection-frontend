@@ -25,10 +25,19 @@
         <app-period-chip [draggable]="draggable()" />
       } @else {
         <div class="chip">
-          @if (draggable()) {
-            <app-chip-grip [label]="segment.title" />
-          }
-          <span class="chip-value filter-segment-label" [title]="segment.title"><span class="cut">{{ segment.label }}</span></span>
+          <span
+            class="chip-value filter-segment-label"
+            [title]="segment.title"
+            [attr.data-grip]="draggable() ? '' : null"
+            [attr.tabindex]="draggable() ? 0 : null"
+            [attr.role]="draggable() ? 'button' : null"
+            [attr.aria-label]="draggable() ? segment.title + ', mit Pfeiltasten verschieben' : null"
+          >
+            @if (draggable()) {
+              <app-chip-grip />
+            }
+            <span class="cut">{{ segment.label }}</span>
+          </span>
           <button
             type="button"
             class="chip-remove filter-segment-remove"
