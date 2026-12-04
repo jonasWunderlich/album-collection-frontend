@@ -5,13 +5,12 @@ import { WorldService } from '../../../api';
 import { readCookie, writeCookie } from '../../../shared/cookie';
 import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
 import { World } from '../../../shared/entry-types';
-import { rankingOf, rankingTagsOf, taglineOf } from '../../../shared/info-entry';
+import { rankingOf, taglineOf } from '../../../shared/info-entry';
 import { InfoMap, MapArea, MapMarker } from '../../../ui/info-map/info-map';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { InfoDecades } from '../parts/info-decades/info-decades';
-import { InfoRanking } from '../parts/info-ranking/info-ranking';
-import { InfoTags } from '../parts/info-tags/info-tags';
+import { InfoList } from '../parts/info-list/info-list';
 
 type Projection = 'globe' | 'mercator';
 
@@ -34,7 +33,7 @@ function storeProjection(projection: Projection): void {
  */
 @Component({
   selector: 'app-world-summary',
-  imports: [InfoDecades, InfoMap, InfoRanking, InfoTags, LoadingBar],
+  imports: [InfoDecades, InfoMap, InfoList, LoadingBar],
   templateUrl: './world-summary.html',
   styleUrls: ['../info-box/info-box.scss', './world-summary.scss'],
 })
@@ -65,8 +64,8 @@ export class WorldSummary {
     return firstYear && lastYear ? `${firstYear}–${lastYear}` : undefined;
   });
 
-  readonly genres = computed(() => rankingTagsOf(this.world()?.genres, true));
-  readonly styles = computed(() => rankingTagsOf(this.world()?.styles, false));
+  readonly genres = computed(() => rankingOf(this.world()?.genres));
+  readonly styles = computed(() => rankingOf(this.world()?.styles));
   readonly topArtists = computed(() =>
     rankingOf(this.world()?.artists, ['Various', 'Various Artists']),
   );

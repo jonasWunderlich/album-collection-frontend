@@ -213,32 +213,6 @@ export function decodeEntities(text: string): string {
   );
 }
 
-/** Genre and style pills, capped so labels with dozens of styles don't flood the box. */
-export interface Tag {
-  /** Filter value as stored in the data. */
-  value: string;
-  label: string;
-  genre: boolean;
-}
-
-export function tagsOf(entry: Entry | undefined): Tag[] {
-  if (!entry) return [];
-  const list = (field: string) =>
-    (Array.isArray(entry[field]) ? (entry[field] as unknown[]) : [])
-      .map(str)
-      .filter((value): value is string => !!value);
-  const seen = new Set<string>();
-  return [
-    ...list('genres').map(value => ({ value, genre: true })),
-    ...list('styles').map(value => ({ value, genre: false })),
-  ]
-    .map(tag => ({ ...tag, label: decodeEntities(tag.value) }))
-    .filter(tag => {
-      const key = tag.label.toLowerCase();
-      return !seen.has(key) && !!seen.add(key);
-    });
-}
-
 /** One line of a ranking (top artists, labels, cities, …): filter value, display name and album count. */
 export interface RankedItem {
   value: string;
@@ -272,9 +246,27 @@ export function rankingOf(list: unknown, skip: string[] = []): RankedItem[] {
     });
 }
 
-/** Genre or style pills out of a ranking list ({ name, albums, share }). */
-export function rankingTagsOf(list: unknown, genre: boolean): Tag[] {
-  return rankingOf(list).map(({ value, label }) => ({ value, label, genre }));
+/**
+ * An artist's or label's genres and styles as two lists for the info box. A style that is
+ * also a genre ("Rock" / "rock") only shows up once, as genre.
+ */
+export function genresAndStylesOf(entry: Entry | undefined): {
+  genres: RankedItem[];
+  styles: RankedItem[];
+} {
+  const seen = new Set<string>();
+  // The filter value stays as stored in the data, only the label is decoded
+  const list = (field: string): RankedItem[] =>
+    (Array.isArray(entry?.[field]) ? (entry[field] as unknown[]) : [])
+      .map(str)
+      .filter((value): value is string => !!value)
+      .map(value => ({ value, label: decodeEntities(value) }))
+      .filter(item => {
+        const key = item.label.toLowerCase();
+        return !seen.has(key) && !!seen.add(key);
+      });
+  const genres = list('genres');
+  return { genres, styles: list('styles') };
 }
 
 /** One bar of the albums-per-decade chart. */

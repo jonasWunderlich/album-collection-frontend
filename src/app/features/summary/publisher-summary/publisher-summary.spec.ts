@@ -87,20 +87,19 @@ describe('PublisherSummary', () => {
     expect(link.href).toBe('https://www.discogs.com/label/46150');
   });
 
-  it('shows the first five sublabels and the rest behind +N mehr', async () => {
+  it('shows the first seven sublabels and the rest behind +N mehr', async () => {
     fixture.componentRef.setInput('name', 'X');
     TestBed.tick();
-    const sublabels = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'];
+    const sublabels = Array.from({ length: 12 }, (_, i) => `A${i + 1}`);
     http.expectOne(r => r.url === '/publisher').flush({ name: 'X', sublabels });
     await settle();
 
     const el = fixture.nativeElement as HTMLElement;
     const shown = () =>
-      [...el.querySelectorAll('app-info-ranking a')].map(a => a.textContent?.trim());
-    const toggle = () =>
-      el.querySelector('app-info-ranking .toggle') as HTMLButtonElement;
-    expect(shown()).toEqual(['A1', 'A2', 'A3', 'A4', 'A5']);
-    expect(toggle().textContent?.trim()).toBe('+3 mehr');
+      [...el.querySelectorAll('app-info-list a')].map(a => a.textContent?.trim());
+    const toggle = () => el.querySelector('app-info-list .toggle') as HTMLButtonElement;
+    expect(shown()).toEqual(sublabels.slice(0, 7));
+    expect(toggle().textContent?.trim()).toBe('+5 mehr');
 
     toggle().click();
     TestBed.tick();
@@ -109,7 +108,7 @@ describe('PublisherSummary', () => {
 
     toggle().click();
     TestBed.tick();
-    expect(shown().length).toBe(5);
+    expect(shown().length).toBe(7);
   });
 
   it('asks by discogsId when one is given', () => {

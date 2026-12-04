@@ -3,16 +3,14 @@ import { Album } from '../../../api';
 import { AlbumFilterService } from '../album-filter-service';
 import { AlbumMetaService } from '../album-meta-service';
 import { FilterChip } from '../filter-chip/filter-chip';
-import { PeriodChip } from '../period-chip/period-chip';
-import { RatingChip } from '../rating-chip/rating-chip';
 import { SearchSuggestion, searchSuggestions } from '../search-suggestions';
 import { SortChip } from '../sort-chip/sort-chip';
 import { SortOptions } from '../types';
 
-/** The row above the wall: sorting, rating, year/decade, filters and search. */
+/** The row above the wall: sorting, the filter bar and search. */
 @Component({
   selector: 'app-controls-row',
-  imports: [SortChip, RatingChip, PeriodChip, FilterChip],
+  imports: [SortChip, FilterChip],
   templateUrl: './controls-row.html',
   styleUrl: './controls-row.scss',
 })

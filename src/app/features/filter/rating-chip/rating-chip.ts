@@ -13,6 +13,10 @@ export const RATING_TYPE_ITEMS: RatingTypeItem[] = [
   { value: 'equals', label: 'Rating equals' },
 ];
 
+export function ratingTypeLabel(type: RatingFilterType | null): string {
+  return RATING_TYPE_ITEMS.find(t => t.value === type)?.label ?? 'Rating';
+}
+
 /** Value used when a rating filter is switched on and no value is set yet. */
 export const DEFAULT_RATING_VALUE = 7;
 
@@ -20,8 +24,8 @@ export const DEFAULT_RATING_VALUE = 7;
 export const RATING_VALUES = Array.from({ length: 11 }, (_, i) => i);
 
 /**
- * Split chip for the rating filter: the left side picks the filter type
- * (min / max / equals), the right side picks the value 0–10.
+ * The rating filter in the filter bar, shown once a rating is set (from the "Filter" menu):
+ * the label picks the type (min / max / equals), the number opens the values 0–10, ✕ removes it.
  */
 @Component({
   selector: 'app-rating-chip',
@@ -54,9 +58,7 @@ export class RatingChip {
   readonly type = computed(() => this.filter()?.type ?? null);
   readonly value = computed(() => this.filter()?.value ?? null);
 
-  readonly label = computed(
-    () => RATING_TYPE_ITEMS.find(t => t.value === this.type())?.label ?? 'Rating',
-  );
+  readonly label = computed(() => ratingTypeLabel(this.type()));
 
   valueTitle(value: number): string {
     return value === 0 ? 'ohne Rating' : `Rating ${value}`;
@@ -76,9 +78,10 @@ export class RatingChip {
     this.openMenu.set(null);
   }
 
+  /** ✕: removes the rating filter. */
   clear(): void {
-    this.albumFilterService.clearRatingFilter();
     this.openMenu.set(null);
+    this.albumFilterService.clearRatingFilter();
   }
 
   protected onDocumentClick(event: MouseEvent): void {

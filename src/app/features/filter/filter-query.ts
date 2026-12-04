@@ -1,7 +1,7 @@
 import { Params } from '@angular/router';
 import { categoryDefinition, flagDefinition } from './filter-definitions';
 import { BEHAVIOR_SORTING, behaviorResets, FilterBehavior } from './link-behavior';
-import { AlbumFilter, FilterSegment, SortOptions } from './types';
+import { AlbumFilter, FilterSegment, PeriodKey, SortOptions } from './types';
 
 /*
  * Pure functions between the URL query params and the filter state.
@@ -65,18 +65,42 @@ export function parseFilter(params: Params): AlbumFilter {
   };
 }
 
+const PERIOD_KEYS = new Set(['releaseYear', 'decade']);
+
+/** Whether the key is a content filter: year/decade or a category. These can be reordered. */
+export function isContentKey(key: string): boolean {
+  return PERIOD_KEYS.has(key) || !!categoryDefinition(key);
+}
+
 /**
- * The parts of the filter chip: categories and flags in the order they were added,
- * except that the first category (the one with the info box) always comes first.
+ * The parts of the filter bar: first the content filters (year/decade and categories) in URL
+ * order, the first of them primary (it owns the info box), then the flags in URL order.
  */
 export function parseSegments(params: Params): FilterSegment[] {
-  const segments: FilterSegment[] = [];
+  const content: FilterSegment[] = [];
+  const flags: FilterSegment[] = [];
   for (const key of Object.keys(params)) {
+    if (PERIOD_KEYS.has(key)) {
+      const value = toNumber(params[key]);
+      if (value !== undefined) {
+        const label = key === 'decade' ? `${value}s` : String(value);
+        content.push({
+          kind: 'period',
+          key: key as PeriodKey,
+          label,
+          title: key === 'decade' ? `Dekade: ${label}` : `Jahr: ${label}`,
+          primary: false,
+          negated: false,
+          negatable: false,
+        });
+      }
+      continue;
+    }
     const category = categoryDefinition(key);
     if (category) {
       const value = text(params[key]);
       if (value !== undefined) {
-        segments.push({
+        content.push({
           kind: 'category',
           key: category.key,
           label: value,
@@ -93,7 +117,7 @@ export function parseSegments(params: Params): FilterSegment[] {
       const value = toBoolean(params[key]);
       if (value !== undefined) {
         const label = value ? flag.label : `no ${flag.label}`;
-        segments.push({
+        flags.push({
           kind: 'flag',
           key: flag.key,
           label,
@@ -105,12 +129,23 @@ export function parseSegments(params: Params): FilterSegment[] {
       }
     }
   }
-  const primaryIndex = segments.findIndex(s => s.kind === 'category');
-  if (primaryIndex >= 0) {
-    const [primary] = segments.splice(primaryIndex, 1);
-    segments.unshift({ ...primary, primary: true });
+  if (content.length > 0) content[0] = { ...content[0], primary: true };
+  return [...content, ...flags];
+}
+
+/**
+ * The params with the content filters in the given order (keys not named keep their order
+ * after them). The first content filter owns the info box.
+ */
+export function reorderContent(current: Params, order: string[]): Params {
+  const result: Params = {};
+  for (const key of order) {
+    if (key in current) result[key] = current[key];
   }
-  return segments;
+  for (const [key, value] of Object.entries(current)) {
+    if (!(key in result)) result[key] = value;
+  }
+  return result;
 }
 
 /** Drops unset values, so they disappear from the URL. */
@@ -148,19 +183,6 @@ function periodInPlace(current: Params, params: Partial<AlbumFilter>): Params {
   return Object.fromEntries(
     Object.entries(current).map(([key, value]) => [key === other ? next : key, value]),
   );
-}
-
-/**
- * Whether the year or decade was set before any category filter, so its info box shows
- * (the URL keeps the order in which filters were added).
- */
-export function isPeriodFirst(params: Params): boolean {
-  for (const key of Object.keys(params)) {
-    if (params[key] === undefined || params[key] === null || params[key] === '') continue;
-    if (key === 'releaseYear' || key === 'decade') return true;
-    if (categoryDefinition(key)) return false;
-  }
-  return false;
 }
 
 /**

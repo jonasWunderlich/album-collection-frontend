@@ -71,22 +71,22 @@
     <div class="lists">
       <app-info-decades [decades]="totals()?.decades" />
       @if (genres().length) {
-        <app-info-tags label="Genres" [tags]="genres()" [limit]="12" />
+        <app-info-list label="Genres" [items]="genres()" filter="genre" />
       }
       @if (styles().length) {
-        <app-info-tags label="Styles" [tags]="styles()" [limit]="15" />
+        <app-info-list label="Styles" [items]="styles()" filter="style" />
       }
       @if (topArtists().length) {
-        <app-info-ranking label="Top artists" [items]="topArtists()" filter="albumArtist" />
+        <app-info-list label="Top artists" [items]="topArtists()" filter="albumArtist" />
       }
       @if (topLabels().length) {
-        <app-info-ranking label="Top labels" [items]="topLabels()" filter="publisher" />
+        <app-info-list label="Top labels" [items]="topLabels()" filter="publisher" />
       }
       @if (topCountries().length) {
-        <app-info-ranking label="Countries" [items]="topCountries()" filter="country" />
+        <app-info-list label="Countries" [items]="topCountries()" filter="country" />
       }
       @if (topCities().length) {
-        <app-info-ranking label="Cities" [items]="topCities()" filter="city" />
+        <app-info-list label="Cities" [items]="topCities()" filter="city" />
       }
     </div>
   </section>

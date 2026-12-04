@@ -1,7 +1,20 @@
-<div class="sort-chip" [class.open]="open()">
+<div class="sort-chip">
   <button
     type="button"
-    class="sort-title"
+    class="chip-label"
+    [class.open]="open()"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="open()"
+    aria-label="Sortieroption wählen"
+    (click)="toggleMenu()"
+  >
+    Sort
+  </button>
+
+  <button
+    type="button"
+    class="chip-value sort-title"
+    [class.open]="open()"
     aria-haspopup="listbox"
     [attr.aria-expanded]="open()"
     [attr.aria-label]="'Sortierung: ' + label() + '. Sortieroption wählen'"
@@ -12,7 +25,7 @@
 
   <button
     type="button"
-    class="sort-direction"
+    class="chip-control sort-direction"
     [attr.aria-label]="'Sortierrichtung: ' + directionLabel() + '. Richtung umkehren'"
     [title]="directionLabel()"
     (click)="toggleDirection()"
@@ -24,13 +37,13 @@
 </div>
 
 @if (open()) {
-  <ul class="sort-menu" role="listbox" [attr.aria-label]="'Sortieren nach'">
+  <ul class="chip-menu" role="listbox" [attr.aria-label]="'Sortieren nach'">
     @for (option of options(); track option.value) {
       <li>
         <button
           type="button"
           role="option"
-          class="sort-option"
+          class="chip-option sort-option"
           [class.selected]="option.value === sortBy()"
           [attr.aria-selected]="option.value === sortBy()"
           (click)="select(option.value)"

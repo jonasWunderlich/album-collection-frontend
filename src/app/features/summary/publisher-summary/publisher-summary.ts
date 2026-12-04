@@ -6,10 +6,10 @@ import { lookupParams, Publisher } from '../../../shared/entry-types';
 import {
   descriptionTextsOf,
   featuredLinksOf,
+  genresAndStylesOf,
   imageUrlOf,
   namesOf,
   taglineOf,
-  tagsOf,
   yearsOf,
 } from '../../../shared/info-entry';
 import { COMPACT_QUERY, mediaQuery } from '../../../shared/media-query';
@@ -17,8 +17,7 @@ import { DescriptionCarousel } from '../../../ui/description-carousel/descriptio
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { InfoLinks } from '../parts/info-links/info-links';
-import { InfoRanking } from '../parts/info-ranking/info-ranking';
-import { InfoTags } from '../parts/info-tags/info-tags';
+import { InfoList } from '../parts/info-list/info-list';
 import { PlaceMap } from '../parts/place-map/place-map';
 
 /**
@@ -28,15 +27,7 @@ import { PlaceMap } from '../parts/place-map/place-map';
  */
 @Component({
   selector: 'app-publisher-summary',
-  imports: [
-    FilterLink,
-    DescriptionCarousel,
-    InfoTags,
-    InfoRanking,
-    PlaceMap,
-    LoadingBar,
-    InfoLinks,
-  ],
+  imports: [FilterLink, DescriptionCarousel, InfoList, PlaceMap, LoadingBar, InfoLinks],
   templateUrl: './publisher-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -46,7 +37,7 @@ export class PublisherSummary {
   readonly name = input<string>();
   readonly discogsId = input<string | number>();
 
-  /** Narrow screens: fewer links and tags before "+N mehr", shorter text preview. */
+  /** Narrow screens: fewer links before "+N mehr", shorter text preview. */
   readonly compact = mediaQuery(COMPACT_QUERY);
 
   /** Idle without name and discogsId; an unknown label ends in an error (404). */
@@ -91,7 +82,9 @@ export class PublisherSummary {
 
   readonly links = computed(() => featuredLinksOf(this.publisher(), 'label'));
 
-  readonly tags = computed(() => tagsOf(this.publisher()));
+  private readonly genresAndStyles = computed(() => genresAndStylesOf(this.publisher()));
+  readonly genres = computed(() => this.genresAndStyles().genres);
+  readonly styles = computed(() => this.genresAndStyles().styles);
 
   readonly sublabels = computed(() =>
     namesOf(this.publisher()?.sublabels).map(name => ({ value: name, label: name })),

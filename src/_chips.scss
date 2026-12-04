@@ -1,0 +1,253 @@
+// Chips of the controls row: sort chip and filter bar.
+//
+// A chip is a row of flat boxes. Each box has exactly one class that says what it is:
+//
+//   .chip-label    purple caption that opens a menu          SORT, FILTER
+//   .chip-value    blue filter value                         2026, Hip Hop, Rating min, Tino
+//   .chip-control  purple control                            ← → ↓, the rating number
+//   .chip-remove   red ✕ that removes the filter
+//
+// A value that can be dragged carries [data-grip] and shows the dots ⠿ (.chip-grip) inside.
+//
+// Add .open to a box while its menu is open, .no to a value that is negated ("no Tino").
+// Menus under a chip: .chip-menu with .chip-option entries (.selected = current).
+//
+// To change the look, start with the settings right below. The colors are the central
+// color roles from styles.scss (--color-filter, --color-control, --color-critical, --color-hover).
+
+// ─── Settings ──────────────────────────────────────────────────────────────
+
+:root {
+  // Size
+  --chip-height: 48px;
+  --chip-padding: 10px; // left/right inside a box with text
+  --chip-gap: 2px; // between chips (and between the boxes of the sort chip)
+  --chip-font-size: 14px;
+  --chip-label-font-size: 14px;
+  --chip-label-letter-spacing: 0.12em;
+  --chip-radius: 16px; // outer corners only, see "Rounding" below
+}
+
+// Bigger boxes for fingers.
+@media (pointer: coarse) {
+  :root {
+    --chip-height: 36px;
+  }
+}
+
+// ─── Chip: boxes side by side, no gap ──────────────────────────────────────
+
+.chip {
+  display: inline-flex;
+  flex: none;
+}
+
+// ─── Rounding ──────────────────────────────────────────────────────────────
+// One radius for everything that borders on white space: a chip rounds as a whole (its
+// boxes are clipped, so the corners between them stay square), a box on its own (SORT,
+// FILTER, the sort value and arrow) rounds itself. Menus and the search field use it too.
+
+.chip,
+.chip-label,
+.chip-value,
+.chip-control,
+.chip-remove,
+.chip-menu {
+  border-radius: var(--chip-radius);
+}
+
+.chip {
+  overflow: hidden;
+
+  > * {
+    border-radius: 0;
+  }
+}
+
+// ─── Boxes ─────────────────────────────────────────────────────────────────
+
+// What all boxes share.
+.chip-label,
+.chip-value,
+.chip-control,
+.chip-remove {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--chip-height);
+  min-width: var(--chip-height);
+  margin: 0;
+  padding: 0 var(--chip-padding);
+  border: 0;
+  color: var(--color-white);
+  font: inherit;
+  font-size: var(--chip-font-size);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.25s;
+
+  &:hover:not(:disabled),
+  &.open {
+    background: var(--color-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text-color-dark);
+    outline-offset: -3px;
+  }
+
+  // Icons (arrows, ✕, grip dots)
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.chip-label {
+  padding: 0 14px;
+  font-size: var(--chip-label-font-size);
+  text-transform: uppercase;
+  letter-spacing: var(--chip-label-letter-spacing);
+  font-family: "Michroma", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  background: none;
+  color: var(--color-control);
+}
+
+.chip-value {
+  background: var(--color-filter);
+
+  &.no {
+    background: var(--color-critical);
+  }
+}
+
+// A value that only shows text (a category while it can't be dragged) is no button.
+span.chip-value:not([data-grip]) {
+  cursor: default;
+
+  &:hover {
+    background: var(--color-filter);
+  }
+}
+
+.chip-control {
+  background: var(--color-control);
+
+  &:disabled {
+    color: rgba(255, 255, 255, 0.45);
+    cursor: default;
+  }
+}
+
+.chip-remove {
+  padding: 0;
+  background: var(--color-critical);
+
+  svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+  }
+}
+
+// A value you can drag sideways (the whole box, dots and text).
+.chip-value[data-grip] {
+  gap: 6px;
+  padding-left: 8px;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+
+  .dragging & {
+    cursor: grabbing;
+  }
+}
+
+// The dots ⠿ inside a draggable value.
+.chip-grip {
+  display: flex;
+
+  svg {
+    width: 8px;
+    height: 12px;
+    fill: currentColor;
+    stroke: none;
+  }
+}
+
+// ─── Menus ─────────────────────────────────────────────────────────────────
+
+.chip-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 100;
+  box-sizing: border-box;
+  min-width: 140px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--color-white);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  animation: chip-menu-in 0.2s ease-out;
+}
+
+// Groups in one menu, divided by a line.
+.chip-menu-group + .chip-menu-group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.chip-option {
+  display: block;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-color-dark);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-hover);
+    color: var(--color-white);
+  }
+
+  &.selected {
+    background: var(--color-filter);
+    color: var(--color-white);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text-color-dark);
+    outline-offset: -3px;
+  }
+}
+
+@keyframes chip-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-menu {
+    animation-duration: 1ms;
+  }
+}

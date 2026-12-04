@@ -1,4 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
+@use 'chips';
 /* https://colorkit.co/palette/ff595e-ffca3a-8ac926-1982c4-6a4c93/ */
 
 :root {
@@ -12,10 +13,24 @@
   --text-color-light: #f5f5f5;
 
   --text-color-muted: rgba(0, 0, 0, 0.4);
-  --text-color-link: #009eff;
-  --text-color-link-external: #ff8000;
-  --text-color-link-hover: #ff00bf;
-  --text-color-link-active: #ff595e;
+
+  /*
+   * Four color roles:
+   * - filter:   filters and filter links (set, add, change a filter)
+   * - control:  interactions that don't touch the filters (weiterlesen, +N mehr, arrows, labels)
+   * - critical: removing something, "no …"
+   * - external: links that leave the app
+   */
+  --color-filter: #009eff;
+  --color-control: #3a5b99;
+  --color-critical: #ff595e;
+  --color-external: #ff8000;
+  --color-hover: #ff00bf; // everything clickable turns pink on hover
+
+  --text-color-link: var(--color-filter);
+  --text-color-link-external: var(--color-external);
+  --text-color-link-hover: var(--color-hover);
+  --text-color-link-active: var(--color-critical);
   --color-highlight: #ffd700;
 
   --text-artist-legacy: #ffffff;
@@ -50,7 +65,6 @@ a.link-external {
   color: var(--text-color-link-external);
 }
 
-.link-btn,
 a {
   color: var(--text-color-link);
   background: none;
@@ -64,6 +78,30 @@ a {
 
   &.active {
     color: var(--text-color-link-active);
+  }
+}
+
+// Internal controls (weiterlesen, +N mehr, …): purple, in brackets like "[ weiterlesen ]".
+.link-btn {
+  color: var(--color-control);
+  background: none;
+  transition: color 0.3s;
+
+  &:hover {
+    color: var(--text-color-link-hover);
+  }
+}
+
+.control-link {
+  font-size: 11px;
+  font-weight: 500;
+
+  &::before {
+    content: '[ ';
+  }
+
+  &::after {
+    content: ' ]';
   }
 }
 

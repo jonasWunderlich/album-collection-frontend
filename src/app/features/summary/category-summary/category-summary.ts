@@ -16,7 +16,6 @@ import {
   featuredLinksOf,
   imageUrlOf,
   rankingOf,
-  rankingTagsOf,
   taglineOf,
   yearsOf,
 } from '../../../shared/info-entry';
@@ -26,8 +25,7 @@ import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { InfoDecades } from '../parts/info-decades/info-decades';
 import { InfoLinks } from '../parts/info-links/info-links';
-import { InfoRanking } from '../parts/info-ranking/info-ranking';
-import { InfoTags } from '../parts/info-tags/info-tags';
+import { InfoList } from '../parts/info-list/info-list';
 
 /** What GET /genre, /style, /city and /country look an entry up by (all exact, case-insensitive). */
 export interface CategoryQuery {
@@ -86,15 +84,7 @@ const SKIPPED_LABELS = ['Not On Label'];
  */
 @Component({
   selector: 'app-category-summary',
-  imports: [
-    DescriptionCarousel,
-    InfoDecades,
-    InfoLinks,
-    InfoMap,
-    InfoRanking,
-    InfoTags,
-    LoadingBar,
-  ],
+  imports: [DescriptionCarousel, InfoDecades, InfoLinks, InfoMap, InfoList, LoadingBar],
   templateUrl: './category-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -181,14 +171,10 @@ export class CategorySummary {
 
   readonly descriptions = computed(() => descriptionTextsOf(this.category()));
 
-  readonly genres = computed(() => rankingTagsOf(this.category()?.genres, true));
-  readonly styles = computed(() => rankingTagsOf(this.category()?.styles, false));
-  readonly relatedStyles = computed(() =>
-    rankingTagsOf(this.category()?.relatedStyles, false),
-  );
-  readonly typicalStyles = computed(() =>
-    rankingTagsOf(this.category()?.typicalStyles, false),
-  );
+  readonly genres = computed(() => rankingOf(this.category()?.genres));
+  readonly styles = computed(() => rankingOf(this.category()?.styles));
+  readonly relatedStyles = computed(() => rankingOf(this.category()?.relatedStyles));
+  readonly typicalStyles = computed(() => rankingOf(this.category()?.typicalStyles));
 
   readonly parentGenres = computed(() => rankingOf(this.category()?.parentGenres));
   readonly subgenres = computed(() => rankingOf(this.category()?.subgenres));

@@ -1,8 +1,9 @@
 import { computed, inject, Service } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Params, Router } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { CURRENT_DECADE, CURRENT_YEAR } from '../../shared/dates';
-import { isPeriodFirst, parseFilter, parseSegments, targetParams } from './filter-query';
+import { parseFilter, parseSegments, reorderContent, targetParams } from './filter-query';
 import { FilterBehavior, LINK_BEHAVIOR, LinkContext } from './link-behavior';
 import { SearchSuggestion } from './search-suggestions';
 import {
@@ -46,21 +47,35 @@ export class AlbumFilterService {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  /** The raw query params, in URL order. */
-  readonly params = toSignal(this.route.queryParams, {
-    initialValue: this.route.snapshot.queryParams,
-  });
+  /**
+   * The raw query params, in URL order. Read from the URL after every navigation, because
+   * `ActivatedRoute.queryParams` skips a change that only reorders the params (and the order
+   * decides which filter owns the info box).
+   */
+  readonly params = toSignal(
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd),
+      map(() => this.urlParams()),
+    ),
+    { initialValue: this.urlParams() },
+  );
 
   /** All filters, typed. */
   readonly filter = computed(() => parseFilter(this.params()));
 
-  /** Category and flag filters as shown in the filter chip, the primary category first. */
+  /** All filter segments as the filter bar shows them: content filters first, then flags. */
   readonly segments = computed<FilterSegment[]>(() => parseSegments(this.params()));
 
-  /** The first category filter; the info box above the wall shows it. */
+  /** Year/decade and categories in their order; the first one owns the info box. */
+  readonly contentSegments = computed(() => this.segments().filter(s => s.kind !== 'flag'));
+
+  /** Yes/no filters; they always sit at the end of the bar. */
+  readonly flagSegments = computed(() => this.segments().filter(s => s.kind === 'flag'));
+
+  /** The first content filter when it is a category; the info box above the wall shows it. */
   readonly primaryCategory = computed(() => {
-    const first = this.segments()[0];
-    return first?.primary
+    const first = this.contentSegments()[0];
+    return first?.kind === 'category'
       ? { key: first.key as CategoryKey, value: first.label }
       : undefined;
   });
@@ -74,11 +89,11 @@ export class AlbumFilterService {
   });
 
   /**
-   * The year or decade when it was set before any category, otherwise undefined. Like the
-   * first category it owns the info box; filters added later only narrow the wall.
+   * The year or decade when it is the first content filter, otherwise undefined. Like the
+   * first category it owns the info box; the filters after it only narrow the wall.
    */
   readonly primaryPeriod = computed(() =>
-    isPeriodFirst(this.params()) ? this.period() : undefined,
+    this.contentSegments()[0]?.kind === 'period' ? this.period() : undefined,
   );
 
   readonly previousPeriod = computed(() => {
@@ -106,11 +121,11 @@ export class AlbumFilterService {
 
   /** Any filter besides sorting and search. */
   readonly hasFilters = computed(
-    () => this.segments().length > 0 || !!this.period() || this.hasRatingFilter(),
+    () => this.segments().length > 0 || this.hasRatingFilter(),
   );
 
   /** The whole collection ("Complete"): no category, flag or period. Shows the world map. */
-  readonly isComplete = computed(() => this.segments().length === 0 && !this.period());
+  readonly isComplete = computed(() => this.segments().length === 0);
 
   // Links
 
@@ -146,7 +161,12 @@ export class AlbumFilterService {
     return this.navigate(this.targetParams(behavior, params), options.replaceUrl);
   }
 
-  // Filter chip
+  // Filter bar
+
+  /** Puts the content filters (year/decade, categories) in this order; the first one leads. */
+  reorderContent(keys: string[]): Promise<boolean> {
+    return this.navigate(reorderContent(this.params(), keys));
+  }
 
   addFlag(key: FlagKey): void {
     this.merge({ [key]: true });
@@ -161,7 +181,7 @@ export class AlbumFilterService {
     // Categories: send the negated value here once the backend supports it.
   }
 
-  /** Removes a segment; if it was the primary one, the next category takes over. */
+  /** Removes a segment; if it was the primary one, the next content filter takes over. */
   removeSegment(segment: FilterSegment): void {
     this.merge({ [segment.key]: undefined });
   }
@@ -244,6 +264,10 @@ export class AlbumFilterService {
 
   private merge(params: Partial<AlbumFilter>): void {
     this.apply('add', params);
+  }
+
+  private urlParams(): Params {
+    return this.router.parseUrl(this.router.url).queryParams;
   }
 
   private navigate(queryParams: Params, replaceUrl = false): Promise<boolean> {

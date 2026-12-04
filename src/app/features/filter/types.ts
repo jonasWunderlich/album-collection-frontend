@@ -72,17 +72,18 @@ export interface AlbumFilter {
 }
 
 /**
- * One removable part of the filter chip. Categories show their value ("Hip Hop"),
- * flags their label ("Tino" / "no Tino").
+ * One removable part of the filter bar. Content filters (year/decade and categories) show
+ * their value ("2026", "Hip Hop") and can be reordered; flags show their label ("Tino" /
+ * "no Tino") and always sit at the end.
  */
 export interface FilterSegment {
-  kind: 'category' | 'flag';
-  key: CategoryKey | FlagKey;
+  kind: 'period' | 'category' | 'flag';
+  key: PeriodKey | CategoryKey | FlagKey;
   /** Text on the chip. */
   label: string;
   /** Longer text for the tooltip, e.g. "Genre: Hip Hop". */
   title: string;
-  /** The first category: it drives the info box and sits first in the chip. */
+  /** The first content filter: it drives the info box. */
   primary: boolean;
   /** "Everything but this", shown red. */
   negated: boolean;

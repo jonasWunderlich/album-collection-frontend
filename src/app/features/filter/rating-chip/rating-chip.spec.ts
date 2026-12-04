@@ -1,12 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
-import { AlbumFilterService } from '../album-filter-service';
 import { RatingChip } from './rating-chip';
 
 describe('RatingChip', () => {
   let fixture: ComponentFixture<RatingChip>;
-  let service: AlbumFilterService;
+  let router: Router;
+  const el = () => fixture.nativeElement as HTMLElement;
+  const options = () =>
+    Array.from(el().querySelectorAll<HTMLButtonElement>('.rating-option'));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -15,28 +17,44 @@ describe('RatingChip', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(RatingChip);
-    service = TestBed.inject(AlbumFilterService);
+    router = TestBed.inject(Router);
+    await router.navigateByUrl('/?genre=Jazz&ratingMin=7');
     await fixture.whenStable();
-  });
-
-  it('shows only the type side while no rating filter is set', () => {
-    expect(fixture.nativeElement.querySelector('.rating-value')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.rating-type').textContent.trim()).toBe(
-      'Rating',
-    );
-  });
-
-  it('starts "Rating min" with the default value 7', () => {
-    const spy = vi.spyOn(service, 'setRatingFilter');
-    fixture.componentInstance.toggleMenu('type');
     fixture.detectChanges();
-    const min = Array.from(
-      fixture.nativeElement.querySelectorAll(
-        '.rating-option',
-      ) as NodeListOf<HTMLButtonElement>,
-    ).find(b => b.textContent?.trim() === 'Rating min')!;
-    min.click();
-    expect(spy).toHaveBeenCalledWith('min', 7);
+  });
+
+  it('shows type, value and ✕', () => {
+    expect(el().querySelector('.rating-type')?.textContent?.trim()).toBe('Rating min');
+    expect(el().querySelector('.rating-value')?.textContent?.trim()).toBe('7');
+    expect(el().querySelector('.rating-clear')).not.toBeNull();
+  });
+
+  it('changes the type from the label, without a "remove" entry', async () => {
+    el().querySelector<HTMLButtonElement>('.rating-type')!.click();
+    fixture.detectChanges();
+    expect(options().map(o => o.textContent?.trim())).toEqual([
+      'Rating min',
+      'Rating max',
+      'Rating equals',
+    ]);
+    options()[1].click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/?genre=Jazz&ratingMax=7');
     expect(fixture.componentInstance.openMenu()).toBeNull();
+  });
+
+  it('changes the value from the number', async () => {
+    el().querySelector<HTMLButtonElement>('.rating-value')!.click();
+    fixture.detectChanges();
+    expect(options().length).toBe(11);
+    options()[9].click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/?genre=Jazz&ratingMin=9');
+  });
+
+  it('removes the rating filter with ✕', async () => {
+    el().querySelector<HTMLButtonElement>('.rating-clear')!.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/?genre=Jazz');
   });
 });

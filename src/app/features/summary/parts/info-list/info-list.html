@@ -1,5 +1,5 @@
-<p class="ranking">
-  <span class="muted">{{ label() }}:</span>
+<p class="list">
+  <span class="label">{{ label() }}:</span>
   @for (item of list.shown(); track item.value; let last = $last) {
     <span class="item" [class.last]="last">
       @if (filter(); as filter) {

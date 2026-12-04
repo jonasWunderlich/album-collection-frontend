@@ -60,8 +60,11 @@
         }
       </div>
 
-      @if (tags().length) {
-        <app-info-tags [tags]="tags()" [limit]="compact() ? 6 : 14" />
+      @if (genres().length) {
+        <app-info-list label="Genres" [items]="genres()" filter="genre" />
+      }
+      @if (styles().length) {
+        <app-info-list label="Styles" [items]="styles()" filter="style" />
       }
 
       @if (members().length) {

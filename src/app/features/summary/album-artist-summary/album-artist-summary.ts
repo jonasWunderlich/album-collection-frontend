@@ -6,11 +6,11 @@ import { AlbumArtist, lookupParams } from '../../../shared/entry-types';
 import {
   descriptionTextsOf,
   featuredLinksOf,
+  genresAndStylesOf,
   imageUrlOf,
   lifeOf,
   namesOf,
   taglineOf,
-  tagsOf,
   yearsOf,
 } from '../../../shared/info-entry';
 import { COMPACT_QUERY, mediaQuery } from '../../../shared/media-query';
@@ -18,7 +18,7 @@ import { DescriptionCarousel } from '../../../ui/description-carousel/descriptio
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { InfoLinks } from '../parts/info-links/info-links';
-import { InfoTags } from '../parts/info-tags/info-tags';
+import { InfoList } from '../parts/info-list/info-list';
 import { PlaceMap } from '../parts/place-map/place-map';
 
 /**
@@ -28,7 +28,7 @@ import { PlaceMap } from '../parts/place-map/place-map';
  */
 @Component({
   selector: 'app-album-artist-summary',
-  imports: [FilterLink, DescriptionCarousel, InfoTags, PlaceMap, LoadingBar, InfoLinks],
+  imports: [FilterLink, DescriptionCarousel, InfoList, PlaceMap, LoadingBar, InfoLinks],
   templateUrl: './album-artist-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -38,7 +38,7 @@ export class AlbumArtistSummary {
   readonly name = input<string>();
   readonly discogsId = input<string | number>();
 
-  /** Narrow screens: fewer links and tags before "+N mehr", shorter text preview. */
+  /** Narrow screens: fewer links before "+N mehr", shorter text preview. */
   readonly compact = mediaQuery(COMPACT_QUERY);
 
   /** Idle without name and discogsId; an unknown artist ends in an error (404). */
@@ -81,7 +81,9 @@ export class AlbumArtistSummary {
 
   readonly links = computed(() => featuredLinksOf(this.artist(), 'artist'));
 
-  readonly tags = computed(() => tagsOf(this.artist()));
+  private readonly genresAndStyles = computed(() => genresAndStylesOf(this.artist()));
+  readonly genres = computed(() => this.genresAndStyles().genres);
+  readonly styles = computed(() => this.genresAndStyles().styles);
 
   readonly descriptions = computed(() => descriptionTextsOf(this.artist()));
 
