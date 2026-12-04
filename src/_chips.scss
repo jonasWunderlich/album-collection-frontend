@@ -23,7 +23,7 @@
   --chip-font-size: 13px;
   --chip-label-font-size: 14px;
   --chip-label-letter-spacing: 0.12em;
-  --chip-radius: 0;
+  --chip-radius: 6px; // outer corners only, see "Rounding" below
 
   // Colors (see the color roles in styles.scss)
   --chip-text: var(--color-white);
@@ -47,8 +47,29 @@
 .chip {
   display: inline-flex;
   flex: none;
+}
+
+// ─── Rounding ──────────────────────────────────────────────────────────────
+// One radius for everything that borders on white space: a chip rounds as a whole (its
+// boxes are clipped, so the corners between them stay square), a box on its own (SORT,
+// FILTER, the sort value and arrow) rounds itself. Menus and the search field use it too.
+
+.chip,
+.chip-label,
+.chip-value,
+.chip-control,
+.chip-remove,
+.chip-grip,
+.chip-menu {
   border-radius: var(--chip-radius);
+}
+
+.chip {
   overflow: hidden;
+
+  > * {
+    border-radius: 0;
+  }
 }
 
 // ─── Boxes ─────────────────────────────────────────────────────────────────
@@ -69,7 +90,6 @@
   margin: 0;
   padding: 0 var(--chip-padding);
   border: 0;
-  border-radius: 0;
   color: var(--chip-text);
   font: inherit;
   font-size: var(--chip-font-size);
