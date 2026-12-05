@@ -38,5 +38,6 @@ export interface Album {
     urlCover?: string;
     urlVideo?: string;
     urlWikipedia?: string;
+    thumbHash?: string;
 }
 
