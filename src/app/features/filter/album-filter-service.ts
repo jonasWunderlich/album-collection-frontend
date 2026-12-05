@@ -67,7 +67,9 @@ export class AlbumFilterService {
   readonly segments = computed<FilterSegment[]>(() => parseSegments(this.params()));
 
   /** Year/decade and categories in their order; the first one owns the info box. */
-  readonly contentSegments = computed(() => this.segments().filter(s => s.kind !== 'flag'));
+  readonly contentSegments = computed(() =>
+    this.segments().filter(s => s.kind !== 'flag'),
+  );
 
   /** Yes/no filters; they always sit at the end of the bar. */
   readonly flagSegments = computed(() => this.segments().filter(s => s.kind === 'flag'));

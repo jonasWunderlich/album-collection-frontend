@@ -17,7 +17,10 @@ describe('FilterChip', () => {
   const el = () => fixture.nativeElement as HTMLElement;
   const items = () =>
     Array.from(el().querySelectorAll<HTMLElement>('.bar-item')).map(item =>
-      (item.querySelector('.period-value, .filter-segment-label, .rating-chip')?.textContent ?? '')
+      (
+        item.querySelector('.period-value, .filter-segment-label, .rating-chip')
+          ?.textContent ?? ''
+      )
         .replace(/\s+/g, ' ')
         .trim(),
     );
@@ -93,9 +96,7 @@ describe('FilterChip', () => {
   it('adds a flag and closes the menu', async () => {
     const spy = vi.spyOn(service, 'addFlag');
     await openMenu();
-    el()
-      .querySelectorAll<HTMLButtonElement>('.flag-option')[1]
-      .click();
+    el().querySelectorAll<HTMLButtonElement>('.flag-option')[1].click();
     expect(spy).toHaveBeenCalledWith('wire');
     expect(fixture.componentInstance.menu()).toBeNull();
   });
@@ -124,11 +125,12 @@ describe('FilterChip', () => {
   });
 
   it('shows content filters first in URL order, then rating, then flags', async () => {
-    await navigate('/?tino=false&city=New%20York&ratingMin=7&releaseYear=1994&genre=Jazz');
+    await navigate(
+      '/?tino=false&city=New%20York&ratingMin=7&releaseYear=1994&genre=Jazz',
+    );
     expect(items()).toEqual(['New York', '1994', 'Jazz', 'Rating min 7', 'no Tino']);
     expect(el().querySelectorAll('.bar-item.primary').length).toBe(1);
     expect(el().querySelector('.bar-item.primary')?.textContent).toContain('New York');
-
   });
 
   it('shows grips only on content filters, and only when there are two or more', async () => {
@@ -142,7 +144,9 @@ describe('FilterChip', () => {
 
   it('moves a content filter with the arrow keys, and the first one leads', async () => {
     await navigate('/?genre=Jazz&tino=true&releaseYear=1994');
-    const grip = el().querySelector<HTMLElement>('[data-filter="releaseYear"] [data-grip]')!;
+    const grip = el().querySelector<HTMLElement>(
+      '[data-filter="releaseYear"] [data-grip]',
+    )!;
     grip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
     await fixture.whenStable();
     fixture.detectChanges();
@@ -158,9 +162,7 @@ describe('FilterChip', () => {
     fixture.detectChanges();
     expect(router.url).toBe('/?tino=false');
     expect(items()).toEqual(['no Tino']);
-    expect(el().querySelector('.filter-segment-label')?.classList).toContain(
-      'no',
-    );
+    expect(el().querySelector('.filter-segment-label')?.classList).toContain('no');
 
     el().querySelector<HTMLButtonElement>('.filter-segment-remove')!.click();
     await fixture.whenStable();

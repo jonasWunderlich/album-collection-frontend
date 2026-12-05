@@ -12,8 +12,8 @@
     "test": "ng test",
     "share-link": "node scripts/share-link.mjs",
     "api:generate": "openapi-generator-cli generate -i ../Quarkus/target/generated-docs/openapi.json -g typescript-angular -o src/app/api",
-    "format:check": "prettier --check \"src/**/*.{ts,html,scss,css,json}\"",
-    "format:fix": "prettier --write \"src/**/*.{ts,html,scss,css,json}\"",
+    "format:check": "prettier --check .",
+    "format:fix": "prettier --write .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
