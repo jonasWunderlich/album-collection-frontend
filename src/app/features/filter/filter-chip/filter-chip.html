@@ -123,7 +123,12 @@
     @if (availableFlags().length > 0) {
       <div class="chip-menu-group" role="group" aria-label="Ja/Nein-Filter">
         @for (flag of availableFlags(); track flag.key) {
-          <button type="button" role="menuitem" class="chip-option filter-option flag-option" (click)="addFlag(flag.key)">
+          <button
+            type="button"
+            role="menuitem"
+            class="chip-option filter-option flag-option"
+            (click)="addFlag(flag.key)"
+          >
             {{ flag.label }}
           </button>
         }

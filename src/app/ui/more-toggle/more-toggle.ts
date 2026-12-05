@@ -6,11 +6,19 @@ import { ShowMore } from '../../shared/show-more';
   selector: 'app-more-toggle',
   template: `
     @if (list().hiddenCount() > 0) {
-      <button type="button" class="link-btn control-link toggle" (click)="list().showAll.set(true)">
+      <button
+        type="button"
+        class="link-btn control-link toggle"
+        (click)="list().showAll.set(true)"
+      >
         +{{ list().hiddenCount() }} mehr
       </button>
     } @else if (list().showAll() && list().isCut()) {
-      <button type="button" class="link-btn control-link toggle" (click)="list().showAll.set(false)">
+      <button
+        type="button"
+        class="link-btn control-link toggle"
+        (click)="list().showAll.set(false)"
+      >
         weniger
       </button>
     }

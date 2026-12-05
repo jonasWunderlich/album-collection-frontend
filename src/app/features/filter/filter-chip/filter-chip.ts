@@ -100,7 +100,9 @@ export class FilterChip implements OnDestroy {
    * The order of the content filters as shown. Follows the URL, but changes right away while
    * dragging; the URL only follows on drop.
    */
-  readonly order = linkedSignal(() => this.filters.contentSegments().map(s => s.key as string));
+  readonly order = linkedSignal(() =>
+    this.filters.contentSegments().map(s => s.key as string),
+  );
 
   readonly contentSegments = computed(() => {
     const byKey = new Map(this.filters.contentSegments().map(s => [s.key as string, s]));
@@ -142,7 +144,10 @@ export class FilterChip implements OnDestroy {
     popover({
       isOpen: () => this.menu() !== null,
       close: () => this.closeMenu(),
-      inside: () => [host.querySelector('.filter-title'), host.querySelector('.filter-menu')],
+      inside: () => [
+        host.querySelector('.filter-title'),
+        host.querySelector('.filter-menu'),
+      ],
     });
   }
 
@@ -167,7 +172,10 @@ export class FilterChip implements OnDestroy {
 
   selectRatingType(type: RatingFilterType): void {
     const { rating, ratingMin, ratingMax } = this.filters.filter();
-    this.filters.setRatingFilter(type, ratingMin ?? ratingMax ?? rating ?? DEFAULT_RATING_VALUE);
+    this.filters.setRatingFilter(
+      type,
+      ratingMin ?? ratingMax ?? rating ?? DEFAULT_RATING_VALUE,
+    );
     this.closeMenu();
   }
 
@@ -276,9 +284,12 @@ export class FilterChip implements OnDestroy {
     const index = this.order().indexOf(key) + (event.key === 'ArrowLeft' ? -1 : 1);
     if (this.moveTo(key, index)) {
       this.commit();
-      afterNextRender(() => this.item(key)?.querySelector<HTMLElement>('[data-grip]')?.focus(), {
-        injector: this.injector,
-      });
+      afterNextRender(
+        () => this.item(key)?.querySelector<HTMLElement>('[data-grip]')?.focus(),
+        {
+          injector: this.injector,
+        },
+      );
     }
   }
 
@@ -306,13 +317,17 @@ export class FilterChip implements OnDestroy {
   private moveTo(key: string, target: number): boolean {
     const order = [...this.order()];
     const index = order.indexOf(key);
-    if (index < 0 || target < 0 || target >= order.length || target === index) return false;
+    if (index < 0 || target < 0 || target >= order.length || target === index)
+      return false;
     const before = new Map(
       order
         .filter(k => k !== key)
         .map(k => {
           const el = this.item(k);
-          return [k, el ? { left: el.offsetLeft, top: el.offsetTop } : undefined] as const;
+          return [
+            k,
+            el ? { left: el.offsetLeft, top: el.offsetTop } : undefined,
+          ] as const;
         }),
     );
     order.splice(index, 1);
@@ -352,7 +367,8 @@ export class FilterChip implements OnDestroy {
 
   private item(key: string | undefined): HTMLElement | null {
     if (key === undefined) return null;
-    const items = this.host.nativeElement.querySelectorAll<HTMLElement>('[data-sort-key]');
+    const items =
+      this.host.nativeElement.querySelectorAll<HTMLElement>('[data-sort-key]');
     return Array.from(items).find(item => item.dataset['sortKey'] === key) ?? null;
   }
 

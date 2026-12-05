@@ -15,12 +15,7 @@
 
 @for (decade of [activeDecade()]; track decade) {
   @if (decade !== undefined) {
-    <div
-      class="picker-years"
-      role="group"
-      [attr.aria-label]="'Jahre der ' + decade + 's'"
-      animate.enter="years-enter"
-    >
+    <div class="picker-years" role="group" [attr.aria-label]="'Jahre der ' + decade + 's'" animate.enter="years-enter">
       @for (entry of years(); track entry.year) {
         <button
           type="button"

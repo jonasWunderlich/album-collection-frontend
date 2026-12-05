@@ -49,12 +49,7 @@
 </div>
 
 @if (open()) {
-  <div
-    class="chip-menu period-popup"
-    role="dialog"
-    aria-label="Jahr oder Dekade wählen"
-    animate.leave="popup-leave"
-  >
+  <div class="chip-menu period-popup" role="dialog" aria-label="Jahr oder Dekade wählen" animate.leave="popup-leave">
     <app-period-picker (yearPicked)="open.set(false)" />
   </div>
 }
