@@ -1,13 +1,17 @@
 import { Location } from '@angular/common';
 import {
+  afterNextRender,
   afterRenderEffect,
   Component,
   computed,
+  DestroyRef,
   effect,
+  ElementRef,
   inject,
   linkedSignal,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Album, AlbumsService, PagedResponseAlbum } from '../../../api';
@@ -28,7 +32,7 @@ import { AlbumTile } from '../album-tile/album-tile';
 import { ViewControls } from '../view-controls/view-controls';
 import { WallView } from '../wall-view';
 
-/** Load the next page when the user is this close (px) to the end of the page. */
+/** Load the next page when the end of the list is this close (px) below the screen. */
 const SCROLL_THRESHOLD = 500;
 
 @Component({
@@ -49,16 +53,19 @@ const SCROLL_THRESHOLD = 500;
   styleUrl: './album-wall.scss',
   host: {
     '(document:keydown)': 'onKeydown($event)',
-    '(window:scroll)': 'loadMoreIfNearBottom()',
   },
 })
 export class AlbumWall {
   private readonly location = inject(Location);
   private readonly albumFilterService = inject(AlbumFilterService);
   private readonly albumsService = inject(AlbumsService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly pageSize = 40;
   readonly view = inject(WallView);
+
+  /** Empty element after the last tile; reaching it loads the next page. */
+  private readonly endOfList = viewChild.required<ElementRef<HTMLElement>>('endOfList');
 
   /** False until the default filters have been put into an empty URL. */
   private readonly initialised = signal(false);
@@ -196,10 +203,29 @@ export class AlbumWall {
       }
     });
 
-    // After each render: if the albums don't fill the screen yet, load the next page.
+    // Scrolling: the browser reports when the end of the list comes near the screen,
+    // instead of measuring the page on every scroll event.
+    afterNextRender(() => {
+      if (typeof IntersectionObserver === 'undefined') {
+        return;
+      }
+      const observer = new IntersectionObserver(
+        entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            this.loadMore();
+          }
+        },
+        { rootMargin: `0px 0px ${SCROLL_THRESHOLD}px 0px` },
+      );
+      observer.observe(this.endOfList().nativeElement);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+
+    // After a page has been rendered: the observer only reports changes, so if the end of
+    // the list is still near the screen (the albums don't fill it yet), load the next page.
     afterRenderEffect(() => {
       this.albums();
-      untracked(() => this.loadMoreIfNearBottom());
+      untracked(() => this.loadMoreIfEndInView());
     });
   }
 
@@ -228,10 +254,9 @@ export class AlbumWall {
     }
   }
 
-  protected loadMoreIfNearBottom(): void {
-    const scrollPosition = window.innerHeight + window.scrollY;
-    const documentHeight = document.documentElement.scrollHeight;
-    if (documentHeight - scrollPosition <= SCROLL_THRESHOLD) {
+  private loadMoreIfEndInView(): void {
+    const top = this.endOfList().nativeElement.getBoundingClientRect().top;
+    if (top - window.innerHeight <= SCROLL_THRESHOLD) {
       this.loadMore();
     }
   }
