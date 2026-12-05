@@ -51,7 +51,6 @@ export class ControlsRow {
       this.search(),
       {
         albums: [...this.hits(), ...this.suggestionData.albums()],
-        catalog: this.suggestionData.catalog(),
         ...this.periods(),
       },
       this.filters.filter(),

@@ -23,12 +23,11 @@ describe('ControlsRow', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: BASE_PATH, useValue: '' },
-        // The extra search and GET /world are covered by their own tests.
+        // Stands in for the extra search without category filters.
         {
           provide: SuggestionData,
           useValue: {
-            albums: signal([]),
-            catalog: signal([{ key: 'albumArtist', value: 'Nas', albums: 12 }]),
+            albums: signal([{ albumArtist: ['Nas'] }]),
             load: () => undefined,
           },
         },

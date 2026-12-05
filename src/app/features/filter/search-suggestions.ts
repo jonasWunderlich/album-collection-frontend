@@ -14,22 +14,10 @@ export interface SearchSuggestion {
   label: string;
 }
 
-/** A known category value with its album count, e.g. from GET /world. */
-export interface CatalogEntry {
-  key: CategoryKey;
-  /** The filter value (raw data). */
-  value: string;
-  /** Shown instead of the value, e.g. a country's name for its code. */
-  label?: string;
-  albums?: number;
-}
-
 /** Where the category suggestions come from. */
 export interface SuggestionSources {
   /** Albums found for the search text (loaded wall pages and the extra search). */
   albums: Album[];
-  /** Known values of the whole collection; they also match with typos. */
-  catalog?: CatalogEntry[];
   /** Release years and decades that exist. */
   years?: number[];
   decades?: number[];
@@ -64,46 +52,14 @@ function categoryValues(album: Album, key: CategoryKey): string[] {
   }
 }
 
-/** Lower case, decoded, without accents, and "-", "_" or "/" read as spaces ("Hip-Hop"). */
+/** Lower case and decoded ("Rock &amp; Roll" → "rock & roll"). */
 export function normalize(text: string): string {
-  return decodeEntities(text)
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[-_/]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-/** Edit distance with swapped neighbours counting as one edit ("hpi" → "hip"). */
-export function editDistance(a: string, b: string): number {
-  const rows = a.length + 1;
-  const cols = b.length + 1;
-  const d: number[][] = Array.from({ length: rows }, (_, i) =>
-    Array.from({ length: cols }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
-  );
-  for (let i = 1; i < rows; i++) {
-    for (let j = 1; j < cols; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-      }
-    }
-  }
-  return d[a.length][b.length];
-}
-
-/** How many typos a search text of this length may have: none below 4 letters, then 1, from 8 on 2. */
-function allowedTypos(term: string): number {
-  if (term.length < 4) return 0;
-  return term.length < 8 ? 1 : 2;
+  return decodeEntities(text).toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
 /**
- * How well a value fits the search text, 0 = not at all. Exact beats start beats word start
- * beats somewhere inside; a value that only matches with typos ("hib hop" → "Hip Hop") scores
- * lowest, and the fewer typos the better.
+ * How well a value fits the search text, 0 = not at all: exact beats start beats word start
+ * beats somewhere inside.
  */
 export function matchScore(value: string, term: string): number {
   const text = normalize(value);
@@ -111,27 +67,12 @@ export function matchScore(value: string, term: string): number {
   if (text === term) return 10;
   if (text.startsWith(term)) return 8;
   if (text.includes(` ${term}`)) return 7;
-  if (text.includes(term)) return 6;
-  // Spaces don't count ("hip hop" → "Hiphop Kollektiv").
-  const compactText = text.replace(/ /g, '');
-  const compactTerm = term.replace(/ /g, '');
-  if (compactTerm.length >= MIN_TERM_LENGTH && compactText.includes(compactTerm)) {
-    return compactText.startsWith(compactTerm) ? 5 : 4.5;
-  }
-
-  const typos = allowedTypos(term);
-  if (typos === 0) return 0;
-  // The whole value, or its beginning while the text is still being typed.
-  const distance = Math.min(
-    editDistance(term, text),
-    editDistance(term, text.slice(0, term.length)),
-  );
-  return distance <= typos ? 4 - distance : 0;
+  return text.includes(term) ? 6 : 0;
 }
 
 interface Candidate extends SearchSuggestion {
   score: number;
-  /** Albums with this value: from the catalog, else counted in the loaded hits. */
+  /** Albums among the hits with this value; only used for ordering. */
   albums: number;
 }
 
@@ -142,7 +83,7 @@ function currentValue(filter: AlbumFilter, key: CategoryKey): string | undefined
 }
 
 /**
- * Category values that match the search text, from the hits and the catalog. A kind that is
+ * Category values that match the search text, from the hits. A kind that is
  * already filtered is offered too (picking replaces it), but never the value that is set.
  */
 function categorySuggestions(
@@ -159,21 +100,12 @@ function categorySuggestions(
       return;
     }
     if (normalize(value) === currentValue(filter, key)) return;
-    const score = Math.max(matchScore(label, term), matchScore(value, term));
+    const score = matchScore(value, term);
     if (score > 0) {
       const kind = categoryDefinition(key)?.label ?? key;
       found.set(id, { key, value, kind, label, score, albums });
     }
   };
-
-  for (const entry of sources.catalog ?? []) {
-    offer(
-      entry.key,
-      entry.value,
-      decodeEntities(entry.label ?? entry.value),
-      entry.albums ?? 0,
-    );
-  }
 
   // Values from the hits: count how many of the loaded albums have each.
   const counts = new Map<string, { key: CategoryKey; value: string; albums: number }>();
@@ -286,7 +218,7 @@ function byRelevance(a: Candidate, b: Candidate): number {
 
 /**
  * Filters to offer under the search field for `search`. Categories come from the albums found
- * for the text and from the catalog of the whole collection (which also matches with typos);
+ * for the text (the loaded wall and a search without category filters);
  * years, decades and yes/no filters are recognised from the text itself.
  */
 export function searchSuggestions(

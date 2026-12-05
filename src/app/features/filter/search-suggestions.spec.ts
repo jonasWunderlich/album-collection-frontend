@@ -1,11 +1,6 @@
 import { Album } from '../../api';
 import { parseFilter } from './filter-query';
-import {
-  editDistance,
-  matchScore,
-  searchSuggestions,
-  SuggestionSources,
-} from './search-suggestions';
+import { matchScore, searchSuggestions, SuggestionSources } from './search-suggestions';
 
 const albums: Album[] = [
   {
@@ -35,7 +30,7 @@ const labels = (search: string, params = {}, from: SuggestionSources = sources) 
 
 describe('searchSuggestions', () => {
   it('offers matching categories from the hits, exact match first, each value once', () => {
-    expect(labels('hip hop')).toEqual(['Genre: Hip Hop', 'Artist: Hiphop Kollektiv']);
+    expect(labels('hip hop')).toEqual(['Genre: Hip Hop']);
     expect(searchSuggestions('hip hop', sources, parseFilter({}))[0]).toEqual({
       key: 'genre',
       value: 'Hip Hop',
@@ -49,26 +44,6 @@ describe('searchSuggestions', () => {
     expect(result).not.toContain('Genre: Hip Hop');
     expect(result).toContain('Artist: Hiphop Kollektiv');
     expect(result).toContain('Style: Trip Hop');
-  });
-
-  it('finds values despite typos', () => {
-    expect(labels('hib hop')[0]).toBe('Genre: Hip Hop');
-    expect(labels('portishaed')).toContain('Artist: Portishead');
-    expect(labels('bristl')).toContain('Stadt: Bristol');
-  });
-
-  it('finds catalog values without hits, with the catalog label', () => {
-    const catalog = {
-      albums: [],
-      catalog: [
-        { key: 'genre' as const, value: 'Hip Hop', albums: 900 },
-        { key: 'country' as const, value: 'DE', label: 'Deutschland', albums: 50 },
-      ],
-    };
-    expect(labels('hib hop', {}, catalog)).toEqual(['Genre: Hip Hop']);
-    expect(searchSuggestions('deutschl', catalog, parseFilter({}))).toEqual([
-      { key: 'country', value: 'DE', kind: 'Land', label: 'Deutschland' },
-    ]);
   });
 
   it('shows decoded labels but keeps the raw value for the filter', () => {
@@ -109,23 +84,10 @@ describe('searchSuggestions', () => {
 });
 
 describe('matchScore', () => {
-  it('ranks exact over start over word over inside over typos', () => {
+  it('ranks exact over start over word over inside', () => {
     const scores = ['jazz', 'jazz funk', 'free jazz', 'acidjazz', 'jaz'].map(v =>
       matchScore(v, 'jazz'),
     );
-    expect(scores).toEqual([10, 8, 7, 6, 3]);
-  });
-
-  it('allows no typos in short texts', () => {
-    expect(matchScore('Pop', 'pip')).toBe(0);
-  });
-
-  it('reads dashes as spaces', () => {
-    expect(matchScore('Hip-Hop', 'hip hop')).toBe(10);
-  });
-
-  it('counts swapped letters as one edit', () => {
-    expect(editDistance('hpi', 'hip')).toBe(1);
-    expect(editDistance('kitten', 'sitting')).toBe(3);
+    expect(scores).toEqual([10, 8, 7, 6, 0]);
   });
 });
