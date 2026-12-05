@@ -34,8 +34,8 @@ img {
   width: 100%;
   height: 100%;
   aspect-ratio: 1 / 1;
-  background-color: #1e1e1e;
-  color: #888;
+  background-color: var(--bg-cover-placeholder);
+  color: var(--text-cover-placeholder);
   text-decoration: none;
   transition:
     background-color 0.2s ease,
@@ -49,8 +49,8 @@ img {
   }
 
   &:hover {
-    background-color: #2a2a2a;
-    color: #fff;
+    background-color: var(--bg-cover-placeholder-hover);
+    color: var(--color-white);
 
     .placeholder-icon {
       transform: scale(1.15);
@@ -67,7 +67,7 @@ img {
   padding: 0;
   margin: 0;
   border: none;
-  background-color: #f9f9f915;
+  background-color: var(--bg-corner-button);
   clip-path: polygon(100% 0, 0 0, 100% 100%);
   pointer-events: auto;
   text-align: end;

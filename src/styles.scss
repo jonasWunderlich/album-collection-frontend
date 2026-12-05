@@ -5,11 +5,10 @@
 :root {
   --color-black: #303030;
   --color-white: #fff;
-  --bg-color: #fff;
+  --bg-color: var(--color-white);
   --background-info-tile: rgba(255, 255, 255, 0.95);
   --card-bg: #8ac926;
-  --card-bg-2: #ffeb3b;
-  --text-color-dark: #303030;
+  --text-color-dark: var(--color-black);
   --text-color-light: #f5f5f5;
 
   --text-color-muted: rgba(0, 0, 0, 0.4);
@@ -32,10 +31,23 @@
   --text-color-link-hover: var(--color-hover);
   --text-color-link-active: var(--color-critical);
   --color-highlight: #ffd700;
+  --color-error: #e53935; // form error text (password dialog)
 
-  --text-artist-legacy: #ffffff;
-  --label-color-legacy: #276fff;
-  --origin-color-legacy: #ff5900;
+  /* Album ratings (bookmark icons) and reissue badge */
+  --color-rating-tino: #ecb41a;
+  --color-rating-wire: #ed490e;
+  --color-reissue: #0c7110;
+
+  /* Surfaces */
+  --bg-list-item: #f9f9f9;
+  --bg-corner-button: #f9f9f915; // list-item grey, almost transparent
+  --bg-cover-placeholder: #1e1e1e;
+  --bg-cover-placeholder-hover: #2a2a2a;
+  --text-cover-placeholder: #888;
+  --border-input: #d0d0d0;
+
+  /* Bookmark shape for the rating badges (used as a mask) */
+  --icon-bookmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z'/%3E%3C/svg%3E");
 
   --padding-horizontal-md: 12px;
 
@@ -157,7 +169,7 @@ body.hide-info .album-poster .vinyl-overlay {
   background: rgba(30, 30, 30, 0.95);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  color: #ffffff;
+  color: var(--color-white);
   padding: 12px 24px;
   border-radius: 30px;
   font-size: 14px;
