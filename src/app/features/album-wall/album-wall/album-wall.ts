@@ -18,6 +18,7 @@ import { AlbumsService, PagedResponseAlbum } from '../../../api';
 import { CURRENT_YEAR } from '../../../shared/dates';
 import { loadState, request } from '../../../shared/query';
 import { LoadError } from '../../../ui/load-error/load-error';
+import { SmoothHeight } from '../../../ui/smooth-height/smooth-height';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { ControlsRow } from '../../filter/controls-row/controls-row';
 import { AlbumFilter } from '../../filter/types';
@@ -63,6 +64,7 @@ function isLastPage(
     ViewControls,
     AlbumListItem,
     LoadError,
+    SmoothHeight,
   ],
   templateUrl: './album-wall.html',
   styleUrl: './album-wall.scss',
