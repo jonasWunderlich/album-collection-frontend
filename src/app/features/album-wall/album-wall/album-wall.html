@@ -1,10 +1,8 @@
 <app-nav />
 
 @if (view.boxes()) {
-  @if (artistBox(); as name) {
-    <app-album-artist-summary [name]="name" />
-  } @else if (publisherBox(); as name) {
-    <app-publisher-summary [name]="name" />
+  @if (entityBox(); as box) {
+    <app-entity-summary [kind]="box.kind" [name]="box.name" />
   } @else if (categoryBox(); as box) {
     <app-category-summary [kind]="box.kind" [name]="box.name" />
   } @else if (period(); as period) {

@@ -15,13 +15,12 @@ import { CURRENT_YEAR } from '../../../shared/dates';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { ControlsRow } from '../../filter/controls-row/controls-row';
 import { Nav } from '../../nav/nav/nav';
-import { AlbumArtistSummary } from '../../summary/album-artist-summary/album-artist-summary';
 import {
   CategorySummary,
   isCategoryKind,
 } from '../../summary/category-summary/category-summary';
+import { EntitySummary, isEntityKind } from '../../summary/entity-summary/entity-summary';
 import { PeriodSummary } from '../../summary/period-summary/period-summary';
-import { PublisherSummary } from '../../summary/publisher-summary/publisher-summary';
 import { WorldSummary } from '../../summary/world-summary/world-summary';
 import { AlbumListItem } from '../album-list-item/album-list-item';
 import { AlbumTile } from '../album-tile/album-tile';
@@ -34,12 +33,11 @@ const SCROLL_THRESHOLD = 500;
 @Component({
   selector: 'app-album-wall',
   imports: [
-    AlbumArtistSummary,
+    EntitySummary,
     AlbumTile,
     ControlsRow,
     Nav,
     PeriodSummary,
-    PublisherSummary,
     CategorySummary,
     WorldSummary,
     ViewControls,
@@ -141,16 +139,12 @@ export class AlbumWall {
   private readonly primaryCategory = computed(() =>
     this.period() ? undefined : this.albumFilterService.primaryCategory(),
   );
-  readonly artistBox = computed(() =>
-    this.primaryCategory()?.key === 'albumArtist'
-      ? this.primaryCategory()!.value
-      : undefined,
-  );
-  readonly publisherBox = computed(() =>
-    this.primaryCategory()?.key === 'publisher'
-      ? this.primaryCategory()!.value
-      : undefined,
-  );
+  readonly entityBox = computed(() => {
+    const category = this.primaryCategory();
+    return category && isEntityKind(category.key)
+      ? { kind: category.key, name: category.value }
+      : undefined;
+  });
   readonly categoryBox = computed(() => {
     const category = this.primaryCategory();
     return category && isCategoryKind(category.key)

@@ -1,0 +1,108 @@
+@if (loading()) {
+  <app-loading-bar />
+}
+@if (entity(); as entity) {
+  <section class="summary" [attr.aria-label]="config().ariaLabel">
+    <div class="aside">
+      @if (imageUrl(); as src) {
+        @if (!imageFailed()) {
+          <img class="portrait" [src]="src" alt="" loading="lazy" (error)="imageFailed.set(true)" />
+        }
+      }
+      <app-place-map [city]="place().city" [country]="place().country" />
+    </div>
+    <div class="body">
+      <header class="head">
+        <h2 class="name">{{ entity.name ?? name() }}</h2>
+        @if (tagline(); as tagline) {
+          <span class="meta tagline">{{ tagline }}</span>
+        }
+      </header>
+
+      @if (meta() || links().length) {
+        <div class="head">
+          @if (meta(); as meta) {
+            <span class="meta">{{ meta }}</span>
+          }
+          <app-info-links [links]="links()" [limit]="compact() ? 2 : 6" />
+        </div>
+      }
+
+      @if (showStats()) {
+        <div class="stats">
+          @if (typeof entity.albums === 'number') {
+            <span class="stat"
+              ><strong>{{ entity.albums }}</strong> albums</span
+            >
+          }
+          @if (typeof entity.myRating === 'number') {
+            <span class="stat">
+              my rating <strong>{{ entity.myRating }}</strong>
+              @if (typeof entity.myRatedAlbums === 'number') {
+                <span class="muted">({{ entity.myRatedAlbums }} rated)</span>
+              }
+            </span>
+          }
+          @if (typeof entity.communityRating === 'number') {
+            <span class="stat">
+              community <strong>{{ entity.communityRating }}</strong>
+              @if (typeof entity.communityVotes === 'number') {
+                <span class="muted">({{ entity.communityVotes }} votes)</span>
+              }
+            </span>
+          }
+          @for (rating of communityRatings(); track rating.source) {
+            <span class="stat">
+              {{ rating.source }} <strong>{{ rating.average }}</strong>
+              @if (typeof rating.votes === 'number') {
+                <span class="muted">({{ rating.votes }} votes)</span>
+              }
+            </span>
+          }
+        </div>
+      }
+
+      @if (genres().length) {
+        <app-info-list label="Genres" [items]="genres()" filter="genre" />
+      }
+      @if (styles().length) {
+        <app-info-list label="Styles" [items]="styles()" filter="style" />
+      }
+
+      @if (members().length) {
+        <p class="members"><span class="muted">Members:</span> {{ members().join(', ') }}</p>
+      }
+
+      @if (memberOf().length) {
+        <p class="members">
+          <span class="muted">Member of:</span>
+          @for (group of memberOf(); track group; let last = $last) {
+            <a appFilterLink="albumArtist" [value]="group" context="entity">{{ group }}</a
+            >{{ last ? '' : ',' }}
+          }
+        </p>
+      }
+
+      @if (entity.parentLabel; as parentLabel) {
+        <p class="members">
+          <span class="muted">Parent label:</span>
+          <a appFilterLink="publisher" [value]="parentLabel" context="entity">{{ parentLabel }}</a>
+        </p>
+      }
+
+      @if (sublabels().length) {
+        <app-info-list
+          label="Sublabels"
+          [items]="sublabels()"
+          filter="publisher"
+          context="entity"
+          [showCounts]="false"
+        />
+      }
+
+      @if (descriptions().length) {
+        <app-description-carousel [texts]="descriptions()" [previewLength]="compact() ? 240 : 600" />
+      }
+    </div>
+  </section>
+}
