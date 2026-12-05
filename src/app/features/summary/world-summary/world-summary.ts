@@ -1,11 +1,12 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { injectQuery } from '@tanstack/angular-query';
 import { Observable } from 'rxjs';
 import { WorldService } from '../../../api';
 import { readCookie, writeCookie } from '../../../shared/cookie';
 import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
 import { World } from '../../../shared/entry-types';
 import { rankingOf, taglineOf } from '../../../shared/info-entry';
+import { request } from '../../../shared/query';
 import { InfoMap, MapArea, MapMarker } from '../../../ui/info-map/info-map';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
@@ -41,19 +42,19 @@ export class WorldSummary {
   private readonly worldService = inject(WorldService);
   private readonly albumFilterService = inject(AlbumFilterService);
 
-  private readonly worldResource = rxResource({
-    stream: () => this.worldService.worldGet() as Observable<World>,
-  });
+  private readonly worldQuery = injectQuery(() => ({
+    queryKey: ['world'],
+    queryFn: ({ signal }) =>
+      request(this.worldService.worldGet() as Observable<World>, signal),
+  }));
 
   /** Globe or flat world map, kept in a cookie. */
   readonly projection = signal<Projection>(readProjection());
 
-  readonly world = computed(() =>
-    this.worldResource.hasValue() ? this.worldResource.value() : undefined,
-  );
+  readonly world = this.worldQuery.data;
 
   /** True while the box's data is on its way, also when it switches to another entry. */
-  readonly loading = computed(() => this.worldResource.isLoading());
+  readonly loading = this.worldQuery.isLoading;
 
   private readonly shapes = resource({ loader: () => loadCountryShapes() });
 

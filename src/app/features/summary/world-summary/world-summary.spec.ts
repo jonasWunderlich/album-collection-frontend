@@ -6,6 +6,7 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BASE_PATH } from '../../../api';
+import { provideQueryCache } from '../../../shared/query';
 import { WorldSummary } from './world-summary';
 
 describe('WorldSummary', () => {
@@ -19,6 +20,7 @@ describe('WorldSummary', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideQueryCache(),
         { provide: BASE_PATH, useValue: '' },
       ],
     }).compileComponents();

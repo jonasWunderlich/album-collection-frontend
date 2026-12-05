@@ -8,16 +8,18 @@ import {
   effect,
   ElementRef,
   inject,
-  linkedSignal,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { Album, AlbumsService, PagedResponseAlbum } from '../../../api';
+import { injectInfiniteQuery } from '@tanstack/angular-query';
+import { Observable } from 'rxjs';
+import { AlbumsService, PagedResponseAlbum } from '../../../api';
 import { CURRENT_YEAR } from '../../../shared/dates';
+import { request } from '../../../shared/query';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { ControlsRow } from '../../filter/controls-row/controls-row';
+import { AlbumFilter } from '../../filter/types';
 import { Nav } from '../../nav/nav/nav';
 import {
   CategorySummary,
@@ -31,8 +33,23 @@ import { AlbumTile } from '../album-tile/album-tile';
 import { ViewControls } from '../view-controls/view-controls';
 import { WallView } from '../wall-view';
 
-/** Load the next page when the end of the list is this close (px) below the screen. */
-const SCROLL_THRESHOLD = 500;
+/**
+ * Load the next page while the end of the list is still this many screen heights below the
+ * screen, so a page is there before scrolling reaches it (no pause at the end of the list).
+ */
+const SCREENS_AHEAD = 3;
+
+function isLastPage(
+  response: PagedResponseAlbum,
+  page: number,
+  pageSize: number,
+): boolean {
+  const totalPages = response.totalPages ?? 0;
+  const currentPage = response.page ?? page;
+  return totalPages > 0
+    ? currentPage >= totalPages - 1
+    : (response.content?.length ?? 0) < pageSize;
+}
 
 @Component({
   selector: 'app-album-wall',
@@ -69,74 +86,35 @@ export class AlbumWall {
   private readonly initialised = signal(false);
   private readonly filterParams = this.albumFilterService.filter;
 
-  /** Index of the page being shown last. Starts at 0 again whenever the filters change. */
-  private readonly page = linkedSignal({
-    source: this.filterParams,
-    computation: () => 0,
-  });
+  /**
+   * The pages loaded so far for the current filters, cached per filter combination. Coming
+   * back to filters seen before (browser "back") shows all their pages at once, without a
+   * request, so the router can restore the scroll position.
+   */
+  private readonly albumsQuery = injectInfiniteQuery(() => ({
+    queryKey: ['albums', this.filterParams()] as const,
+    enabled: this.initialised(),
+    initialPageParam: 0,
+    queryFn: ({ queryKey: [, filter], pageParam, signal }) =>
+      request(this.loadPage(filter, pageParam), signal),
+    getNextPageParam: (last: PagedResponseAlbum, _all: unknown, lastPage: number) =>
+      isLastPage(last, lastPage, this.pageSize) ? undefined : lastPage + 1,
+  }));
 
-  /** The current page, loaded from the backend. Aborts outdated requests by itself. */
-  private readonly pageResource = rxResource({
-    params: () =>
-      this.initialised()
-        ? { ...this.filterParams(), page: this.page(), size: this.pageSize }
-        : undefined,
-    stream: ({ params: p }) =>
-      this.albumsService.albumsGet(
-        p.addedDateFrom,
-        p.addedDateTo,
-        p.albumArtist,
-        p.artist,
-        p.city,
-        p.country,
-        p.decade,
-        p.fan,
-        p.favorite,
-        p.genre,
-        p.hasVideo,
-        undefined, // lastPlayedDateFrom
-        undefined, // lastPlayedDateTo
-        p.owned,
-        p.page,
-        p.publisher,
-        p.rating,
-        p.ratingMax,
-        p.ratingMin,
-        p.reissue,
-        p.releaseDateFrom,
-        p.releaseDateTo,
-        p.releaseYear,
-        p.search,
-        p.size,
-        p.sortBy,
-        p.sortDir,
-        p.style,
-        p.tino,
-        p.title,
-        p.wire,
-        p.wishlist,
-      ),
-  });
+  /** All albums loaded so far for the current filters. */
+  readonly albums = computed(
+    () => this.albumsQuery.data()?.pages.flatMap(page => page.content ?? []) ?? [],
+  );
 
-  /** All albums loaded so far for the current filters (page 0 … page). */
-  readonly albums = linkedSignal<
-    { page: number; response?: PagedResponseAlbum },
-    Album[]
-  >({
-    source: () => ({
-      page: this.page(),
-      response: this.pageResource.hasValue() ? this.pageResource.value() : undefined,
-    }),
-    computation: ({ page, response }, previous) => {
-      const loadedBefore = page === 0 ? [] : (previous?.value ?? []);
-      if (!response || response === previous?.source.response) {
-        return loadedBefore;
-      }
-      return [...loadedBefore, ...(response.content ?? [])];
-    },
-  });
+  /** All pages of the current filters are loaded. */
+  readonly isLastPage = computed(
+    () => this.albumsQuery.isSuccess() && !this.albumsQuery.hasNextPage(),
+  );
 
-  readonly isLoading = this.pageResource.isLoading;
+  /** The first page or the next one is on its way (not a quiet refresh of cached pages). */
+  readonly isLoading = computed(
+    () => this.albumsQuery.isLoading() || this.albumsQuery.isFetchingNextPage(),
+  );
 
   /**
    * The info box above the tiles: the first filter, a category (artist, label, genre, …) or a
@@ -158,19 +136,10 @@ export class AlbumWall {
       ? { kind: category.key, name: category.value }
       : undefined;
   });
-  readonly showWorld = this.albumFilterService.isComplete;
-
-  readonly isLastPage = computed(() => {
-    if (!this.pageResource.hasValue()) {
-      return false;
-    }
-    const response = this.pageResource.value();
-    const totalPages = response.totalPages ?? 0;
-    const currentPage = response.page ?? this.page();
-    return totalPages > 0
-      ? currentPage >= totalPages - 1
-      : (response.content?.length ?? 0) < this.pageSize;
-  });
+  /** Not before an empty URL got its default filters, which would load the world for nothing. */
+  readonly showWorld = computed(
+    () => this.initialised() && this.albumFilterService.isComplete(),
+  );
 
   readonly showBackButton = computed(
     () =>
@@ -191,7 +160,7 @@ export class AlbumWall {
     }
 
     effect(() => {
-      const error = this.pageResource.error();
+      const error = this.albumsQuery.error();
       if (error) {
         console.error('Error fetching albums:', error);
       }
@@ -209,7 +178,7 @@ export class AlbumWall {
             this.loadMore();
           }
         },
-        { rootMargin: `0px 0px ${SCROLL_THRESHOLD}px 0px` },
+        { rootMargin: `0px 0px ${SCREENS_AHEAD * 100}% 0px` },
       );
       observer.observe(this.endOfList().nativeElement);
       this.destroyRef.onDestroy(() => observer.disconnect());
@@ -250,19 +219,57 @@ export class AlbumWall {
 
   private loadMoreIfEndInView(): void {
     const top = this.endOfList().nativeElement.getBoundingClientRect().top;
-    if (top - window.innerHeight <= SCROLL_THRESHOLD) {
+    if (top <= (SCREENS_AHEAD + 1) * window.innerHeight) {
       this.loadMore();
     }
   }
 
   private loadMore(): void {
-    if (this.isLoading() || this.isLastPage()) {
+    const query = this.albumsQuery;
+    if (query.isFetching() || this.isLastPage()) {
       return;
     }
-    if (this.pageResource.status() === 'error') {
-      this.pageResource.reload(); // retry the page that failed
-    } else if (this.pageResource.hasValue()) {
-      this.page.update(page => page + 1);
+    if (query.isError()) {
+      query.refetch(); // retry the page that failed
+    } else if (query.isSuccess()) {
+      query.fetchNextPage();
     }
+  }
+
+  private loadPage(p: AlbumFilter, page: number): Observable<PagedResponseAlbum> {
+    return this.albumsService.albumsGet(
+      p.addedDateFrom,
+      p.addedDateTo,
+      p.albumArtist,
+      p.artist,
+      p.city,
+      p.country,
+      p.decade,
+      p.fan,
+      p.favorite,
+      p.genre,
+      p.hasVideo,
+      undefined, // lastPlayedDateFrom
+      undefined, // lastPlayedDateTo
+      p.owned,
+      page,
+      p.publisher,
+      p.rating,
+      p.ratingMax,
+      p.ratingMin,
+      p.reissue,
+      p.releaseDateFrom,
+      p.releaseDateTo,
+      p.releaseYear,
+      p.search,
+      this.pageSize,
+      p.sortBy,
+      p.sortDir,
+      p.style,
+      p.tino,
+      p.title,
+      p.wire,
+      p.wishlist,
+    );
   }
 }

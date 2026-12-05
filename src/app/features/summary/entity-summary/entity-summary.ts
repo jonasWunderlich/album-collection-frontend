@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { injectQuery } from '@tanstack/angular-query';
 import { Observable } from 'rxjs';
 import { AlbumArtistService, PublisherService } from '../../../api';
 import { AlbumArtist, lookupParams, Publisher } from '../../../shared/entry-types';
@@ -14,6 +14,7 @@ import {
   yearsOf,
 } from '../../../shared/info-entry';
 import { COMPACT_QUERY, mediaQuery } from '../../../shared/media-query';
+import { request } from '../../../shared/query';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { FilterLink } from '../../filter/filter-link/filter-link';
@@ -94,26 +95,28 @@ export class EntitySummary {
   readonly compact = mediaQuery(COMPACT_QUERY);
 
   /** Idle without name and discogsId; an unknown entry ends in an error (404). */
-  private readonly entityResource = rxResource({
-    params: () => {
-      const lookup = lookupParams(this.name(), this.discogsId());
-      return lookup && { kind: this.kind(), ...lookup };
-    },
-    stream: ({ params }) =>
-      (params.kind === 'albumArtist'
-        ? this.albumArtistService.albumArtistGet(params.discogsId, params.name)
-        : this.publisherService.publisherGet(
-            params.discogsId,
-            params.name,
-          )) as Observable<Entity>,
+  private readonly entityQuery = injectQuery(() => {
+    const lookup = lookupParams(this.name(), this.discogsId());
+    return {
+      queryKey: [this.kind(), lookup] as const,
+      enabled: !!lookup,
+      queryFn: ({ queryKey: [kind, params], signal }) =>
+        request(
+          (kind === 'albumArtist'
+            ? this.albumArtistService.albumArtistGet(params?.discogsId, params?.name)
+            : this.publisherService.publisherGet(
+                params?.discogsId,
+                params?.name,
+              )) as Observable<Entity>,
+          signal,
+        ),
+    };
   });
 
-  readonly entity = computed(() =>
-    this.entityResource.hasValue() ? this.entityResource.value() : undefined,
-  );
+  readonly entity = this.entityQuery.data;
 
   /** True while the box's data is on its way, also when it switches to another entry. */
-  readonly loading = computed(() => this.entityResource.isLoading());
+  readonly loading = this.entityQuery.isLoading;
 
   readonly meta = computed(() => {
     const entity = this.entity();
