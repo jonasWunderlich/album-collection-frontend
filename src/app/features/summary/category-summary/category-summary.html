@@ -11,15 +11,13 @@
           <img class="portrait" [src]="src" alt="" loading="lazy" (error)="imageFailed.set(true)" />
         }
       }
-      @if (mapMarkers().length || mapBounds() || mapAreas().length) {
-        <app-info-map
-          [markers]="mapMarkers()"
-          [areas]="mapAreas()"
-          [bounds]="mapBounds()"
-          [maxZoom]="mapMaxZoom()"
-          (markerClick)="showCity($event)"
-        />
-      }
+      <app-info-map
+        [markers]="mapMarkers()"
+        [areas]="mapAreas()"
+        [bounds]="mapBounds()"
+        [maxZoom]="mapMaxZoom()"
+        (markerClick)="showCity($event)"
+      />
     </div>
     <div class="body">
       <header class="head">

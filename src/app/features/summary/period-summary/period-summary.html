@@ -6,9 +6,7 @@
 @if (period(); as period) {
   <section class="summary" [attr.aria-label]="isDecade() ? 'Decade' : 'Year'">
     <div class="aside">
-      @if (countryAreas().length) {
-        <app-info-map [areas]="countryAreas()" [maxZoom]="3" (areaClick)="showCountry($event)" />
-      }
+      <app-info-map [areas]="countryAreas()" [maxZoom]="3" (areaClick)="showCountry($event)" />
     </div>
     <div class="body">
       <header class="head">

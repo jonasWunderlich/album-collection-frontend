@@ -1,6 +1,7 @@
 import {
-  afterNextRender,
+  afterRenderEffect,
   Component,
+  computed,
   DestroyRef,
   effect,
   ElementRef,
@@ -69,7 +70,8 @@ function cssVar(name: string, fallback: string): string {
  * outside it), otherwise on the markers and areas; with `fit` off it keeps the whole world.
  * Markers are circles sized by their album count, areas are shaded by it.
  * `projection="globe"` turns it into a rotatable globe. MapLibre is loaded on demand, so it
- * only costs something when a map is shown.
+ * only costs something when a map is shown. Without a single marker or area to draw there is
+ * no map at all instead of an empty one.
  */
 @Component({
   selector: 'app-info-map',
@@ -88,7 +90,26 @@ export class InfoMap {
   readonly markerClick = output<string>();
   readonly areaClick = output<string>();
 
-  private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
+  /** Markers with real coordinates; the rest can't be placed. */
+  readonly places = computed(() => this.markers().filter(isPlaced));
+  /** The bounds, if they are real coordinates. */
+  readonly frameBounds = computed(() => {
+    const bounds = this.bounds();
+    return bounds && bounds.every(([lat, lon]) => isPlaced({ lat, lon }))
+      ? bounds
+      : undefined;
+  });
+  /**
+   * False when nothing would be drawn (no marker or area with coordinates); then the map is
+   * left out. Bounds alone only frame an empty map, so they don't count.
+   */
+  readonly hasPlaces = computed(
+    () => this.places().length > 0 || this.areas().length > 0,
+  );
+
+  private readonly container = viewChild<ElementRef<HTMLElement>>('map');
+  /** The MapLibre map, from its creation on. */
+  private instance?: MapLibre.Map;
   /** Set once the library is loaded and the map style is ready. */
   private readonly map = signal<MapLibre.Map | undefined>(undefined);
   /** Set when the map can't be created, e.g. without WebGL. */
@@ -99,16 +120,31 @@ export class InfoMap {
   private userMoved = false;
 
   constructor() {
-    afterNextRender(async () => {
+    // The map is created once its container is there (only with places to show) and removed
+    // with it.
+    let creating = false;
+    afterRenderEffect(async () => {
+      const element = this.container()?.nativeElement;
+      if (this.instance && this.instance.getContainer() !== element) {
+        this.instance.remove();
+        this.instance = undefined;
+        this.map.set(undefined);
+      }
+      if (!element || this.instance || creating) return;
+      creating = true;
       loadStylesheet();
       const module = await import('maplibre-gl');
       // The UMD build arrives as `default` or as the module itself, depending on the bundler.
       const lib = module as unknown as { default?: typeof MapLibre };
       try {
-        this.createMap(lib.default ?? (module as unknown as typeof MapLibre));
+        if (this.container()?.nativeElement === element) {
+          this.createMap(element, lib.default ?? (module as unknown as typeof MapLibre));
+        }
       } catch {
         // No WebGL (old browser, test DOM): leave the map out instead of showing an empty box.
         this.failed.set(true);
+      } finally {
+        creating = false;
       }
     });
 
@@ -117,9 +153,9 @@ export class InfoMap {
       if (map) {
         this.draw(
           map,
-          this.markers(),
+          this.places(),
           this.areas(),
-          this.bounds(),
+          this.frameBounds(),
           this.maxZoom(),
           this.fit(),
         );
@@ -139,7 +175,7 @@ export class InfoMap {
       shownProjection = projection;
     });
 
-    inject(DestroyRef).onDestroy(() => this.map()?.remove());
+    inject(DestroyRef).onDestroy(() => this.instance?.remove());
   }
 
   /** Center and zoom that show the whole globe, or the flat world across the map's width. */
@@ -147,7 +183,7 @@ export class InfoMap {
     center: [number, number];
     zoom: number;
   } {
-    const width = this.container().nativeElement.clientWidth;
+    const width = this.container()?.nativeElement.clientWidth ?? 0;
     if (projection === 'globe') {
       // Smaller in narrow containers (phones)
       return { center: [-30, 35], zoom: width < 600 ? 0.7 : 1.4 };
@@ -156,15 +192,16 @@ export class InfoMap {
     return { center: [10, 30], zoom: width ? Math.log2(width / 512) : 1 };
   }
 
-  private createMap(lib: typeof MapLibre): void {
+  private createMap(element: HTMLElement, lib: typeof MapLibre): void {
     const map = new lib.Map({
-      container: this.container().nativeElement,
+      container: element,
       style: MAP_STYLE,
       ...this.worldView(this.projection()),
       // Page scrolling stays page scrolling; zoom with the buttons, a pinch or a double click.
       scrollZoom: false,
       attributionControl: { compact: true },
     });
+    this.instance = map;
     map.addControl(new lib.NavigationControl({ showCompass: false }), 'top-left');
 
     const color = cssVar('--text-color-link', '#009eff');
@@ -179,8 +216,8 @@ export class InfoMap {
     // The OpenFreeMap/OpenStreetMap credits start collapsed behind the ⓘ button.
     // MapLibre opens them once the attribution text arrives, so close them when the map settles.
     const collapseAttribution = () =>
-      this.container()
-        .nativeElement.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')
+      element
+        .querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')
         ?.classList.remove('maplibregl-compact-show');
     map.once('idle', collapseAttribution);
 
@@ -369,6 +406,11 @@ export class InfoMap {
     this.userMoved = false;
     map.fitBounds(area, { padding: 36, maxZoom, animate: false });
   }
+}
+
+/** True for real coordinates; 0/0 ("null island") is what missing ones turn into. */
+function isPlaced({ lat, lon }: { lat: number; lon: number }): boolean {
+  return Number.isFinite(lat) && Number.isFinite(lon) && !(lat === 0 && lon === 0);
 }
 
 /** Corner points of the biggest polygon of a shape, enough for framing it. */
