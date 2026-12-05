@@ -25,7 +25,7 @@
         <button type="button" class="back-button" (click)="goBack()" aria-label="Go Back">←</button>
       }
       @for (album of albums(); track album.urlCover; let i = $index) {
-        <app-album-list-item [album]="album" [lazy]="i > pageSize" />
+        <app-album-list-item [album]="album" [lowPriority]="i >= pageSize" />
       } @empty {
         @if (!isLoading() && !failed()) {
           <div class="no-albums">No albums found for this period.</div>
@@ -38,7 +38,7 @@
         <button type="button" class="back-button" (click)="goBack()" aria-label="Go Back">←</button>
       }
       @for (album of albums(); track album.urlCover; let i = $index) {
-        <app-album-tile [album]="album" [lazy]="i > pageSize" [showInfos]="view.infos()" />
+        <app-album-tile [album]="album" [lowPriority]="i >= pageSize" [showInfos]="view.infos()" />
       } @empty {
         @if (!isLoading() && !failed()) {
           <div class="no-albums">No albums found for this period.</div>

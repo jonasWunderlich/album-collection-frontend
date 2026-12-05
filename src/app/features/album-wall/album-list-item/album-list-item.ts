@@ -11,5 +11,5 @@ import { AlbumTileCover } from '../album-tile-cover/album-tile-cover';
 })
 export class AlbumListItem {
   readonly album = input.required<Album>();
-  readonly lazy = input(true);
+  readonly lowPriority = input(true);
 }
