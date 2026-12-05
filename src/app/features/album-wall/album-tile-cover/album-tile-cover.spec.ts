@@ -41,7 +41,7 @@ describe('AlbumTileCover', () => {
   it('puts the ThumbHash preview behind the cover until it has loaded', async () => {
     fixture.componentRef.setInput(
       'album',
-      testAlbum({ thumbHash: '1QcSHQRnh493V4dIh4eXh1h4kJUI' } as object),
+      testAlbum({ thumbHash: '1QcSHQRnh493V4dIh4eXh1h4kJUI' }),
     );
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;

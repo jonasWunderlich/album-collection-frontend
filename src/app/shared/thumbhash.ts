@@ -10,9 +10,8 @@ const MAX_CACHED = 2000;
  * shown until the real cover has loaded. Undefined when the album has no hash or it is broken.
  */
 export function thumbHashPreview(album: Album): string | undefined {
-  // Read defensively: the field only exists in the generated client once the backend has it.
-  const hash = (album as Album & { thumbHash?: unknown }).thumbHash;
-  if (typeof hash !== 'string' || !hash) {
+  const hash = album.thumbHash;
+  if (!hash) {
     return undefined;
   }
   if (previews.has(hash)) {

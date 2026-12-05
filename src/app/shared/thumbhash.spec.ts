@@ -14,18 +14,18 @@ function sampleHash(): string {
 
 describe('thumbHashPreview', () => {
   it('turns a base64 ThumbHash into a PNG data URL', () => {
-    const preview = thumbHashPreview(testAlbum({ thumbHash: sampleHash() } as object));
+    const preview = thumbHashPreview(testAlbum({ thumbHash: sampleHash() }));
     expect(preview).toMatch(/^data:image\/png;base64,/);
   });
 
   it('returns the same data URL again from the cache', () => {
-    const album = testAlbum({ thumbHash: sampleHash() } as object);
+    const album = testAlbum({ thumbHash: sampleHash() });
     expect(thumbHashPreview(album)).toBe(thumbHashPreview(album));
   });
 
   it('is undefined without a hash or with a broken one', () => {
     expect(thumbHashPreview(testAlbum())).toBeUndefined();
-    expect(thumbHashPreview(testAlbum({ thumbHash: '' } as object))).toBeUndefined();
-    expect(thumbHashPreview(testAlbum({ thumbHash: '%%%' } as object))).toBeUndefined();
+    expect(thumbHashPreview(testAlbum({ thumbHash: '' }))).toBeUndefined();
+    expect(thumbHashPreview(testAlbum({ thumbHash: '%%%' }))).toBeUndefined();
   });
 });
