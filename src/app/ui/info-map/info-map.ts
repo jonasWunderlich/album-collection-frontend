@@ -22,6 +22,10 @@ export interface MapMarker {
   count?: number;
   /** The place the box is about (drawn bigger, not clickable). */
   main?: boolean;
+  /** Extra text after the label in the popup, e.g. "Club · 1973–2006". */
+  detail?: string;
+  /** Drawn paler, e.g. a venue that has closed. */
+  faded?: boolean;
 }
 
 /** A country (or other area) drawn as a filled shape; `value` is passed on when clicked. */
@@ -237,7 +241,7 @@ export class InfoMap {
         paint: {
           'circle-radius': ['get', 'radius'],
           'circle-color': ['case', ['get', 'main'], highlight, hovering, hover, color],
-          'circle-opacity': 0.85,
+          'circle-opacity': ['case', ['get', 'faded'], 0.45, 0.85],
           'circle-stroke-color': '#fff',
           'circle-stroke-width': 1.5,
         },
@@ -277,6 +281,12 @@ export class InfoMap {
         const [feature] = map.queryRenderedFeatures(event.point, {
           layers: [PLACES, AREAS],
         });
+        // Touch screens have no hover: a tap on a place shows its name, a tap beside it hides it.
+        if (feature?.source === PLACES) {
+          popup.setLngLat(event.lngLat).setText(feature.properties['title']).addTo(map);
+        } else if (!feature) {
+          popup.remove();
+        }
         const value = feature?.properties['value'];
         if (typeof value !== 'string' || !value) return;
         if (feature.source === PLACES) this.markerClick.emit(value);
@@ -306,10 +316,18 @@ export class InfoMap {
         geometry: { type: 'Point', coordinates: [marker.lon, marker.lat] },
         properties: {
           id,
-          title: title(marker.label, marker.count),
+          title:
+            title(marker.label, marker.count) +
+            (marker.detail ? ` · ${marker.detail}` : ''),
           value: marker.main ? '' : (marker.value ?? ''),
           main: !!marker.main,
-          radius: marker.main ? 9 : 3 + 10 * Math.sqrt((marker.count ?? 0) / maxCount),
+          faded: !!marker.faded,
+          // Places without a count (e.g. venues) all get the same size
+          radius: marker.main
+            ? 9
+            : marker.count === undefined
+              ? 5
+              : 3 + 10 * Math.sqrt(marker.count / maxCount),
         },
       })),
     });

@@ -116,6 +116,58 @@ describe('CategorySummary', () => {
     expect(fixture.componentInstance.mapMarkers().map(m => m.value)).toEqual(['Berlin']);
   });
 
+  it('shows the venues of a city on the map instead of the city and frames them', async () => {
+    fixture.componentRef.setInput('kind', 'city');
+    fixture.componentRef.setInput('name', 'New York');
+    TestBed.tick();
+
+    http
+      .expectOne(r => r.url === '/city')
+      .flush({
+        name: 'New York',
+        lat: 40.71,
+        lon: -74.0,
+        bounds: [
+          [40.47, -74.25],
+          [40.91, -73.7],
+        ],
+        venues: [
+          {
+            name: 'CBGB',
+            lat: 40.72,
+            lon: -73.99,
+            type: 'Club',
+            opened: '1973',
+            closed: '2006',
+            historic: true,
+          },
+          {
+            name: 'Birdland',
+            lat: 40.76,
+            lon: -73.98,
+            type: 'Venue',
+            opened: '',
+            closed: '',
+          },
+          { name: 'Far away', lat: 52.5, lon: 13.4, type: 'Club' },
+          { name: 'No place', lat: null, lon: null },
+        ],
+      });
+    await settle();
+
+    const markers = fixture.componentInstance.mapMarkers();
+    expect(markers.map(m => [m.label, m.detail, !!m.faded, !!m.main])).toEqual([
+      ['CBGB', 'Club · 1973–2006', true, false],
+      ['Birdland', '', false, false],
+      ['Far away', 'Club', false, false],
+    ]);
+    // The venue that is far off (wrong geocode) doesn't widen the frame
+    expect(fixture.componentInstance.mapBounds()).toEqual([
+      [40.72, -73.99],
+      [40.76, -73.98],
+    ]);
+  });
+
   it('shows nothing when the backend does not know the name', async () => {
     fixture.componentRef.setInput('kind', 'city');
     fixture.componentRef.setInput('name', 'Nowhere');

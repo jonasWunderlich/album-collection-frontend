@@ -119,6 +119,22 @@ export interface CategoryCount {
 }
 
 /** A person, band or label of a city's music scene (from Wikidata). */
+/** A music venue of a city (GET /city `venues`). */
+export interface Venue {
+  name?: string;
+  nameDe?: string;
+  lat?: number | null;
+  lon?: number | null;
+  /** Years as text, empty when unknown. */
+  opened?: string;
+  closed?: string;
+  /** Closed or no longer used as a venue. */
+  historic?: boolean;
+  /** "Venue", "Club", "Theatre", "Concert hall" … */
+  type?: string;
+  wikidata?: string;
+}
+
 export interface SceneEntry {
   name?: string;
   nameDe?: string;
@@ -176,6 +192,8 @@ export interface Category {
     genres?: SceneEntry[];
     venues?: SceneEntry[];
   };
+  /** City: its music venues with coordinates. */
+  venues?: Venue[];
   [key: string]: unknown;
 }
 
