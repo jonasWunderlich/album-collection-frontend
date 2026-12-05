@@ -9,6 +9,7 @@ import {
   OnDestroy,
   signal,
 } from '@angular/core';
+import { popover } from '../../../shared/popover';
 import { AlbumFilterService } from '../album-filter-service';
 import { ChipGrip } from '../chip-grip/chip-grip';
 import { FLAG_FILTERS } from '../filter-definitions';
@@ -77,8 +78,6 @@ interface Drag {
   templateUrl: './filter-chip.html',
   styleUrl: './filter-chip.scss',
   host: {
-    '(document:click)': 'onDocumentClick($event)',
-    '(document:keydown.escape)': 'closeMenu()',
     '(pointerdown)': 'onPointerDown($event)',
     '(keydown)': 'onKeydown($event)',
     '[class.sorting]': 'sorting()',
@@ -135,6 +134,17 @@ export class FilterChip implements OnDestroy {
     ['pointerup', event => this.onPointerUp(event)],
     ['pointercancel', event => this.onPointerUp(event)],
   ];
+
+  constructor() {
+    // Clicks on the other chips in the bar close the menu, so only the title and the menu
+    // itself count as inside.
+    const host = this.host.nativeElement;
+    popover({
+      isOpen: () => this.menu() !== null,
+      close: () => this.closeMenu(),
+      inside: () => [host.querySelector('.filter-title'), host.querySelector('.filter-menu')],
+    });
+  }
 
   // Menu
 
@@ -349,18 +359,6 @@ export class FilterChip implements OnDestroy {
   private itemOfGrip(target: EventTarget | null): HTMLElement | null {
     if (!(target instanceof Element) || !target.closest('[data-grip]')) return null;
     return target.closest<HTMLElement>('[data-sort-key]');
-  }
-
-  protected onDocumentClick(event: MouseEvent): void {
-    if (!this.menu()) return;
-    const title = this.host.nativeElement.querySelector('.filter-title');
-    const menu = this.host.nativeElement.querySelector('.filter-menu');
-    const target = event.target as Node;
-    // A click in the picker can re-render it, so the target may be gone already.
-    if (!target.isConnected) return;
-    if (!title?.contains(target) && !menu?.contains(target)) {
-      this.closeMenu();
-    }
   }
 
   ngOnDestroy(): void {

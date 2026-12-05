@@ -1,4 +1,5 @@
-import { Component, computed, ElementRef, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { popover } from '../../../shared/popover';
 import { AlbumFilterService } from '../album-filter-service';
 import { ChipGrip } from '../chip-grip/chip-grip';
 import { PeriodPicker } from '../period-picker/period-picker';
@@ -13,14 +14,9 @@ import { PeriodPicker } from '../period-picker/period-picker';
   imports: [PeriodPicker, ChipGrip],
   templateUrl: './period-chip.html',
   styleUrl: './period-chip.scss',
-  host: {
-    '(document:click)': 'onDocumentClick($event)',
-    '(document:keydown.escape)': 'open.set(false)',
-  },
 })
 export class PeriodChip {
   private readonly filters = inject(AlbumFilterService);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Shows the drag handle (only when there is more than one content filter). */
   readonly draggable = input(false);
@@ -30,6 +26,10 @@ export class PeriodChip {
   readonly next = this.filters.nextPeriod;
 
   readonly open = signal(false);
+
+  constructor() {
+    popover({ isOpen: this.open, close: () => this.open.set(false) });
+  }
 
   readonly label = computed(() => {
     const period = this.period();
@@ -48,11 +48,5 @@ export class PeriodChip {
   clear(): void {
     this.open.set(false);
     this.filters.clearPeriod();
-  }
-
-  protected onDocumentClick(event: MouseEvent): void {
-    if (this.open() && !this.host.nativeElement.contains(event.target as Node)) {
-      this.open.set(false);
-    }
   }
 }

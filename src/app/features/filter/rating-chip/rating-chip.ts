@@ -1,4 +1,5 @@
-import { Component, computed, ElementRef, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { popover } from '../../../shared/popover';
 import { AlbumFilterService } from '../album-filter-service';
 import { RatingFilterType } from '../types';
 
@@ -32,19 +33,21 @@ export const RATING_VALUES = Array.from({ length: 11 }, (_, i) => i);
   imports: [],
   templateUrl: './rating-chip.html',
   styleUrl: './rating-chip.scss',
-  host: {
-    '(document:click)': 'onDocumentClick($event)',
-    '(document:keydown.escape)': 'onEscape()',
-  },
 })
 export class RatingChip {
   private readonly albumFilterService = inject(AlbumFilterService);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly types = RATING_TYPE_ITEMS;
   readonly values = RATING_VALUES;
 
   readonly openMenu = signal<'type' | 'value' | null>(null);
+
+  constructor() {
+    popover({
+      isOpen: () => this.openMenu() !== null,
+      close: () => this.openMenu.set(null),
+    });
+  }
 
   private readonly filter = computed(() => {
     const p = this.albumFilterService.filter();
@@ -82,15 +85,5 @@ export class RatingChip {
   clear(): void {
     this.openMenu.set(null);
     this.albumFilterService.clearRatingFilter();
-  }
-
-  protected onDocumentClick(event: MouseEvent): void {
-    if (this.openMenu() && !this.host.nativeElement.contains(event.target as Node)) {
-      this.openMenu.set(null);
-    }
-  }
-
-  protected onEscape(): void {
-    this.openMenu.set(null);
   }
 }

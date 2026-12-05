@@ -1,4 +1,5 @@
-import { Component, computed, ElementRef, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { popover } from '../../../shared/popover';
 import { AlbumFilterService } from '../album-filter-service';
 import { SortOptions } from '../types';
 
@@ -32,19 +33,18 @@ export const SORT_OPTION_ITEMS: SortOptionItem[] = [
   imports: [],
   templateUrl: './sort-chip.html',
   styleUrl: './sort-chip.scss',
-  host: {
-    '(document:click)': 'onDocumentClick($event)',
-    '(document:keydown.escape)': 'onEscape()',
-  },
 })
 export class SortChip {
   private readonly albumFilterService = inject(AlbumFilterService);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Sort options that make no sense in the current view (e.g. year inside a single year). */
   readonly hiddenOptions = input<SortOptions[]>([]);
 
   readonly open = signal(false);
+
+  constructor() {
+    popover({ isOpen: this.open, close: () => this.open.set(false) });
+  }
 
   readonly sortBy = computed(() => this.albumFilterService.filter().sortBy);
   readonly sortDir = computed(() => this.albumFilterService.filter().sortDir);
@@ -78,15 +78,5 @@ export class SortChip {
 
   toggleDirection(): void {
     this.albumFilterService.toggleSortDir();
-  }
-
-  protected onDocumentClick(event: MouseEvent): void {
-    if (this.open() && !this.host.nativeElement.contains(event.target as Node)) {
-      this.open.set(false);
-    }
-  }
-
-  protected onEscape(): void {
-    this.open.set(false);
   }
 }
