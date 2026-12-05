@@ -1,5 +1,6 @@
-import { Component, effect, ElementRef, inject, signal, untracked } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { CURRENT_YEAR } from '../../../shared/dates';
+import { popover } from '../../../shared/popover';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { AlbumFilter } from '../../filter/types';
@@ -28,14 +29,9 @@ const MENU_LISTS: MenuEntry[] = [
   imports: [FilterLink],
   templateUrl: './nav.html',
   styleUrl: './nav.scss',
-  host: {
-    '(document:keydown.escape)': 'menuOpen.set(false)',
-    '(document:click)': 'onDocumentClick($event)',
-  },
 })
 export class Nav {
   private readonly filters = inject(AlbumFilterService);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly menuOpen = signal(false);
 
@@ -43,6 +39,8 @@ export class Nav {
   readonly homeParams: Partial<AlbumFilter> = { releaseYear: CURRENT_YEAR };
 
   constructor() {
+    popover({ isOpen: this.menuOpen, close: () => this.closeMenu() });
+
     // Any navigation (a menu entry, home, a filter link) closes the menu.
     const params = this.filters.params;
     effect(() => {
@@ -74,11 +72,5 @@ export class Nav {
           (s.kind === 'flag' || s.label === entry.params[s.key as keyof AlbumFilter]),
       )
     );
-  }
-
-  protected onDocumentClick(event: MouseEvent): void {
-    if (this.menuOpen() && !this.host.nativeElement.contains(event.target as Node)) {
-      this.closeMenu();
-    }
   }
 }
