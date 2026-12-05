@@ -1,8 +1,11 @@
 import { CategoryKind } from '../../shared/entry-types';
 
 /**
- * Which filters have an info box of their own. Kept apart from the box components, so the
- * album wall can pick a box without loading the boxes themselves (they are deferred).
+ * Which info box a filter gets. Kept apart from the box components, so the album wall can pick
+ * a box without loading the boxes themselves (they are deferred). There are three box types:
+ * - entity box (EntitySummary): albumArtist, publisher (label)
+ * - category box (CategorySummary): genre, style, city, country
+ * - period box (PeriodSummary): releaseYear, decade, picked via AlbumFilterService.primaryPeriod
  */
 
 /** The filters with an entity box: an album artist (GET /albumArtist) or a label (GET /publisher). */
