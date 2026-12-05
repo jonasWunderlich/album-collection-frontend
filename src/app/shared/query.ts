@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { EnvironmentProviders } from '@angular/core';
+import { computed, EnvironmentProviders, Signal } from '@angular/core';
 import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query';
 import { Observable } from 'rxjs';
 
@@ -58,4 +58,35 @@ export function request<T>(source: Observable<T>, signal: AbortSignal): Promise<
       { once: true },
     );
   });
+}
+
+/**
+ * A failed request worth telling about: the backend is down, timed out or answered 5xx. An
+ * unknown entry (404, e.g. a genre the backend doesn't know) is no error to the user: the view
+ * just shows nothing, as before.
+ */
+export function isLoadError(error: unknown): boolean {
+  return !!error && !(error instanceof HttpErrorResponse && error.status === 404);
+}
+
+/** The parts of a query (injectQuery, injectInfiniteQuery) that loadState() looks at. */
+interface QueryLike {
+  data: Signal<unknown>;
+  error: Signal<unknown>;
+  isFetching: Signal<boolean>;
+  refetch: () => unknown;
+}
+
+/**
+ * What a view shows about a query besides its data:
+ * - `loading`: no data yet and the request is on its way (also again after "Nochmal versuchen"),
+ * - `failed`: the request failed (see isLoadError) and is not being repeated right now,
+ * - `retry()`: asks the backend again.
+ */
+export function loadState(query: QueryLike) {
+  return {
+    loading: computed(() => query.isFetching() && query.data() === undefined),
+    failed: computed(() => !query.isFetching() && isLoadError(query.error())),
+    retry: () => void query.refetch(),
+  };
 }

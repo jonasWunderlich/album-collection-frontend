@@ -16,7 +16,8 @@ import { injectInfiniteQuery } from '@tanstack/angular-query';
 import { Observable } from 'rxjs';
 import { AlbumsService, PagedResponseAlbum } from '../../../api';
 import { CURRENT_YEAR } from '../../../shared/dates';
-import { request } from '../../../shared/query';
+import { loadState, request } from '../../../shared/query';
+import { LoadError } from '../../../ui/load-error/load-error';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { ControlsRow } from '../../filter/controls-row/controls-row';
 import { AlbumFilter } from '../../filter/types';
@@ -61,6 +62,7 @@ function isLastPage(
     WorldSummary,
     ViewControls,
     AlbumListItem,
+    LoadError,
   ],
   templateUrl: './album-wall.html',
   styleUrl: './album-wall.scss',
@@ -109,9 +111,18 @@ export class AlbumWall {
     () => this.albumsQuery.isSuccess() && !this.albumsQuery.hasNextPage(),
   );
 
-  /** The first page or the next one is on its way (not a quiet refresh of cached pages). */
+  /** The first page failed (backend down, timeout, 5xx) or the next one did; not for a 404. */
+  readonly failed = loadState(this.albumsQuery).failed;
+
+  /**
+   * The first page or the next one is on its way, also again after "Nochmal versuchen" (not a
+   * quiet refresh of cached pages).
+   */
   readonly isLoading = computed(
-    () => this.albumsQuery.isLoading() || this.albumsQuery.isFetchingNextPage(),
+    () =>
+      this.albumsQuery.isLoading() ||
+      this.albumsQuery.isFetchingNextPage() ||
+      (this.albumsQuery.isError() && this.albumsQuery.isFetching()),
   );
 
   /**
@@ -190,6 +201,16 @@ export class AlbumWall {
     });
   }
 
+  /** "Nochmal versuchen": asks again for the page that failed, the first or the next one. */
+  retry(): void {
+    const query = this.albumsQuery;
+    if (query.isFetchNextPageError()) {
+      query.fetchNextPage();
+    } else {
+      query.refetch();
+    }
+  }
+
   goBack(): void {
     this.location.back();
   }
@@ -224,14 +245,12 @@ export class AlbumWall {
 
   private loadMore(): void {
     const query = this.albumsQuery;
-    if (query.isFetching() || this.isLastPage()) {
+    // After a failed page only "Nochmal versuchen" asks again: scrolling must not keep
+    // hammering a backend that is down.
+    if (query.isFetching() || !query.isSuccess() || this.isLastPage()) {
       return;
     }
-    if (query.isError()) {
-      query.refetch(); // retry the page that failed
-    } else if (query.isSuccess()) {
-      query.fetchNextPage();
-    }
+    query.fetchNextPage();
   }
 
   private loadPage(p: AlbumFilter, page: number): Observable<PagedResponseAlbum> {

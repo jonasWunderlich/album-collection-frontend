@@ -27,7 +27,7 @@
       @for (album of albums(); track album.urlCover; let i = $index) {
         <app-album-list-item [album]="album" [lazy]="i > pageSize" />
       } @empty {
-        @if (!isLoading()) {
+        @if (!isLoading() && !failed()) {
           <div class="no-albums">No albums found for this period.</div>
         }
       }
@@ -40,10 +40,16 @@
       @for (album of albums(); track album.urlCover; let i = $index) {
         <app-album-tile [album]="album" [lazy]="i > pageSize" [showInfos]="view.infos()" />
       } @empty {
-        @if (!isLoading()) {
+        @if (!isLoading() && !failed()) {
           <div class="no-albums">No albums found for this period.</div>
         }
       }
+    </div>
+  }
+  @if (failed() && !isLoading()) {
+    <!-- Right where the albums are missing: instead of the wall, or at the end of the list. -->
+    <div class="load-error">
+      <app-load-error (retry)="retry()" />
     </div>
   }
   <div #endOfList class="end-of-list" aria-hidden="true"></div>

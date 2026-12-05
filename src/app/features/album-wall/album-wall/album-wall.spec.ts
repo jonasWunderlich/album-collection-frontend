@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { QueryClient } from '@tanstack/angular-query';
 import { testAlbum } from '../../../../testing/test-album';
 import { BASE_PATH, PagedResponseAlbum } from '../../../api';
 import { provideQueryCache } from '../../../shared/query';
@@ -39,6 +40,11 @@ describe('AlbumWall', () => {
 
     http = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
+    // The cache asks twice more after a server error; in these tests the first failure counts.
+    const client = TestBed.inject(QueryClient);
+    client.setDefaultOptions({
+      queries: { ...client.getDefaultOptions().queries, retry: false },
+    });
     await router.navigateByUrl('/?genre=Jazz&sortBy=rating&sortDir=desc');
 
     fixture = TestBed.createComponent(AlbumWall);
@@ -172,5 +178,57 @@ describe('AlbumWall', () => {
     TestBed.tick();
     expect(fixture.componentInstance.albums().map(a => a.title)).toEqual(['A', 'B', 'C']);
     http.expectNone(r => r.url === '/albums');
+  });
+
+  describe('when a request fails', () => {
+    const serverError = { status: 500, statusText: 'Server Error' };
+
+    function text(): string {
+      return (fixture.nativeElement as HTMLElement).textContent ?? '';
+    }
+
+    function retryButton(): HTMLButtonElement | null {
+      return (fixture.nativeElement as HTMLElement).querySelector(
+        'app-load-error button',
+      );
+    }
+
+    it('shows the error instead of "no albums" and loads again on retry', async () => {
+      expectAlbumsRequest(0).flush('down', serverError);
+      await settle();
+
+      expect(text()).toContain('Konnte nicht geladen werden');
+      expect(text()).not.toContain('No albums found');
+
+      retryButton()!.click();
+      TestBed.tick();
+      expect(retryButton()).toBeNull();
+      expectAlbumsRequest(0).flush(page(0, 1, ['A']));
+      await settle();
+
+      expect(fixture.componentInstance.albums().map(a => a.title)).toEqual(['A']);
+      expect(text()).not.toContain('Konnte nicht geladen werden');
+    });
+
+    it('keeps the loaded albums and asks again only for the page that failed', async () => {
+      expectAlbumsRequest(0).flush(page(0, 2, ['A', 'B']));
+      await settle();
+      expectAlbumsRequest(1).flush('down', serverError);
+      await settle();
+
+      expect(fixture.componentInstance.albums().map(a => a.title)).toEqual(['A', 'B']);
+      expect(text()).toContain('Konnte nicht geladen werden');
+
+      retryButton()!.click();
+      expectAlbumsRequest(1).flush(page(1, 2, ['C']));
+      await settle();
+
+      expect(fixture.componentInstance.albums().map(a => a.title)).toEqual([
+        'A',
+        'B',
+        'C',
+      ]);
+      expect(text()).not.toContain('Konnte nicht geladen werden');
+    });
   });
 });

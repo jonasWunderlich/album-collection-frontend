@@ -39,6 +39,13 @@
   height: 1px;
 }
 
+.load-error {
+  display: flex;
+  justify-content: center;
+  // Room below, so the round view buttons at the bottom right never cover it
+  padding: 24px var(--padding-horizontal-md) 96px;
+}
+
 .album-list {
   display: grid;
   grid-template-columns: auto auto auto auto auto;

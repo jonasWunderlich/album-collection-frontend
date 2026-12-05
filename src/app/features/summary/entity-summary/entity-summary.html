@@ -1,5 +1,7 @@
-@if (loading()) {
+@if (load.loading()) {
   <app-loading-bar />
+} @else if (load.failed()) {
+  <app-load-error (retry)="load.retry()" />
 }
 @if (entity(); as entity) {
   <section class="summary" [attr.aria-label]="config().ariaLabel">

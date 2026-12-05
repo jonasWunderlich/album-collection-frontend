@@ -181,5 +181,7 @@ describe('CategorySummary', () => {
     await settle();
 
     expect(fixture.nativeElement.querySelector('section')).toBeNull();
+    // An unknown name is no failure: no load error either.
+    expect(fixture.nativeElement.querySelector('app-load-error')).toBeNull();
   });
 });
