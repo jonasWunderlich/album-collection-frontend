@@ -74,11 +74,6 @@ function injectCategoryLoader(): (query: CategoryQuery) => Observable<Category> 
   };
 }
 
-/** Whether a filter key has a category box of its own. */
-export function isCategoryKind(key: string): key is CategoryKind {
-  return key in KIND_LABELS;
-}
-
 const KIND_LABELS: Record<CategoryKind, string> = {
   genre: 'Genre',
   style: 'Style',

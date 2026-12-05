@@ -3,7 +3,7 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { testAlbum } from '../../../../testing/test-album';
 import { BASE_PATH, PagedResponseAlbum } from '../../../api';
@@ -43,6 +43,9 @@ describe('AlbumWall', () => {
 
     fixture = TestBed.createComponent(AlbumWall);
     TestBed.tick();
+    // The info boxes are a deferred block; load it as the browser would right after rendering.
+    const [boxes] = await fixture.getDeferBlocks();
+    await boxes.render(DeferBlockState.Complete);
     http.expectOne('/yearsAndDecades').flush({ releaseYears: [], decades: [] });
   });
 

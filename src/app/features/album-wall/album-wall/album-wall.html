@@ -1,14 +1,18 @@
 <app-nav />
 
 @if (view.boxes()) {
-  @if (entityBox(); as box) {
-    <app-entity-summary [kind]="box.kind" [name]="box.name" />
-  } @else if (categoryBox(); as box) {
-    <app-category-summary [kind]="box.kind" [name]="box.name" />
-  } @else if (period(); as period) {
-    <app-period-summary [kind]="period.key" [value]="period.value" />
-  } @else if (showWorld()) {
-    <app-world-summary />
+  <!-- The info boxes come in their own chunk, loaded right after the first render: the album
+       wall doesn't wait for them, and a visit without boxes never loads them. -->
+  @defer (on immediate) {
+    @if (entityBox(); as box) {
+      <app-entity-summary [kind]="box.kind" [name]="box.name" />
+    } @else if (categoryBox(); as box) {
+      <app-category-summary [kind]="box.kind" [name]="box.name" />
+    } @else if (period(); as period) {
+      <app-period-summary [kind]="period.key" [value]="period.value" />
+    } @else if (showWorld()) {
+      <app-world-summary />
+    }
   }
 }
 
