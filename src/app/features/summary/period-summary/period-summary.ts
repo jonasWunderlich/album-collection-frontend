@@ -10,9 +10,10 @@ import {
   RankedItem,
   rankingOf,
 } from '../../../shared/info-entry';
-import { request } from '../../../shared/query';
+import { loadState, request } from '../../../shared/query';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { InfoMap, MapArea } from '../../../ui/info-map/info-map';
+import { LoadError } from '../../../ui/load-error/load-error';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { FilterLink } from '../../filter/filter-link/filter-link';
@@ -26,13 +27,22 @@ const SKIPPED_LABELS = ['Not On Label'];
 
 /**
  * Summary of a release year or decade, shown above the tiles while it is the first filter (set
- * before any category; filters added later only narrow the wall). Loads GET /year or /decade and shows nothing while loading or
- * when the backend doesn't know the period: the totals, a map with the countries (shaded by
+ * before any category; filters added later only narrow the wall). Loads GET /year or /decade (a loading bar while
+ * loading, nothing for a period the backend doesn't know, the load error when the request
+ * failed) and shows the totals, a map with the countries (shaded by
  * albums), the albums per year of a decade, genres, styles, rankings and highlights.
  */
 @Component({
   selector: 'app-period-summary',
-  imports: [DescriptionCarousel, FilterLink, InfoMap, InfoList, InfoYears, LoadingBar],
+  imports: [
+    DescriptionCarousel,
+    FilterLink,
+    InfoMap,
+    InfoList,
+    InfoYears,
+    LoadingBar,
+    LoadError,
+  ],
   templateUrl: './period-summary.html',
   styleUrls: ['../info-box/info-box.scss', './period-summary.scss'],
 })
@@ -57,8 +67,11 @@ export class PeriodSummary {
 
   readonly period = this.periodQuery.data;
 
-  /** True while the box's data is on its way, also when it switches to another entry. */
-  readonly loading = this.periodQuery.isLoading;
+  /**
+   * Loading bar while the box's data is on its way (also when it switches to another entry),
+   * the load error with "Nochmal versuchen" when the request failed.
+   */
+  readonly load = loadState(this.periodQuery);
 
   readonly isDecade = computed(() => this.kind() === 'decade');
 

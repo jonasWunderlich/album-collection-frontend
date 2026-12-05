@@ -14,8 +14,9 @@ import {
   yearsOf,
 } from '../../../shared/info-entry';
 import { COMPACT_QUERY, mediaQuery } from '../../../shared/media-query';
-import { request } from '../../../shared/query';
+import { loadState, request } from '../../../shared/query';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
+import { LoadError } from '../../../ui/load-error/load-error';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { InfoLinks } from '../parts/info-links/info-links';
@@ -66,11 +67,20 @@ const CONFIG: Record<EntityKind, EntityConfig> = {
 /**
  * Short summary of an album artist or a label, shown above the tiles while that filter comes
  * first. Loads the entry from GET /albumArtist or /publisher (by discogsId if known, otherwise
- * by name) and shows nothing while loading or when the backend doesn't know it.
+ * by name). Shows a loading bar while loading, nothing when the backend doesn't know it (404)
+ * and the load error when the request failed.
  */
 @Component({
   selector: 'app-entity-summary',
-  imports: [FilterLink, DescriptionCarousel, InfoList, PlaceMap, LoadingBar, InfoLinks],
+  imports: [
+    FilterLink,
+    DescriptionCarousel,
+    InfoList,
+    PlaceMap,
+    LoadingBar,
+    LoadError,
+    InfoLinks,
+  ],
   templateUrl: './entity-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -108,8 +118,11 @@ export class EntitySummary {
 
   readonly entity = this.entityQuery.data;
 
-  /** True while the box's data is on its way, also when it switches to another entry. */
-  readonly loading = this.entityQuery.isLoading;
+  /**
+   * Loading bar while the box's data is on its way (also when it switches to another entry),
+   * the load error with "Nochmal versuchen" when the request failed.
+   */
+  readonly load = loadState(this.entityQuery);
 
   readonly meta = computed(() => {
     const entity = this.entity();

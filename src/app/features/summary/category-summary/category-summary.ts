@@ -19,9 +19,10 @@ import {
   taglineOf,
   yearsOf,
 } from '../../../shared/info-entry';
-import { request } from '../../../shared/query';
+import { loadState, request } from '../../../shared/query';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { InfoMap, MapArea, MapBounds, MapMarker } from '../../../ui/info-map/info-map';
+import { LoadError } from '../../../ui/load-error/load-error';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { InfoDecades } from '../parts/info-decades/info-decades';
@@ -87,13 +88,22 @@ const SKIPPED_LABELS = ['Not On Label'];
 
 /**
  * Summary of a genre, style, city or country, shown above the tiles while that filter is set.
- * Loads the entry from GET /genre, /style, /city or /country by name and shows nothing while
- * loading or when the backend doesn't know it. Every part is optional: countries, for example,
+ * Loads the entry from GET /genre, /style, /city or /country by name and shows only a loading
+ * bar while loading, nothing when the backend doesn't know it (404) and the load error when the
+ * request failed. Every part is optional: countries, for example,
  * often come without texts or image.
  */
 @Component({
   selector: 'app-category-summary',
-  imports: [DescriptionCarousel, InfoDecades, InfoLinks, InfoMap, InfoList, LoadingBar],
+  imports: [
+    DescriptionCarousel,
+    InfoDecades,
+    InfoLinks,
+    InfoMap,
+    InfoList,
+    LoadingBar,
+    LoadError,
+  ],
   templateUrl: './category-summary.html',
   styleUrl: '../info-box/info-box.scss',
 })
@@ -109,8 +119,11 @@ export class CategorySummary {
 
   readonly category = this.categoryQuery.data;
 
-  /** True while the box's data is on its way, also when it switches to another entry. */
-  readonly loading = this.categoryQuery.isLoading;
+  /**
+   * Loading bar while the box's data is on its way (also when it switches to another entry),
+   * the load error with "Nochmal versuchen" when the request failed.
+   */
+  readonly load = loadState(this.categoryQuery);
 
   readonly kindLabel = computed(() => KIND_LABELS[this.kind()]);
 

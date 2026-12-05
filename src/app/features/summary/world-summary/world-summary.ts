@@ -6,8 +6,9 @@ import { readCookie, writeCookie } from '../../../shared/cookie';
 import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
 import { World } from '../../../shared/entry-types';
 import { rankingOf, taglineOf } from '../../../shared/info-entry';
-import { request } from '../../../shared/query';
+import { loadState, request } from '../../../shared/query';
 import { InfoMap, MapArea, MapMarker } from '../../../ui/info-map/info-map';
+import { LoadError } from '../../../ui/load-error/load-error';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { InfoDecades } from '../parts/info-decades/info-decades';
@@ -34,7 +35,7 @@ function storeProjection(projection: Projection): void {
  */
 @Component({
   selector: 'app-world-summary',
-  imports: [InfoDecades, InfoMap, InfoList, LoadingBar],
+  imports: [InfoDecades, InfoMap, InfoList, LoadingBar, LoadError],
   templateUrl: './world-summary.html',
   styleUrls: ['../info-box/info-box.scss', './world-summary.scss'],
 })
@@ -53,8 +54,11 @@ export class WorldSummary {
 
   readonly world = this.worldQuery.data;
 
-  /** True while the box's data is on its way, also when it switches to another entry. */
-  readonly loading = this.worldQuery.isLoading;
+  /**
+   * Loading bar while the box's data is on its way (also when it switches to another entry),
+   * the load error with "Nochmal versuchen" when the request failed.
+   */
+  readonly load = loadState(this.worldQuery);
 
   private readonly shapes = resource({ loader: () => loadCountryShapes() });
 

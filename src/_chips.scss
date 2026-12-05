@@ -6,6 +6,7 @@
 //   .chip-value    blue filter value                         2026, Hip Hop, Rating min, Tino
 //   .chip-control  purple control                            ← → ↓, the rating number
 //   .chip-remove   red ✕ that removes the filter
+//   .chip-note     red message, no button                    Konnte nicht geladen werden
 //
 // A value that can be dragged carries [data-grip] and shows the dots ⠿ (.chip-grip) inside.
 //
@@ -52,6 +53,7 @@
 .chip-value,
 .chip-control,
 .chip-remove,
+.chip-note,
 .chip-menu {
   border-radius: var(--chip-radius);
 }
@@ -70,7 +72,8 @@
 .chip-label,
 .chip-value,
 .chip-control,
-.chip-remove {
+.chip-remove,
+.chip-note {
   display: flex;
   flex: none;
   align-items: center;
@@ -141,6 +144,18 @@ span.chip-value:not([data-grip]) {
 
   &:hover {
     background: var(--color-filter);
+  }
+}
+
+.chip-note {
+  min-height: var(--chip-height);
+  height: auto;
+  background: var(--color-critical);
+  cursor: default;
+
+  // Not clickable, so no pink hover.
+  &:hover:not(:disabled) {
+    background: var(--color-critical);
   }
 }
 

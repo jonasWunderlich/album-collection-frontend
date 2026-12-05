@@ -1,0 +1,15 @@
+:host {
+  max-width: 100%;
+}
+
+// On narrow screens the message wraps instead of pushing the button off the screen.
+.chip-note {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+}
+
+.chip-control {
+  gap: 6px;
+}

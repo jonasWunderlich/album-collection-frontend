@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { QueryClient } from '@tanstack/angular-query';
 import { BASE_PATH } from '../../../api';
 import { provideQueryCache } from '../../../shared/query';
 import { WorldSummary } from './world-summary';
@@ -97,5 +98,27 @@ describe('WorldSummary', () => {
     expect(TestBed.createComponent(WorldSummary).componentInstance.projection()).toBe(
       'globe',
     );
+  });
+
+  it('shows the load error when the backend fails and loads again on retry', async () => {
+    const client = TestBed.inject(QueryClient);
+    client.setDefaultOptions({
+      queries: { ...client.getDefaultOptions().queries, retry: false },
+    });
+    TestBed.tick();
+    http.expectOne('/world').flush('down', { status: 503, statusText: 'Unavailable' });
+    await settle();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Konnte nicht geladen werden');
+
+    host.querySelector<HTMLButtonElement>('app-load-error button')!.click();
+    TestBed.tick();
+    expect(host.querySelector('app-loading-bar')).not.toBeNull();
+    http.expectOne('/world').flush({ totals: { albums: 12 } });
+    await settle();
+
+    expect(host.textContent).toContain('12 albums');
+    expect(host.querySelector('app-load-error')).toBeNull();
   });
 });
