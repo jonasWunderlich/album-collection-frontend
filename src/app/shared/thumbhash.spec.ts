@@ -13,9 +13,10 @@ function sampleHash(): string {
 }
 
 describe('thumbHashPreview', () => {
-  it('turns a base64 ThumbHash into a PNG data URL', () => {
+  it('turns a base64 ThumbHash into a PNG data URL and its average color', () => {
     const preview = thumbHashPreview(testAlbum({ thumbHash: sampleHash() }));
-    expect(preview).toMatch(/^data:image\/png;base64,/);
+    expect(preview?.url).toMatch(/^data:image\/png;base64,/);
+    expect(preview?.color).toMatch(/^rgb\(2[23]\d 1[12]\d (39|40|41)\)$/);
   });
 
   it('returns the same data URL again from the cache', () => {

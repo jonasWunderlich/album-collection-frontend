@@ -47,6 +47,7 @@ describe('AlbumTileCover', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.classList).toContain('has-preview');
     expect(host.style.backgroundImage).toContain('data:image/png;base64,');
+    expect(host.style.backgroundColor).toMatch(/^rgb\(/);
 
     const img = host.querySelector('img')!;
     expect(img.classList).not.toContain('loaded');
