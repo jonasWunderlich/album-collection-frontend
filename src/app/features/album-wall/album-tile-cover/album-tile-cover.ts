@@ -1,4 +1,12 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  linkedSignal,
+  viewChild,
+} from '@angular/core';
 import { Album } from '../../../api';
 import { thumbHashPreview } from '../../../shared/thumbhash';
 
@@ -21,11 +29,31 @@ export class AlbumTileCover {
    */
   readonly lowPriority = input(true);
 
-  /** Set when the cover fails to load; starts over for a different album. */
-  readonly imageError = linkedSignal({ source: this.album, computation: () => false });
+  /**
+   * The cover's address. Load state hangs on it, not on the album object: the same tile can get
+   * a new object for the same album (a refreshed page, or another album with the same cover),
+   * and then the image loads no second time, so a reset would hide it behind the preview.
+   */
+  private readonly src = computed(() => this.album().urlCover);
+
+  /** Set when the cover fails to load; starts over for a different cover. */
+  readonly imageError = linkedSignal({ source: this.src, computation: () => false });
 
   /** Set once the cover is there; until then the ThumbHash preview shows through. */
-  readonly loaded = linkedSignal({ source: this.album, computation: () => false });
+  readonly loaded = linkedSignal({ source: this.src, computation: () => false });
+
+  private readonly image = viewChild<ElementRef<HTMLImageElement>>('cover');
+
+  constructor() {
+    // Safety net: an image that is already complete (from the browser cache) counts as loaded,
+    // even if its load event was missed.
+    afterRenderEffect(() => {
+      const image = this.image()?.nativeElement;
+      if (!this.loaded() && image?.complete && image.naturalWidth > 0) {
+        this.loaded.set(true);
+      }
+    });
+  }
 
   readonly hasValidCover = computed(() => !!this.album().urlCover && !this.imageError());
 
