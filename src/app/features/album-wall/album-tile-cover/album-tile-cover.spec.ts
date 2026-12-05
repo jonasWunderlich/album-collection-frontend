@@ -55,4 +55,31 @@ describe('AlbumTileCover', () => {
     await fixture.whenStable();
     expect(img.classList).toContain('loaded');
   });
+
+  it('keeps a loaded cover visible when the tile gets a new object for the same cover', async () => {
+    const album = testAlbum({ thumbHash: '1QcSHQRnh493V4dIh4eXh1h4kJUI' });
+    fixture.componentRef.setInput('album', album);
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector('img')!.dispatchEvent(new Event('load'));
+    await fixture.whenStable();
+
+    // Same cover, new object (refreshed page or a duplicate album): no second load event comes.
+    fixture.componentRef.setInput('album', { ...album, rating: 9 });
+    await fixture.whenStable();
+    expect(host.querySelector('img')!.classList).toContain('loaded');
+  });
+
+  it('waits for the load event again when the cover changes', async () => {
+    const album = testAlbum({ thumbHash: '1QcSHQRnh493V4dIh4eXh1h4kJUI' });
+    fixture.componentRef.setInput('album', album);
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector('img')!.dispatchEvent(new Event('load'));
+    await fixture.whenStable();
+
+    fixture.componentRef.setInput('album', { ...album, urlCover: '/cover/other.jpg' });
+    await fixture.whenStable();
+    expect(host.querySelector('img')!.classList).not.toContain('loaded');
+  });
 });
