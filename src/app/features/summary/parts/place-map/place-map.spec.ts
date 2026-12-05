@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BASE_PATH } from '../../../../api';
+import { loadCountryShapes } from '../../../../shared/country-shapes';
 import { provideQueryCache } from '../../../../shared/query';
 import { PlaceMap } from './place-map';
 
@@ -56,7 +57,7 @@ describe('PlaceMap', () => {
     http.expectNone(r => r.url === '/country');
   });
 
-  it('falls back to the country area by ISO code when the city is unknown', async () => {
+  it('falls back to the country outline by ISO code when the city is unknown', async () => {
     fixture.componentRef.setInput('city', 'Nowhere');
     fixture.componentRef.setInput('country', 'DE');
     TestBed.tick();
@@ -68,18 +69,34 @@ describe('PlaceMap', () => {
 
     http
       .expectOne(r => r.url === '/country' && r.params.get('iso') === 'DE')
-      .flush({
-        bounds: [
-          [47.3, 5.9],
-          [55.1, 15.0],
-        ],
-      });
+      .flush({ name: { en: 'Germany' }, iso: 'DE' });
+    await settle();
+    await loadCountryShapes();
     await settle();
 
     expect(fixture.componentInstance.marker()).toBeUndefined();
-    expect(fixture.componentInstance.countryBounds()).toEqual([
-      [47.3, 5.9],
-      [55.1, 15.0],
+    expect(fixture.componentInstance.countryArea().map(area => area.label)).toEqual([
+      'Germany',
+    ]);
+  });
+
+  it('falls back to the country when the city has no coordinates', async () => {
+    fixture.componentRef.setInput('city', 'Manchester');
+    fixture.componentRef.setInput('country', 'United Kingdom');
+    TestBed.tick();
+
+    http.expectOne(r => r.url === '/city').flush({ name: 'Manchester', country: 'UK' });
+    await settle();
+
+    http
+      .expectOne(r => r.urlWithParams === '/country?name=United%20Kingdom')
+      .flush({ name: { en: 'United Kingdom' } });
+    await settle();
+    await loadCountryShapes();
+    await settle();
+
+    expect(fixture.componentInstance.countryArea().map(area => area.label)).toEqual([
+      'United Kingdom',
     ]);
   });
 });
