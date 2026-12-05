@@ -41,7 +41,7 @@
   }
 }
 
-// The whole image, never cropped
+// The whole image, never cropped or distorted; stacked on phones it takes the full width
 .portrait {
   display: block;
   width: 100%;
@@ -67,12 +67,6 @@
     app-place-map {
       flex: none;
     }
-  }
-
-  .portrait {
-    width: auto;
-    max-width: 100%;
-    max-height: 320px;
   }
 }
 
