@@ -9,7 +9,8 @@ import { thumbHashPreview } from '../../../shared/thumbhash';
   styleUrl: './album-tile-cover.scss',
   host: {
     '[class.has-preview]': '!!preview()',
-    '[style.background-image]': 'preview() ? "url(" + preview() + ")" : null',
+    '[style.background-image]': 'preview() ? "url(" + preview()!.url + ")" : null',
+    '[style.background-color]': 'preview()?.color ?? null',
   },
 })
 export class AlbumTileCover {
