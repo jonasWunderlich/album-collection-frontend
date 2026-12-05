@@ -242,7 +242,7 @@ export class InfoMap {
           'circle-radius': ['get', 'radius'],
           'circle-color': ['case', ['get', 'main'], highlight, hovering, hover, color],
           'circle-opacity': ['case', ['get', 'faded'], 0.45, 0.85],
-          'circle-stroke-color': '#fff',
+          'circle-stroke-color': cssVar('--color-white', '#fff'),
           'circle-stroke-width': 1.5,
         },
       });
