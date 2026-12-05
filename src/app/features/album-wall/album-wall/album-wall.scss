@@ -35,6 +35,10 @@
   // overflow-y: auto;
 }
 
+.end-of-list {
+  height: 1px;
+}
+
 .album-list {
   display: grid;
   grid-template-columns: auto auto auto auto auto;
