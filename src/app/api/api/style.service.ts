@@ -35,7 +35,7 @@ export class StyleService extends BaseService {
 
     /**
      * Get style details
-     * Returns the details of a style from style.json. One of \&#39;name\&#39; or \&#39;key\&#39; must be given; \&#39;key\&#39; takes precedence if both are set. A name that matches no entry is also tried as key.
+     * Returns the details of a style from styles.json. One of \&#39;name\&#39; or \&#39;key\&#39; must be given; \&#39;key\&#39; takes precedence if both are set. A name that matches no entry is also tried as key.
      * @endpoint get /style
      * @param key Style key (exact match, case-insensitive), e.g. Post Rock
      * @param name Style name (exact match, case-insensitive), e.g. Post Rock

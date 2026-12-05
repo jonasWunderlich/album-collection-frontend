@@ -41,20 +41,20 @@ export class AlbumsService extends BaseService {
      * @endpoint get /albums
      * @param addedDateFrom Filter added date from (ISO yyyy-MM-dd, inclusive)
      * @param addedDateTo Filter added date to (ISO yyyy-MM-dd, inclusive)
-     * @param albumArtist Filter by album artist (contains in array, case-insensitive)
-     * @param artist Filter by artist name (contains, case-insensitive)
-     * @param city Filter by city (contains, case-insensitive)
-     * @param country Filter by country (contains, case-insensitive)
+     * @param albumArtist Filter by album artist (exact match on an array element, case-insensitive)
+     * @param artist Filter by artist name (exact match, case-insensitive)
+     * @param city Filter by city (exact match, case-insensitive)
+     * @param country Filter by country (exact match, case-insensitive)
      * @param decade Filter by decade of years
      * @param fan Filter by fan flag
      * @param favorite Filter by favorite flag
-     * @param genre Filter by genre (contains in array, case-insensitive)
+     * @param genre Filter by genre (exact match on an array element, case-insensitive)
      * @param hasVideo Filter by hasVideo flag
      * @param lastPlayedDateFrom Filter last played date from (ISO yyyy-MM-dd, inclusive)
      * @param lastPlayedDateTo Filter last played date to (ISO yyyy-MM-dd, inclusive)
      * @param owned Filter by owned flag
      * @param page Page index (0-based)
-     * @param publisher Filter by publisher (contains in array, case-insensitive)
+     * @param publisher Filter by publisher (exact match on an array element, case-insensitive)
      * @param rating Filter by exact rating (takes precedence over ratingMin/Max)
      * @param ratingMax Filter by maximum rating (inclusive)
      * @param ratingMin Filter by minimum rating (inclusive)
@@ -66,9 +66,9 @@ export class AlbumsService extends BaseService {
      * @param size Page size
      * @param sortBy Sort field: artist | albumArtist | title | releaseYear | releaseDate | addedDate | lastPlayedDate | country | city | rating
      * @param sortDir Sort direction: asc | desc (default: asc)
-     * @param style Filter by style (contains in array, case-insensitive)
+     * @param style Filter by style (exact match on an array element, case-insensitive)
      * @param tino Filter by tino flag
-     * @param title Filter by album title (contains, case-insensitive)
+     * @param title Filter by album title (exact match, case-insensitive)
      * @param wire Filter by wire flag
      * @param wishlist Filter by wishlist flag
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
