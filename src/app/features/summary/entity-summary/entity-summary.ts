@@ -21,14 +21,7 @@ import { FilterLink } from '../../filter/filter-link/filter-link';
 import { InfoLinks } from '../parts/info-links/info-links';
 import { InfoList } from '../parts/info-list/info-list';
 import { PlaceMap } from '../parts/place-map/place-map';
-
-/** The filters with an entity box: an album artist (GET /albumArtist) or a label (GET /publisher). */
-export type EntityKind = 'albumArtist' | 'publisher';
-
-/** Whether a filter key has an entity box of its own. */
-export function isEntityKind(key: string): key is EntityKind {
-  return key === 'albumArtist' || key === 'publisher';
-}
+import { EntityKind } from '../summary-kind';
 
 type Entity = AlbumArtist & Publisher;
 

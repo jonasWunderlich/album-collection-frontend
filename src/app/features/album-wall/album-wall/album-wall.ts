@@ -21,12 +21,10 @@ import { AlbumFilterService } from '../../filter/album-filter-service';
 import { ControlsRow } from '../../filter/controls-row/controls-row';
 import { AlbumFilter } from '../../filter/types';
 import { Nav } from '../../nav/nav/nav';
-import {
-  CategorySummary,
-  isCategoryKind,
-} from '../../summary/category-summary/category-summary';
-import { EntitySummary, isEntityKind } from '../../summary/entity-summary/entity-summary';
+import { CategorySummary } from '../../summary/category-summary/category-summary';
+import { EntitySummary } from '../../summary/entity-summary/entity-summary';
 import { PeriodSummary } from '../../summary/period-summary/period-summary';
+import { isCategoryKind, isEntityKind } from '../../summary/summary-kind';
 import { WorldSummary } from '../../summary/world-summary/world-summary';
 import { AlbumListItem } from '../album-list-item/album-list-item';
 import { AlbumTile } from '../album-tile/album-tile';

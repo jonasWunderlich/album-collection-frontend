@@ -1,10 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { PasswordService } from '../password.service';
 
 @Component({
   selector: 'app-password-dialog',
-  imports: [FormsModule],
   templateUrl: './password-dialog.html',
   styleUrl: './password-dialog.scss',
 })
@@ -12,7 +10,7 @@ export class PasswordDialog implements OnInit {
   protected visible = signal(false);
   protected loading = signal(false);
   protected error = signal(false);
-  protected password = '';
+  protected readonly password = signal('');
 
   private readonly passwordService = inject(PasswordService);
 
@@ -23,17 +21,20 @@ export class PasswordDialog implements OnInit {
     }
   }
 
-  async submit(): Promise<void> {
-    if (!this.password || this.loading()) return;
+  async submit(event: SubmitEvent): Promise<void> {
+    // A native form would otherwise reload the page.
+    event.preventDefault();
+    const password = this.password();
+    if (!password || this.loading()) return;
     this.loading.set(true);
     this.error.set(false);
 
-    const success = await this.passwordService.login(this.password);
+    const success = await this.passwordService.login(password);
     if (success) {
       this.visible.set(false);
     } else {
       this.error.set(true);
-      this.password = '';
+      this.password.set('');
     }
     this.loading.set(false);
   }
