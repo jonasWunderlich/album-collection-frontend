@@ -3,10 +3,12 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { BASE_PATH } from '../../../api';
 
+import { SuggestionData } from '../suggestion-data';
 import { ControlsRow } from './controls-row';
 
 describe('ControlsRow', () => {
@@ -21,6 +23,15 @@ describe('ControlsRow', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: BASE_PATH, useValue: '' },
+        // The extra search and GET /world are covered by their own tests.
+        {
+          provide: SuggestionData,
+          useValue: {
+            albums: signal([]),
+            catalog: signal([{ key: 'albumArtist', value: 'Nas', albums: 12 }]),
+            load: () => undefined,
+          },
+        },
       ],
     }).compileComponents();
 
@@ -60,5 +71,18 @@ describe('ControlsRow', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await fixture.whenStable();
     expect(router.url).toBe('/?tino=true&genre=Hip%20Hop');
+  });
+
+  it('replaces a set filter of the same kind in place', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?albumArtist=Mos%20Def&tino=true&search=nas');
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('.search-input');
+    input.dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await fixture.whenStable();
+    expect(router.url).toBe('/?albumArtist=Nas&tino=true');
   });
 });
