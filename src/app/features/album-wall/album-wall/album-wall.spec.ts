@@ -7,6 +7,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { testAlbum } from '../../../../testing/test-album';
 import { BASE_PATH, PagedResponseAlbum } from '../../../api';
+import { provideQueryCache } from '../../../shared/query';
 import { AlbumWall } from './album-wall';
 
 function page(index: number, totalPages: number, titles: string[]): PagedResponseAlbum {
@@ -31,6 +32,7 @@ describe('AlbumWall', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideQueryCache(),
         { provide: BASE_PATH, useValue: '' },
       ],
     }).compileComponents();
@@ -150,5 +152,22 @@ describe('AlbumWall', () => {
     await settle();
 
     expect(fixture.componentInstance.albums().map(a => a.title)).toEqual(['R']);
+  });
+
+  it('shows all pages of filters seen before at once, without a request', async () => {
+    expectAlbumsRequest(0).flush(page(0, 2, ['A', 'B']));
+    await settle();
+    expectAlbumsRequest(1).flush(page(1, 2, ['C']));
+    await settle();
+
+    await router.navigateByUrl('/?genre=Rock');
+    TestBed.tick();
+    expectAlbumsRequest(0).flush(page(0, 1, ['R']));
+    await settle();
+
+    await router.navigateByUrl('/?genre=Jazz&sortBy=rating&sortDir=desc');
+    TestBed.tick();
+    expect(fixture.componentInstance.albums().map(a => a.title)).toEqual(['A', 'B', 'C']);
+    http.expectNone(r => r.url === '/albums');
   });
 });

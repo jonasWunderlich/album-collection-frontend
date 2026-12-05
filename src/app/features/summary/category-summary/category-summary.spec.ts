@@ -7,6 +7,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BASE_PATH } from '../../../api';
 import { loadCountryShapes } from '../../../shared/country-shapes';
+import { provideQueryCache } from '../../../shared/query';
 import { CategorySummary } from './category-summary';
 
 describe('CategorySummary', () => {
@@ -20,6 +21,7 @@ describe('CategorySummary', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideQueryCache(),
         { provide: BASE_PATH, useValue: '' },
       ],
     }).compileComponents();

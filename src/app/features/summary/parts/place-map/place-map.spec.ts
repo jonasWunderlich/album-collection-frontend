@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BASE_PATH } from '../../../../api';
+import { provideQueryCache } from '../../../../shared/query';
 import { PlaceMap } from './place-map';
 
 describe('PlaceMap', () => {
@@ -17,6 +18,7 @@ describe('PlaceMap', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideQueryCache(),
         { provide: BASE_PATH, useValue: '' },
       ],
     }).compileComponents();

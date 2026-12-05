@@ -1,10 +1,6 @@
 import { Component, computed, input } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { InfoMap, MapBounds, MapMarker } from '../../../../ui/info-map/info-map';
-import {
-  CategoryQuery,
-  injectCategoryLoader,
-} from '../../category-summary/category-summary';
+import { injectCategoryQuery } from '../../category-summary/category-summary';
 
 /**
  * Map of where an artist or label comes from. Looks the place up in GET /city (by name) and
@@ -27,45 +23,35 @@ import {
   styles: ':host { display: flex; flex-direction: column; } app-info-map { flex: 1; }',
 })
 export class PlaceMap {
-  private readonly loadCategory = injectCategoryLoader();
-
   /** City name, e.g. "London". */
   readonly city = input<string | null>();
   /** Country as ISO code ("GB") or name ("United Kingdom"). */
   readonly country = input<string | null>();
 
-  private readonly cityResource = rxResource({
-    params: (): CategoryQuery | undefined => {
-      const name = this.city()?.trim();
-      return name ? { kind: 'city', name } : undefined;
-    },
-    stream: ({ params }) => this.loadCategory(params),
+  private readonly cityQuery = injectCategoryQuery(() => {
+    const name = this.city()?.trim();
+    return name ? { kind: 'city', name } : undefined;
   });
 
   readonly marker = computed((): MapMarker | undefined => {
-    const city = this.cityResource.hasValue() ? this.cityResource.value() : undefined;
+    const city = this.cityQuery.data();
     if (typeof city?.lat !== 'number' || typeof city?.lon !== 'number') return undefined;
     const name = typeof city.name === 'string' ? city.name : (this.city() ?? '');
     return { lat: city.lat, lon: city.lon, label: name, main: true };
   });
 
   /** Only asked for once the city is unknown, so the usual case costs one request. */
-  private readonly countryResource = rxResource({
-    params: (): CategoryQuery | undefined => {
-      const country = this.country()?.trim();
-      const cityDone = !this.city()?.trim() || this.cityResource.status() === 'error';
-      if (!country || !cityDone) return undefined;
-      return /^[A-Za-z]{2}$/.test(country)
-        ? { kind: 'country', iso: country }
-        : { kind: 'country', name: country };
-    },
-    stream: ({ params }) => this.loadCategory(params),
+  private readonly countryQuery = injectCategoryQuery(() => {
+    const country = this.country()?.trim();
+    const cityDone = !this.city()?.trim() || this.cityQuery.isError();
+    if (!country || !cityDone) return undefined;
+    return /^[A-Za-z]{2}$/.test(country)
+      ? { kind: 'country', iso: country }
+      : { kind: 'country', name: country };
   });
 
   readonly countryBounds = computed((): MapBounds | undefined => {
-    const bounds = this.countryResource.hasValue()
-      ? this.countryResource.value()?.['bounds']
-      : undefined;
+    const bounds = this.countryQuery.data()?.['bounds'];
     return Array.isArray(bounds) &&
       bounds.length === 2 &&
       bounds.flat().length === 4 &&

@@ -1,7 +1,9 @@
-import { computed, inject, linkedSignal, Service, signal } from '@angular/core';
-import { rxResource, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { computed, inject, Service, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { injectQuery, keepPreviousData } from '@tanstack/angular-query';
 import { debounceTime, distinctUntilChanged, map, Observable } from 'rxjs';
 import { Album, AlbumsService } from '../../api';
+import { request } from '../../shared/query';
 import { AlbumFilterService } from './album-filter-service';
 import { CATEGORY_KEYS } from './filter-definitions';
 import { AlbumFilter } from './types';
@@ -36,23 +38,23 @@ export class SuggestionData {
     ),
   );
 
-  private readonly searchResource = rxResource({
-    params: () => {
-      const query = this.query();
-      return this.wanted() && query && query.search.length >= 2 ? query : undefined;
-    },
-    stream: ({ params }) => this.search(params.search, params.filter),
+  /** Cached per search and filters, so typing a search again costs no request. */
+  private readonly searchQuery = injectQuery(() => {
+    const query = this.query();
+    return {
+      queryKey: ['suggestions', query] as const,
+      enabled: this.wanted() && !!query && query.search.length >= 2,
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        request(this.search(query!.search, query!.filter), signal),
+      // The last result stays while the next one loads.
+      placeholderData: keepPreviousData,
+    };
   });
 
   /** Albums of the last suggestion search; kept while the next one loads. */
-  readonly albums = linkedSignal<{ albums?: Album[]; loading: boolean }, Album[]>({
-    source: () => ({
-      albums: this.searchResource.hasValue() ? this.searchResource.value() : undefined,
-      loading: this.searchResource.isLoading(),
-    }),
-    computation: ({ albums, loading }, previous) =>
-      albums ?? (loading && previous ? previous.value : []),
-  });
+  readonly albums = computed<Album[]>(() =>
+    this.searchQuery.isEnabled() ? (this.searchQuery.data() ?? []) : [],
+  );
 
   load(): void {
     this.wanted.set(true);

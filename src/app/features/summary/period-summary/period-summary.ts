@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { injectQuery } from '@tanstack/angular-query';
 import { Observable } from 'rxjs';
 import { DecadeService, YearService } from '../../../api';
 import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
@@ -10,6 +10,7 @@ import {
   RankedItem,
   rankingOf,
 } from '../../../shared/info-entry';
+import { request } from '../../../shared/query';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { InfoMap, MapArea } from '../../../ui/info-map/info-map';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
@@ -43,20 +44,21 @@ export class PeriodSummary {
   readonly kind = input.required<PeriodKey>();
   readonly value = input.required<number>();
 
-  private readonly periodResource = rxResource({
-    params: () => ({ kind: this.kind(), value: String(this.value()) }),
-    stream: ({ params }) =>
-      (params.kind === 'decade'
-        ? this.decadeService.decadeGet(params.value)
-        : this.yearService.yearGet(params.value)) as Observable<PeriodEntry>,
-  });
+  private readonly periodQuery = injectQuery(() => ({
+    queryKey: [this.kind(), String(this.value())] as const,
+    queryFn: ({ queryKey: [kind, value], signal }) =>
+      request(
+        (kind === 'decade'
+          ? this.decadeService.decadeGet(value)
+          : this.yearService.yearGet(value)) as Observable<PeriodEntry>,
+        signal,
+      ),
+  }));
 
-  readonly period = computed(() =>
-    this.periodResource.hasValue() ? this.periodResource.value() : undefined,
-  );
+  readonly period = this.periodQuery.data;
 
   /** True while the box's data is on its way, also when it switches to another entry. */
-  readonly loading = computed(() => this.periodResource.isLoading());
+  readonly loading = this.periodQuery.isLoading;
 
   readonly isDecade = computed(() => this.kind() === 'decade');
 

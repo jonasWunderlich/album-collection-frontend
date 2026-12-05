@@ -6,7 +6,7 @@ import {
   linkedSignal,
   resource,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { injectQuery } from '@tanstack/angular-query';
 import { Observable } from 'rxjs';
 import { CityService, CountryService, GenreService, StyleService } from '../../../api';
 import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
@@ -19,6 +19,7 @@ import {
   taglineOf,
   yearsOf,
 } from '../../../shared/info-entry';
+import { request } from '../../../shared/query';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { InfoMap, MapArea, MapBounds, MapMarker } from '../../../ui/info-map/info-map';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
@@ -38,10 +39,23 @@ export interface CategoryQuery {
 }
 
 /**
- * Returns a loader for one genre, style, city or country through the Swagger client. Call it in
- * an injection context (a field initializer); an unknown name ends in an error (404).
+ * One genre, style, city or country through the Swagger client, from the shared query cache (so
+ * a city box and an artist's map share one request). Idle while `query` returns undefined; an
+ * unknown name ends in an error (404). Call it in an injection context (a field initializer).
  */
-export function injectCategoryLoader(): (query: CategoryQuery) => Observable<Category> {
+export function injectCategoryQuery(query: () => CategoryQuery | undefined) {
+  const load = injectCategoryLoader();
+  return injectQuery(() => {
+    const params = query();
+    return {
+      queryKey: ['category', params] as const,
+      enabled: !!params,
+      queryFn: ({ signal }: { signal: AbortSignal }) => request(load(params!), signal),
+    };
+  });
+}
+
+function injectCategoryLoader(): (query: CategoryQuery) => Observable<Category> {
   const genres = inject(GenreService);
   const styles = inject(StyleService);
   const cities = inject(CityService);
@@ -89,24 +103,19 @@ const SKIPPED_LABELS = ['Not On Label'];
   styleUrl: '../info-box/info-box.scss',
 })
 export class CategorySummary {
-  private readonly loadCategory = injectCategoryLoader();
   private readonly albumFilterService = inject(AlbumFilterService);
 
   readonly kind = input.required<CategoryKind>();
   readonly name = input<string>();
 
-  private readonly categoryResource = rxResource({
-    params: (): CategoryQuery | undefined =>
-      this.name() ? { kind: this.kind(), name: this.name() } : undefined,
-    stream: ({ params }) => this.loadCategory(params),
-  });
-
-  readonly category = computed(() =>
-    this.categoryResource.hasValue() ? this.categoryResource.value() : undefined,
+  private readonly categoryQuery = injectCategoryQuery(() =>
+    this.name() ? { kind: this.kind(), name: this.name() } : undefined,
   );
 
+  readonly category = this.categoryQuery.data;
+
   /** True while the box's data is on its way, also when it switches to another entry. */
-  readonly loading = computed(() => this.categoryResource.isLoading());
+  readonly loading = this.categoryQuery.isLoading;
 
   readonly kindLabel = computed(() => KIND_LABELS[this.kind()]);
 
