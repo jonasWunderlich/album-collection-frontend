@@ -5,6 +5,7 @@ import { AlbumMetaService } from '../album-meta-service';
 import { FilterChip } from '../filter-chip/filter-chip';
 import { SearchSuggestion, searchSuggestions } from '../search-suggestions';
 import { SortChip } from '../sort-chip/sort-chip';
+import { SuggestionData } from '../suggestion-data';
 import { SortOptions } from '../types';
 
 /** The row above the wall: sorting, the filter bar and search. */
@@ -17,6 +18,7 @@ import { SortOptions } from '../types';
 export class ControlsRow {
   private readonly filters = inject(AlbumFilterService);
   private readonly meta = inject(AlbumMetaService).data;
+  private readonly suggestionData = inject(SuggestionData);
 
   /** The albums loaded so far for the current filters and search. */
   readonly albums = input<Album[]>([]);
@@ -45,10 +47,22 @@ export class ControlsRow {
 
   /** Filters to offer under the search field. */
   readonly suggestions = computed(() =>
-    searchSuggestions(this.search(), this.hits(), this.filters.filter(), this.periods()),
+    searchSuggestions(
+      this.search(),
+      {
+        albums: [...this.hits(), ...this.suggestionData.albums()],
+        ...this.periods(),
+      },
+      this.filters.filter(),
+    ),
   );
 
   readonly focused = signal(false);
+
+  onFocus(): void {
+    this.focused.set(true);
+    this.suggestionData.load();
+  }
   /** Closed with Escape until the text changes. */
   private readonly dismissed = linkedSignal({
     source: this.search,

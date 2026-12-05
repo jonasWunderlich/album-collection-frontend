@@ -12,7 +12,7 @@
     [attr.aria-activedescendant]="activeIndex() >= 0 ? 'search-suggestion-' + activeIndex() : null"
     [value]="search() ?? ''"
     (input)="updateSearch($event)"
-    (focus)="focused.set(true)"
+    (focus)="onFocus()"
     (blur)="focused.set(false)"
     (keydown)="onKeydown($event)"
     placeholder="Search &amp; Filter Records .."
