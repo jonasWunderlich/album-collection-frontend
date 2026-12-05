@@ -5,8 +5,12 @@
     class="album-poster"
     [src]="album.urlCover"
     [alt]="album.title"
-    [attr.loading]="lazy() ? 'lazy' : 'eager'"
-    [attr.decoding]="lazy() ? 'async' : 'sync'"
+    width="500"
+    height="500"
+    [attr.fetchpriority]="lowPriority() ? 'low' : null"
+    [attr.decoding]="lowPriority() ? 'async' : 'sync'"
+    [class.loaded]="loaded()"
+    (load)="loaded.set(true)"
     (error)="imageError.set(true)"
   />
 } @else {

@@ -10,7 +10,7 @@
   (keydown.enter)="toggleDetails()"
   (keydown.space)="toggleDetails()"
 >
-  <app-album-tile-cover [album]="album" [lazy]="lazy()" />
+  <app-album-tile-cover [album]="album" [lowPriority]="lowPriority()" />
 
   <div class="meta-data" [class.visible]="showInfos() || showDetails()">
     <div class="top-left-icons">

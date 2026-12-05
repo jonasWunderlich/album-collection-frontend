@@ -31,4 +31,27 @@ describe('AlbumTileCover', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('shows the cover without preview or fade when the album has no ThumbHash', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.classList).not.toContain('has-preview');
+    expect(host.style.backgroundImage).toBe('');
+  });
+
+  it('puts the ThumbHash preview behind the cover until it has loaded', async () => {
+    fixture.componentRef.setInput(
+      'album',
+      testAlbum({ thumbHash: '1QcSHQRnh493V4dIh4eXh1h4kJUI' }),
+    );
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.classList).toContain('has-preview');
+    expect(host.style.backgroundImage).toContain('data:image/png;base64,');
+
+    const img = host.querySelector('img')!;
+    expect(img.classList).not.toContain('loaded');
+    img.dispatchEvent(new Event('load'));
+    await fixture.whenStable();
+    expect(img.classList).toContain('loaded');
+  });
 });

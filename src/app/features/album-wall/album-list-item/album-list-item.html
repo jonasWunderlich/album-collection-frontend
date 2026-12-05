@@ -1,6 +1,6 @@
 @let album = this.album();
 
-<app-album-tile-cover [album]="album" [lazy]="true" />
+<app-album-tile-cover [album]="album" [lowPriority]="lowPriority()" />
 
 <div class="column artist-and-album">
   <div class="rating">

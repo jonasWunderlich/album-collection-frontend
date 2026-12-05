@@ -12,7 +12,7 @@ import { AlbumTileOverlay } from '../album-tile-overlay/album-tile-overlay';
 })
 export class AlbumTile {
   readonly album = input.required<Album>();
-  readonly lazy = input(true);
+  readonly lowPriority = input(true);
   readonly showInfos = input(true);
 
   readonly showDetails = signal(false);
