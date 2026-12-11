@@ -96,8 +96,8 @@ export class AlbumDetails {
       : undefined;
   });
   protected readonly firstRelease = computed(() => {
-    const { dateFirstRelease, releaseDate, releaseYear } = this.album();
-    const first = dateFirstRelease?.trim();
+    const { firstReleaseDate, releaseDate, releaseYear } = this.album();
+    const first = firstReleaseDate?.trim();
     if (!first || first === releaseDate?.trim() || first === String(releaseYear ?? '')) {
       return undefined;
     }
