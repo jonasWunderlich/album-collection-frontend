@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Album } from '../../../api';
+import { copyToClipboard } from '../../../shared/clipboard';
 import { thumbHashPreview } from '../../../shared/thumbhash';
 
 @Component({
@@ -62,10 +63,20 @@ export class AlbumTileCover {
     this.hasValidCover() ? thumbHashPreview(this.album()) : undefined,
   );
 
-  readonly googleImageSearchUrl = computed(() => {
+  /** "<Interpret> - <Albumname>", the image search query and what lands on the clipboard. */
+  readonly searchText = computed(() => {
     const album = this.album();
     const artists = album.albumArtist?.map(a => a.trim()).join(', ') ?? '';
-    const searchQuery = `${artists} - ${album.title}`;
-    return `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(searchQuery)}`;
+    return `${artists} - ${album.title}`;
   });
+
+  readonly googleImageSearchUrl = computed(
+    () =>
+      `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(this.searchText())}`,
+  );
+
+  /** Opening the image search also copies the query, ready to paste where the cover goes. */
+  copySearchText(): void {
+    copyToClipboard(this.searchText());
+  }
 }

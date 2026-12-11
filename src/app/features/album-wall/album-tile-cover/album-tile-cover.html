@@ -17,6 +17,7 @@
 } @else {
   <a
     [href]="googleImageSearchUrl()"
+    (click)="copySearchText()"
     target="_blank"
     rel="noopener noreferrer"
     class="cover-placeholder"
@@ -33,6 +34,7 @@
 <a
   class="corner-button"
   [href]="googleImageSearchUrl()"
+  (click)="copySearchText()"
   target="_blank"
   rel="noopener noreferrer"
   title="Kein Cover vorhanden – Google Bildersuche öffnen"
