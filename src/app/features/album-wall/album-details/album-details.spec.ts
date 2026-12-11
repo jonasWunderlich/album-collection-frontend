@@ -110,10 +110,11 @@ describe('AlbumDetails', () => {
     expect(element().querySelector('app-loading-bar')).not.toBeNull();
     expect(element().querySelector('app-album-detail-sections')).toBeNull();
     const rym = () =>
-      [...element().querySelectorAll<HTMLAnchorElement>('.portal')].find(
-        link => link.textContent?.trim() === 'Rate Your Music',
+      [...element().querySelectorAll<HTMLAnchorElement>('.portals a')].find(
+        link => link.textContent?.trim() === 'Rate Your Music ↗',
       );
-    expect(rym()?.classList.contains('search')).toBe(true);
+    expect(rym()?.title).toBe('Search on Rate Your Music');
+    expect(rym()?.classList.contains('link-external')).toBe(true);
 
     req.flush(DETAIL);
     await settle();
@@ -130,7 +131,7 @@ describe('AlbumDetails', () => {
     expect(text).toContain('Loud & fast.');
     // The Rate Your Music pill now goes straight to the album; AllMusic waits behind "+1 mehr"
     expect(rym()?.href).toBe('https://rateyourmusic.com/release/album/germs/gi/');
-    expect(rym()?.classList.contains('search')).toBe(false);
+    expect(rym()?.title).toBe('Rate Your Music');
     expect(text).toContain('+1 mehr');
   });
 

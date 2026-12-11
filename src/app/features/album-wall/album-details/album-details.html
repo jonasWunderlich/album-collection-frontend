@@ -25,15 +25,6 @@
           @if (album.rating) {
             <div class="rating-circle" [attr.title]="ratingText()">{{ album.rating }}</div>
           }
-          <button
-            type="button"
-            class="chip-remove close"
-            (click)="closed.emit()"
-            aria-label="Close details"
-            title="Close (Esc)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
         </header>
 
         <dl class="facts">
@@ -138,17 +129,16 @@
           <nav class="portals" aria-label="Album on other sites">
             @for (link of links(); track link.url) {
               <a
-                class="chip-value portal"
-                [class.search]="!link.direct"
+                class="link-external"
                 [href]="link.url"
                 target="_blank"
                 rel="noopener"
                 [title]="link.direct ? link.label : 'Search on ' + link.label"
-                >{{ link.label }}</a
+                >{{ link.label }} ↗</a
               >
             }
             @for (link of moreLinks.shown(); track link.url) {
-              <a class="chip-value portal" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a>
+              <a class="link-external" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
             }
             <app-more-toggle [list]="moreLinks" />
           </nav>
@@ -156,16 +146,8 @@
       </div>
 
       <div class="media">
-        @if (videoEmbed(); as src) {
-          <iframe
-            class="video"
-            [src]="src"
-            [title]="'Video: ' + (album.title ?? '')"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen
-          ></iframe>
-          @if (videos().length > 1) {
+        <div class="media-head">
+          @if (videoEmbed() && videos().length > 1) {
             <div class="video-nav">
               <button type="button" class="arrow" (click)="stepVideo(-1)" aria-label="Previous video">‹</button>
               <span class="count">{{ videoIndex() + 1 }} / {{ videos().length }}</span>
@@ -175,6 +157,25 @@
               }
             </div>
           }
+          <button
+            type="button"
+            class="chip-remove close"
+            (click)="closed.emit()"
+            aria-label="Close details"
+            title="Close (Esc)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        @if (videoEmbed(); as src) {
+          <iframe
+            class="video"
+            [src]="src"
+            [title]="'Video: ' + (album.title ?? '')"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
         } @else if (album.urlVideo) {
           <a class="link-external" [href]="album.urlVideo" target="_blank" rel="noopener">Watch video ↗</a>
         }

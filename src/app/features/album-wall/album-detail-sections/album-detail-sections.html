@@ -80,7 +80,9 @@
                     <p class="review-text">{{ review.text }}</p>
                   }
                   @if (review.url) {
-                    <a class="link-external" [href]="review.url" target="_blank" rel="noopener">weiterlesen ↗</a>
+                    <a class="link-external control-link" [href]="review.url" target="_blank" rel="noopener"
+                      >Weiterlesen ↗</a
+                    >
                   }
                 </li>
               }

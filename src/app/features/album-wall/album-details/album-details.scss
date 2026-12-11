@@ -43,7 +43,8 @@
   display: flex;
   align-items: flex-start;
   gap: 24px;
-  padding: 16px;
+  // Flush with the tiles above and below: room only at top and bottom
+  padding: 16px 0;
 }
 
 .infos {
@@ -113,11 +114,11 @@
 // While the details load, and when they failed: below the facts, above the sections
 .detail-loading {
   display: block;
-  margin: 0 16px 12px;
+  margin: 0 0 12px;
 }
 
 .detail-error {
-  padding: 0 16px 12px;
+  padding: 0 0 12px;
 }
 
 // ─── Head: artists, title, rating, close ───────────────────────────────────
@@ -157,6 +158,17 @@
   font-size: 22px;
   font-weight: bold;
   user-select: none;
+}
+
+// Above the video or cover: the arrows through the videos, close at the top right corner
+.media-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.media-head .close {
+  margin-left: auto;
 }
 
 .close {
@@ -213,30 +225,13 @@ dd {
   gap: 4px 14px;
 }
 
-// ─── Links to music portals: blue pills, pink on hover ─────────────────────
+// ─── Links to music portals: orange like every external link ──────────────
 
 .portals {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-}
-
-.portal {
-  --chip-height: 34px;
-  border-radius: var(--chip-radius);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--color-white);
-    text-decoration: none;
-  }
-
-  // Only a search on that site, not the album itself
-  &.search::after {
-    content: '⌕';
-    margin-left: 6px;
-    opacity: 0.8;
-  }
+  align-items: baseline;
+  gap: 4px 14px;
 }
 
 // ─── Phones: stacked, the video on top ─────────────────────────────────────
@@ -246,7 +241,7 @@ dd {
     flex-direction: column-reverse;
     align-items: stretch;
     gap: 14px;
-    padding: 12px;
+    padding: 12px 0;
   }
 
   .media {
