@@ -11,11 +11,25 @@ import {
   untracked,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { Album } from '../../../api';
-import { albumLinksOf, artistsOf, youtubeEmbedUrl } from '../../../shared/album-links';
+import { injectQuery } from '@tanstack/angular-query';
+import { Album, AlbumDetail } from '../../../api';
+import { AlbumDetailLoader } from '../../../shared/album-detail-query';
+import {
+  albumLinksOf,
+  albumVideosOf,
+  artistsOf,
+  moreAlbumLinksOf,
+} from '../../../shared/album-links';
+import { loadState } from '../../../shared/query';
 import { ratingLabel } from '../../../shared/rating-label';
+import { showMore } from '../../../shared/show-more';
+import { LoadError } from '../../../ui/load-error/load-error';
+import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
+import { MoreToggle } from '../../../ui/more-toggle/more-toggle';
+import { SmoothHeight } from '../../../ui/smooth-height/smooth-height';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { AlbumFilter, FlagKey } from '../../filter/types';
+import { AlbumDetailSections } from '../album-detail-sections/album-detail-sections';
 
 /** The yes/no marks of an album, each a link to all albums with that mark. */
 const MARKS: [key: FlagKey & keyof Album, label: string][] = [
@@ -50,14 +64,32 @@ export function formatDate(value: string | undefined): string | undefined {
   return text;
 }
 
+/** Video length in seconds → "3:05". */
+function videoLength(seconds: number | undefined): string | undefined {
+  if (typeof seconds !== 'number' || seconds <= 0) return undefined;
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+}
+
 /**
  * The details of one album, opened with a click on a tile: they fold out in the grid
  * row below the tile. Left the album's infos, linked like on the tile, and links to music
  * portals; right the YouTube video, or the cover when there is none.
+ *
+ * Shows the album of the list at once and loads the rest (GET /albums/{year}/{stem}) in
+ * the meantime: type and pressing country join the facts, more links and videos the links
+ * and the player (arrows), and the sections (tracklist, credits, texts, reviews, notes)
+ * fold out below. What is already there doesn't move.
  */
 @Component({
   selector: 'app-album-details',
-  imports: [FilterLink],
+  imports: [
+    AlbumDetailSections,
+    FilterLink,
+    LoadError,
+    LoadingBar,
+    MoreToggle,
+    SmoothHeight,
+  ],
   templateUrl: './album-details.html',
   styleUrl: './album-details.scss',
   host: {
@@ -69,8 +101,33 @@ export class AlbumDetails {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  private readonly loader = inject(AlbumDetailLoader);
+
   readonly album = input.required<Album>();
   readonly closed = output<void>();
+
+  /** The album with all details; the list's album stands in until they are loaded. */
+  private readonly detailQuery = injectQuery(() => ({
+    ...this.loader.options(this.album().key),
+    placeholderData: this.album() as AlbumDetail,
+  }));
+
+  /** The list's album at first, the whole details once loaded. */
+  protected readonly detail = computed(
+    (): AlbumDetail => this.detailQuery.data() ?? (this.album() as AlbumDetail),
+  );
+  /** Whether the details (not only the list's album) are there. */
+  protected readonly detailLoaded = computed(
+    () => this.detailQuery.isSuccess() && !this.detailQuery.isPlaceholderData(),
+  );
+  private readonly detailState = loadState(this.detailQuery);
+  protected readonly loadingDetail = computed(
+    () => this.detailQuery.isFetching() && this.detailQuery.isPlaceholderData(),
+  );
+  protected readonly detailFailed = this.detailState.failed;
+  protected retryDetail(): void {
+    this.detailState.retry();
+  }
 
   /** Fold-out animation, only the first time (moving to the next album keeps the panel). */
   protected readonly opening = signal(true);
@@ -80,8 +137,14 @@ export class AlbumDetails {
     computation: () => false,
   });
 
-  protected readonly artists = computed(() => artistsOf(this.album()));
-  protected readonly links = computed(() => albumLinksOf(this.album()));
+  protected readonly artists = computed(() => artistsOf(this.detail()));
+  protected readonly links = computed(() => albumLinksOf(this.detail()));
+  /** The details' other links (AllMusic, Wikidata, …), behind "+N mehr". */
+  protected readonly moreLinks = showMore(
+    computed(() => (this.detailLoaded() ? moreAlbumLinksOf(this.detail()) : [])),
+    () => 0,
+    0,
+  );
   protected readonly marks = computed(() =>
     MARKS.filter(([key]) => this.album()[key]).map(([key, label]) => ({
       label,
@@ -110,10 +173,39 @@ export class AlbumDetails {
     return typeof rating === 'number' && rating > 0 ? ratingLabel(rating) : undefined;
   });
 
+  /** The list's video first, then the ones the details bring; arrows step through them. */
+  protected readonly videos = computed(() => albumVideosOf(this.detail()));
+  /** The video in the player; back to the first for another album. */
+  protected readonly videoIndex = linkedSignal({
+    source: () => this.album().key ?? this.album().urlCover,
+    computation: () => 0,
+  });
+  protected readonly video = computed(() => {
+    const videos = this.videos();
+    return videos[Math.min(this.videoIndex(), videos.length - 1)];
+  });
+  /** "Title · 3:05" under the player, when there are several videos. */
+  protected readonly videoCaption = computed(() => {
+    const video = this.video();
+    return [video?.title, videoLength(video?.duration)].filter(Boolean).join(' · ');
+  });
+
   /** Embed address of the video; built from the video id only, never the raw link. */
   protected readonly videoEmbed = computed<SafeResourceUrl | undefined>(() => {
-    const url = youtubeEmbedUrl(this.album().urlVideo);
+    const url = this.video()?.embedUrl;
     return url ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : undefined;
+  });
+
+  protected stepVideo(delta: number): void {
+    const count = this.videos().length;
+    if (count < 2) return;
+    this.videoIndex.update(index => (Math.min(index, count - 1) + delta + count) % count);
+  }
+
+  /** City with its state, e.g. "Los Angeles, CA". */
+  protected readonly cityLabel = computed(() => {
+    const { city, state } = this.detail();
+    return [city?.trim(), state?.trim()].filter(Boolean).join(', ');
   });
 
   constructor() {

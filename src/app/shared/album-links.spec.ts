@@ -1,4 +1,10 @@
-import { albumLinksOf, searchTermOf, youtubeEmbedUrl } from './album-links';
+import {
+  albumLinksOf,
+  albumVideosOf,
+  moreAlbumLinksOf,
+  searchTermOf,
+  youtubeEmbedUrl,
+} from './album-links';
 
 describe('album links', () => {
   it('searches the portals for artist and title', () => {
@@ -60,5 +66,43 @@ describe('album links', () => {
     expect(youtubeEmbedUrl('https://vimeo.com/123')).toBeUndefined();
     expect(youtubeEmbedUrl('https://youtu.be/...')).toBeUndefined();
     expect(youtubeEmbedUrl('not a url')).toBeUndefined();
+  });
+
+  it('lists the details links the pills do not show, by label', () => {
+    const detail = {
+      title: '(GI)',
+      urlWikipedia: 'https://en.wikipedia.org/wiki/GI',
+      links: [
+        { portal: 'wikidata', url: 'https://www.wikidata.org/wiki/Q1' },
+        { portal: 'rateyourmusic', url: 'https://rateyourmusic.com/release/album/x/' },
+        { portal: 'wikipedia', lang: 'de', url: 'https://de.wikipedia.org/wiki/GI' },
+        { portal: 'wikipedia', lang: 'en', url: 'https://en.wikipedia.org/wiki/GI' },
+        { portal: 'allmusic', url: 'javascript:alert(1)' },
+      ],
+    };
+    expect(
+      albumLinksOf(detail).find(link => link.label === 'Rate Your Music')?.direct,
+    ).toBe(true);
+    expect(moreAlbumLinksOf(detail).map(link => link.label)).toEqual([
+      'Wikidata',
+      'Wikipedia (de)',
+    ]);
+  });
+
+  it('puts the list video first and each YouTube video once', () => {
+    const videos = albumVideosOf({
+      urlVideo: 'https://youtu.be/aaaaaaaaaaa',
+      videos: [
+        { url: 'https://www.youtube.com/watch?v=aaaaaaaaaaa', title: 'Same' },
+        { url: 'https://vimeo.com/1', title: 'Not YouTube' },
+        {
+          url: 'https://www.youtube.com/watch?v=bbbbbbbbbbb',
+          title: 'Other',
+          duration: 60,
+        },
+      ],
+    });
+    expect(videos.map(video => video.title)).toEqual([undefined, 'Other']);
+    expect(videos[1].embedUrl).toBe('https://www.youtube-nocookie.com/embed/bbbbbbbbbbb');
   });
 });

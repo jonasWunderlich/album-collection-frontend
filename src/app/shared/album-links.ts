@@ -1,4 +1,4 @@
-import { Album } from '../api';
+import { Album, AlbumDetail } from '../api';
 import { EntryLink } from './info-entry';
 
 /** Artist names of an album: the album artists, or the plain artist field when there are none. */
@@ -67,13 +67,17 @@ export interface AlbumLink extends EntryLink {
  * album when one of the album's links points there, otherwise to the portal's search for
  * "Artist Title". Followed by the album's own links that go elsewhere (Bandcamp, Wikipedia).
  */
-export function albumLinksOf(album: Album): AlbumLink[] {
+export function albumLinksOf(album: Album | AlbumDetail): AlbumLink[] {
   const own = [album.urlAlbum, album.urlWikipedia].filter((url): url is string => !!url);
+  // The details bring more links (Rate Your Music, Spotify, …): a search link becomes direct.
+  const detailUrls = detailLinksOf(album).map(link => link.url);
   const term = searchTermOf(album);
   const links: AlbumLink[] = [];
 
   for (const portal of PORTALS) {
-    const direct = own.find(url => portal.host.test(hostOf(url) ?? ''));
+    const direct = [...own, ...detailUrls].find(url =>
+      portal.host.test(hostOf(url) ?? ''),
+    );
     if (direct) {
       links.push({ label: portal.label, url: direct, direct: true });
     } else if (term) {
@@ -136,4 +140,79 @@ export function youtubeEmbedUrl(url: string | undefined): string | undefined {
     return `https://www.youtube-nocookie.com/embed/videoseries?list=${validList}`;
   }
   return undefined;
+}
+
+/** Display names of the portals in the album details' `links` list. */
+const LINK_PORTAL_NAMES: Record<string, string> = {
+  rateyourmusic: 'Rate Your Music',
+  allmusic: 'AllMusic',
+  wikidata: 'Wikidata',
+  wikipedia: 'Wikipedia',
+  discogs: 'Discogs',
+  discogsMaster: 'Discogs Master',
+  musicbrainz: 'MusicBrainz',
+  bandcamp: 'Bandcamp',
+  youtube: 'YouTube',
+  spotify: 'Spotify',
+  appleMusic: 'Apple Music',
+  lastfm: 'Last.fm',
+};
+
+/** The details' `links` with a usable address, each with a display label ("Wikipedia (de)"). */
+function detailLinksOf(album: Album | AlbumDetail): { label: string; url: string }[] {
+  const links = 'links' in album && Array.isArray(album.links) ? album.links : [];
+  return links
+    .filter(link => !!link.url && /^https?:\/\//.test(link.url))
+    .map(link => {
+      const portal = link.portal ?? '';
+      const name = LINK_PORTAL_NAMES[portal] ?? (portal || hostOf(link.url) || 'Link');
+      return { label: link.lang ? `${name} (${link.lang})` : name, url: link.url! };
+    });
+}
+
+/**
+ * The details' links that the portal pills (albumLinksOf) don't show yet, sorted by label;
+ * shown behind "+N mehr".
+ */
+export function moreAlbumLinksOf(album: AlbumDetail): AlbumLink[] {
+  const shown = new Set(albumLinksOf(album).map(link => link.url));
+  const seen = new Set<string>();
+  return detailLinksOf(album)
+    .filter(link => !shown.has(link.url) && !seen.has(link.url) && seen.add(link.url))
+    .sort((a, b) => a.label.localeCompare(b.label))
+    .map(link => ({ ...link, direct: true }));
+}
+
+/** A video the player can show: its embed address with title and length, if known. */
+export interface AlbumVideo {
+  embedUrl: string;
+  url: string;
+  title?: string;
+  /** Seconds. */
+  duration?: number;
+}
+
+/**
+ * The album's videos for the player: the list's `urlVideo` first, then the details' `videos`;
+ * only YouTube, each video once.
+ */
+export function albumVideosOf(album: Album | AlbumDetail): AlbumVideo[] {
+  const candidates: { url?: string; title?: string; duration?: number }[] = [
+    { url: album.urlVideo },
+    ...('videos' in album && Array.isArray(album.videos) ? album.videos : []),
+  ];
+  const seen = new Set<string>();
+  const videos: AlbumVideo[] = [];
+  for (const candidate of candidates) {
+    const embedUrl = youtubeEmbedUrl(candidate.url);
+    if (!embedUrl || seen.has(embedUrl)) continue;
+    seen.add(embedUrl);
+    videos.push({
+      embedUrl,
+      url: candidate.url!,
+      title: candidate.title?.trim() || undefined,
+      duration: candidate.duration,
+    });
+  }
+  return videos;
 }

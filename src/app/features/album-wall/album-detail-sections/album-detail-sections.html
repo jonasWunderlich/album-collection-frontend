@@ -1,0 +1,93 @@
+@if (hasLeft() || hasRight()) {
+  <div class="sections">
+    @if (hasLeft()) {
+      <div class="column">
+        @if (tracks.shown().length) {
+          <section aria-label="Tracklist">
+            <h3>
+              Tracklist <span class="muted">{{ tracksSummary() }}</span>
+            </h3>
+            <ol class="tracks">
+              @for (track of tracks.shown(); track $index) {
+                <li>
+                  <span class="position">{{ track.position }}</span>
+                  <span class="track-title">
+                    {{ track.title }}
+                    @if (track.credits) {
+                      <span class="track-credits">{{ track.credits }}</span>
+                    }
+                  </span>
+                  <span class="duration">{{ track.duration }}</span>
+                </li>
+              }
+            </ol>
+            <app-more-toggle [list]="tracks" />
+          </section>
+        }
+
+        @if (credits.shown().length || bandcampCredits()) {
+          <section aria-label="Credits">
+            <h3>Credits</h3>
+            @if (credits.shown().length) {
+              <dl class="credits">
+                @for (group of credits.shown(); track group.role) {
+                  <dt>{{ group.role }}</dt>
+                  <dd>{{ group.names.join(', ') }}</dd>
+                }
+              </dl>
+              <app-more-toggle [list]="credits" />
+            }
+            @if (bandcampCredits(); as text) {
+              <p class="pre muted-block"><span class="label">Bandcamp</span>{{ text }}</p>
+            }
+          </section>
+        }
+
+        @if (notes(); as text) {
+          <details class="notes">
+            <summary>Notes on this pressing</summary>
+            <p class="pre">{{ text }}</p>
+          </details>
+        }
+      </div>
+    }
+
+    @if (hasRight()) {
+      <div class="column">
+        @if (texts().length) {
+          <section aria-label="Texts">
+            <h3>About</h3>
+            <app-description-carousel [texts]="texts()" />
+          </section>
+        }
+
+        @if (reviews().length) {
+          <section aria-label="Reviews">
+            <h3>Reviews</h3>
+            <ul class="reviews">
+              @for (review of reviews(); track $index) {
+                <li>
+                  <div class="review-head">
+                    <strong>{{ review.source }}</strong>
+                    @if (review.rating) {
+                      <span class="review-rating">{{ review.rating }}</span>
+                    }
+                    @if (review.byline) {
+                      <span class="muted">{{ review.byline }}</span>
+                    }
+                  </div>
+                  @if (review.text) {
+                    <p class="review-text">{{ review.text }}</p>
+                  }
+                  @if (review.url) {
+                    <a class="link-external" [href]="review.url" target="_blank" rel="noopener">weiterlesen ↗</a>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  </div>
+}

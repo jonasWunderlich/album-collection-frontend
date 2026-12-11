@@ -37,6 +37,9 @@
 .inner {
   min-height: 0;
   overflow: hidden;
+}
+
+.top {
   display: flex;
   align-items: flex-start;
   gap: 24px;
@@ -72,6 +75,49 @@
   max-width: 480px;
   height: auto;
   margin-left: auto;
+}
+
+// Step through the videos the details bring
+.video-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.arrow {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-control);
+  color: var(--color-white);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-hover);
+  }
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  color: var(--text-color-muted);
+  min-width: 0;
+}
+
+// While the details load, and when they failed: below the facts, above the sections
+.detail-loading {
+  display: block;
+  margin: 0 16px 12px;
+}
+
+.detail-error {
+  padding: 0 16px 12px;
 }
 
 // ─── Head: artists, title, rating, close ───────────────────────────────────
@@ -196,7 +242,7 @@ dd {
 // ─── Phones: stacked, the video on top ─────────────────────────────────────
 
 @media (max-width: 720px) {
-  .inner {
+  .top {
     flex-direction: column-reverse;
     align-items: stretch;
     gap: 14px;
