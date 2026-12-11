@@ -82,4 +82,26 @@ describe('AlbumTileCover', () => {
     await fixture.whenStable();
     expect(host.querySelector('img')!.classList).not.toContain('loaded');
   });
+
+  it('copies "<artist> - <title>" to the clipboard when the image search opens', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    fixture.componentRef.setInput(
+      'album',
+      testAlbum({ albumArtist: ['Sarah Davachi'], title: 'Antiphonals' }),
+    );
+    await fixture.whenStable();
+
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      'a.corner-button',
+    )!;
+    link.addEventListener('click', e => e.preventDefault());
+    link.click();
+
+    expect(writeText).toHaveBeenCalledWith('Sarah Davachi - Antiphonals');
+    expect(link.href).toContain('q=Sarah%20Davachi%20-%20Antiphonals');
+  });
 });
