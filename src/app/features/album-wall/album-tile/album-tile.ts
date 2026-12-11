@@ -1,4 +1,4 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { Album } from '../../../api';
 import { ratingLabel } from '../../../shared/rating-label';
 import { thumbHashPreview } from '../../../shared/thumbhash';
@@ -11,6 +11,7 @@ import { AlbumTileOverlay } from '../album-tile-overlay/album-tile-overlay';
   styleUrl: './album-tile.scss',
   imports: [AlbumTileCover, AlbumTileOverlay],
   host: {
+    '[class.details-open]': 'detailsOpen()',
     '[style.background-color]': 'preview()?.color ?? null',
     '[style.background-image]': 'preview() ? "url(" + preview()!.url + ")" : null',
   },
@@ -19,6 +20,10 @@ export class AlbumTile {
   readonly album = input.required<Album>();
   readonly lowPriority = input(true);
   readonly showInfos = input(true);
+  /** Its details are open below the row. */
+  readonly detailsOpen = input(false);
+  /** Click on the tile: open or close the album details below its row. */
+  readonly toggleAlbumDetails = output<void>();
 
   readonly showDetails = signal(false);
 
@@ -32,8 +37,10 @@ export class AlbumTile {
   );
   protected readonly ratingLabel = ratingLabel;
 
-  toggleDetails(): void {
-    this.showDetails.update(visible => !visible);
+  /** A click on the tile (not on a link inside) opens or closes the album details. */
+  onClick(event: MouseEvent): void {
+    if ((event.target as HTMLElement).closest('a')) return;
+    this.toggleAlbumDetails.emit();
   }
 
   onMouseEnter(): void {
