@@ -156,7 +156,7 @@ export class AlbumWall {
   );
 
   /**
-   * The album whose details are open below its row (Cmd/Ctrl-click on a tile, hidden for now),
+   * The album whose details are open below its row (a click on its tile),
    * by its cover, which also identifies the tiles. Only in the tile view.
    */
   private readonly openCover = signal<string | undefined>(undefined);

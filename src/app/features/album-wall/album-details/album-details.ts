@@ -51,7 +51,7 @@ export function formatDate(value: string | undefined): string | undefined {
 }
 
 /**
- * The details of one album, opened with Cmd/Ctrl-click on a tile: they fold out in the grid
+ * The details of one album, opened with a click on a tile: they fold out in the grid
  * row below the tile. Left the album's infos, linked like on the tile, and links to music
  * portals; right the YouTube video, or the cover when there is none.
  */

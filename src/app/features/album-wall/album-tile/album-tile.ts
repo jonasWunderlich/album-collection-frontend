@@ -22,7 +22,7 @@ export class AlbumTile {
   readonly showInfos = input(true);
   /** Its details are open below the row. */
   readonly detailsOpen = input(false);
-  /** Cmd/Ctrl-click (hidden for now): open or close the album details. */
+  /** Click on the tile: open or close the album details below its row. */
   readonly toggleAlbumDetails = output<void>();
 
   readonly showDetails = signal(false);
@@ -37,19 +37,10 @@ export class AlbumTile {
   );
   protected readonly ratingLabel = ratingLabel;
 
+  /** A click on the tile (not on a link inside) opens or closes the album details. */
   onClick(event: MouseEvent): void {
-    if (event.metaKey || event.ctrlKey) {
-      // Links inside keep opening in a new tab with Cmd/Ctrl.
-      if ((event.target as HTMLElement).closest('a')) return;
-      event.preventDefault();
-      this.toggleAlbumDetails.emit();
-      return;
-    }
-    this.toggleDetails();
-  }
-
-  toggleDetails(): void {
-    this.showDetails.update(visible => !visible);
+    if ((event.target as HTMLElement).closest('a')) return;
+    this.toggleAlbumDetails.emit();
   }
 
   onMouseEnter(): void {

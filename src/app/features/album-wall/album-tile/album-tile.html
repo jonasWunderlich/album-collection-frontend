@@ -6,9 +6,9 @@
   (mouseleave)="onMouseLeave()"
   tabindex="0"
   role="button"
-  [attr.aria-expanded]="showDetails()"
-  (keydown.enter)="toggleDetails()"
-  (keydown.space)="toggleDetails()"
+  [attr.aria-expanded]="detailsOpen()"
+  (keydown.enter)="toggleAlbumDetails.emit()"
+  (keydown.space)="$event.preventDefault(); toggleAlbumDetails.emit()"
 >
   <app-album-tile-cover [album]="album" [lowPriority]="lowPriority()" />
 
