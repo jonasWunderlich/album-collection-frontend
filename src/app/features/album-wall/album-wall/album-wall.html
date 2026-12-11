@@ -36,12 +36,25 @@
       }
     </div>
   } @else {
-    <div class="album-grid">
+    <div #grid class="album-grid">
       @if (showBackButton()) {
         <button type="button" class="back-button" (click)="goBack()" aria-label="Go Back">←</button>
       }
-      @for (album of albums(); track album.urlCover; let i = $index) {
-        <app-album-tile [album]="album" [lowPriority]="i >= pageSize" [showInfos]="view.infos()" />
+      @for (cell of cells(); track cell.kind === 'tile' ? cell.album.urlCover : 'details') {
+        @if (cell.kind === 'tile') {
+          <app-album-tile
+            [album]="cell.album"
+            [lowPriority]="cell.index >= pageSize"
+            [showInfos]="view.infos()"
+            [detailsOpen]="cell.index === openIndex()"
+            (toggleAlbumDetails)="toggleAlbumDetails(cell.album)"
+          />
+        } @else {
+          <!-- Hidden feature: its code only loads when details open for the first time. -->
+          @defer (on immediate) {
+            <app-album-details [album]="cell.album" (closed)="closeAlbumDetails()" />
+          }
+        }
       } @empty {
         @if (!isLoading() && !failed()) {
           <div class="no-albums">No albums found for this period.</div>

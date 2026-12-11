@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { injectInfiniteQuery } from '@tanstack/angular-query';
 import { Observable } from 'rxjs';
-import { AlbumsService, PagedResponseAlbum } from '../../../api';
+import { Album, AlbumsService, PagedResponseAlbum } from '../../../api';
 import { CURRENT_YEAR } from '../../../shared/dates';
 import { loadState, request } from '../../../shared/query';
 import { LoadError } from '../../../ui/load-error/load-error';
@@ -28,8 +28,10 @@ import { EntitySummary } from '../../summary/entity-summary/entity-summary';
 import { PeriodSummary } from '../../summary/period-summary/period-summary';
 import { isCategoryKind, isEntityKind } from '../../summary/summary-kind';
 import { WorldSummary } from '../../summary/world-summary/world-summary';
+import { AlbumDetails } from '../album-details/album-details';
 import { AlbumListItem } from '../album-list-item/album-list-item';
 import { AlbumTile } from '../album-tile/album-tile';
+import { columnCount, neighbourIndex, wallCells } from '../details-row';
 import { ViewControls } from '../view-controls/view-controls';
 import { WallView } from '../wall-view';
 
@@ -56,6 +58,7 @@ function isLastPage(
   imports: [
     EntitySummary,
     AlbumTile,
+    AlbumDetails,
     ControlsRow,
     Nav,
     PeriodSummary,
@@ -152,6 +155,32 @@ export class AlbumWall {
     () => this.initialised() && this.albumFilterService.isComplete(),
   );
 
+  /**
+   * The album whose details are open below its row (Cmd/Ctrl-click on a tile, hidden for now),
+   * by its cover, which also identifies the tiles. Only in the tile view.
+   */
+  private readonly openCover = signal<string | undefined>(undefined);
+  /** Measured columns of the grid, to find the end of the open tile's row. */
+  private readonly columns = signal(1);
+  private readonly grid = viewChild<ElementRef<HTMLElement>>('grid');
+
+  readonly openIndex = computed(() => {
+    const cover = this.openCover();
+    return cover === undefined || this.view.list()
+      ? -1
+      : this.albums().findIndex(album => album.urlCover === cover);
+  });
+
+  /** The tiles, with the open details after the last tile of the open album's row. */
+  readonly cells = computed(() =>
+    wallCells(
+      this.albums(),
+      this.openIndex(),
+      this.columns(),
+      this.showBackButton() ? 1 : 0,
+    ),
+  );
+
   readonly showBackButton = computed(
     () =>
       window.history.length > 1 &&
@@ -175,6 +204,23 @@ export class AlbumWall {
       if (error) {
         console.error('Error fetching albums:', error);
       }
+    });
+
+    // Other filters, other albums: the details close.
+    effect(() => {
+      this.filterParams();
+      untracked(() => this.closeAlbumDetails());
+    });
+
+    // Columns of the tile grid, measured whenever its width changes.
+    effect(onCleanup => {
+      const grid = this.grid()?.nativeElement;
+      if (!grid || typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() =>
+        this.columns.set(columnCount(getComputedStyle(grid).gridTemplateColumns)),
+      );
+      observer.observe(grid);
+      onCleanup(() => observer.disconnect());
     });
 
     // Scrolling: the browser reports when the end of the list comes near the screen,
@@ -203,6 +249,16 @@ export class AlbumWall {
     });
   }
 
+  toggleAlbumDetails(album: Album): void {
+    this.openCover.update(cover =>
+      cover === album.urlCover ? undefined : album.urlCover,
+    );
+  }
+
+  closeAlbumDetails(): void {
+    this.openCover.set(undefined);
+  }
+
   /** "Nochmal versuchen": asks again for the page that failed, the first or the next one. */
   retry(): void {
     const query = this.albumsQuery;
@@ -225,6 +281,26 @@ export class AlbumWall {
       target.isContentEditable
     ) {
       return;
+    }
+    if (this.openIndex() >= 0 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this.closeAlbumDetails();
+        return;
+      }
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        const albums = this.albums();
+        const next = neighbourIndex(
+          this.openIndex(),
+          albums.length,
+          event.key === 'ArrowRight' ? 1 : -1,
+        );
+        if (next >= 0) {
+          event.preventDefault();
+          this.openCover.set(albums[next].urlCover);
+        }
+        return;
+      }
     }
     if (event.key === 'i' || event.key === 'I') {
       event.preventDefault();
