@@ -53,14 +53,6 @@
               }
             </span>
           }
-          @for (rating of communityRatings(); track rating.source) {
-            <span class="stat">
-              {{ rating.source }} <strong>{{ rating.average }}</strong>
-              @if (typeof rating.votes === 'number') {
-                <span class="muted">({{ rating.votes }} votes)</span>
-              }
-            </span>
-          }
         </div>
       }
 

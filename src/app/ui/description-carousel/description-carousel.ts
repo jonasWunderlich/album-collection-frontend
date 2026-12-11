@@ -40,6 +40,7 @@ const PORTAL_NAMES: Record<string, string> = {
   musicbrainz: 'MusicBrainz',
   allmusic: 'AllMusic',
   lastfm: 'Last.fm',
+  bandcamp: 'Bandcamp',
 };
 
 /**

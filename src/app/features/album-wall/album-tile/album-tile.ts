@@ -1,5 +1,14 @@
-import { Component, computed, input, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { Album } from '../../../api';
+import { AlbumDetailLoader, PREFETCH_DELAY_MS } from '../../../shared/album-detail-query';
 import { ratingLabel } from '../../../shared/rating-label';
 import { thumbHashPreview } from '../../../shared/thumbhash';
 import { AlbumTileCover } from '../album-tile-cover/album-tile-cover';
@@ -11,14 +20,21 @@ import { AlbumTileOverlay } from '../album-tile-overlay/album-tile-overlay';
   styleUrl: './album-tile.scss',
   imports: [AlbumTileCover, AlbumTileOverlay],
   host: {
+    '[class.details-open]': 'detailsOpen()',
     '[style.background-color]': 'preview()?.color ?? null',
     '[style.background-image]': 'preview() ? "url(" + preview()!.url + ")" : null',
   },
 })
 export class AlbumTile {
+  private readonly detailLoader = inject(AlbumDetailLoader);
+  private prefetchTimer?: ReturnType<typeof setTimeout>;
   readonly album = input.required<Album>();
   readonly lowPriority = input(true);
   readonly showInfos = input(true);
+  /** Its details are open below the row. */
+  readonly detailsOpen = input(false);
+  /** Click on the tile: open or close the album details below its row. */
+  readonly toggleAlbumDetails = output<void>();
 
   readonly showDetails = signal(false);
 
@@ -32,8 +48,14 @@ export class AlbumTile {
   );
   protected readonly ratingLabel = ratingLabel;
 
-  toggleDetails(): void {
-    this.showDetails.update(visible => !visible);
+  /** A click on the tile (not on a link inside) opens or closes the album details. */
+  onClick(event: MouseEvent): void {
+    if ((event.target as HTMLElement).closest('a')) return;
+    this.toggleAlbumDetails.emit();
+  }
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.prefetchTimer));
   }
 
   onMouseEnter(): void {
@@ -42,5 +64,23 @@ export class AlbumTile {
 
   onMouseLeave(): void {
     this.showDetails.set(false);
+  }
+
+  /**
+   * A mouse resting on the tile loads the album's details in advance, so they are often
+   * there by the time of the click. Not for touch: scrolling would load every tile.
+   */
+  onPointerEnter(event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(this.prefetchTimer);
+    const key = this.album().key;
+    this.prefetchTimer = setTimeout(
+      () => this.detailLoader.prefetch(key),
+      PREFETCH_DELAY_MS,
+    );
+  }
+
+  onPointerLeave(): void {
+    clearTimeout(this.prefetchTimer);
   }
 }

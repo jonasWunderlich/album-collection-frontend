@@ -1,0 +1,259 @@
+// Takes a whole row of the album grid, right below the row of its tile.
+:host {
+  display: block;
+  grid-column: 1 / -1;
+}
+
+// Folds out: the row grows from 0 to its full height.
+.panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  background: var(--background-info-tile);
+  color: var(--text-color-dark);
+  box-shadow: var(--box-shadow-subtle);
+
+  &.opening {
+    animation: fold-out 220ms ease-out;
+  }
+}
+
+@keyframes fold-out {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel.opening {
+    animation: none;
+  }
+}
+
+.inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  // Flush with the tiles above and below: room only at top and bottom
+  padding: 16px 0;
+}
+
+.infos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.media {
+  flex: 0 0 min(52%, 720px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: var(--bg-cover-placeholder);
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin-left: auto;
+}
+
+// Step through the videos the details bring
+.video-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.arrow {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-control);
+  color: var(--color-white);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-hover);
+  }
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  color: var(--text-color-muted);
+  min-width: 0;
+}
+
+// While the details load, and when they failed: below the facts, above the sections
+.detail-loading {
+  display: block;
+  margin: 0 0 12px;
+}
+
+.detail-error {
+  padding: 0 0 12px;
+}
+
+// ─── Head: artists, title, rating, close ───────────────────────────────────
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.artists {
+  font-size: 1.1em;
+}
+
+.title {
+  margin: 2px 0 0;
+  font-size: 1.6em;
+  line-height: 1.2;
+}
+
+.rating-circle {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-highlight);
+  border-radius: 50%;
+  background: var(--color-black);
+  color: var(--color-highlight);
+  font-size: 22px;
+  font-weight: bold;
+  user-select: none;
+}
+
+// Above the video or cover: the arrows through the videos, close at the top right corner
+.media-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.media-head .close {
+  margin-left: auto;
+}
+
+.close {
+  --chip-height: 42px;
+  background: var(--color-critical);
+}
+
+// ─── Facts: label / value rows ─────────────────────────────────────────────
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  line-height: 1.4;
+}
+
+dt {
+  color: var(--text-color-muted);
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+  min-width: 0;
+}
+
+// Several values in one row
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.muted,
+.dot {
+  color: var(--text-color-muted);
+}
+
+.link-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.separator::after {
+  color: var(--text-color-muted);
+  content: '+';
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+// ─── Links to music portals: orange like every external link ──────────────
+
+.portals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+// ─── Phones: stacked, the video on top ─────────────────────────────────────
+
+@media (max-width: 720px) {
+  .top {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 14px;
+    padding: 12px 0;
+  }
+
+  .media {
+    flex: none;
+  }
+
+  // The tile with the same cover sits right above
+  .cover {
+    display: none;
+  }
+
+  .title {
+    font-size: 1.3em;
+  }
+}

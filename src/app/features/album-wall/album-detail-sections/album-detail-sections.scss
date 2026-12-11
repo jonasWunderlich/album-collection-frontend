@@ -1,0 +1,118 @@
+// Below the facts and the player: two columns on wide screens, one on small ones.
+.sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 20px 32px;
+  padding: 0 0 16px;
+  line-height: 1.4;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 1em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.muted {
+  color: var(--text-color-muted);
+  font-weight: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+// ─── Tracklist ─────────────────────────────────────────────────────────────
+
+.tracks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 3em 1fr auto;
+    gap: 8px;
+    padding: 3px 0;
+    border-bottom: 1px solid var(--border-input);
+  }
+}
+
+.position,
+.duration {
+  color: var(--text-color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.track-credits {
+  display: block;
+  color: var(--text-color-muted);
+  font-size: 0.85em;
+}
+
+// ─── Credits and notes ─────────────────────────────────────────────────────
+
+.credits {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+
+  dt {
+    color: var(--text-color-muted);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+  }
+}
+
+.pre {
+  margin: 8px 0 0;
+  white-space: pre-line;
+}
+
+.label {
+  display: block;
+  color: var(--text-color-muted);
+  font-weight: 600;
+}
+
+.notes summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+// ─── Reviews ───────────────────────────────────────────────────────────────
+
+.reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
+.review-rating {
+  font-weight: bold;
+}
+
+.review-text {
+  margin: 4px 0;
+}

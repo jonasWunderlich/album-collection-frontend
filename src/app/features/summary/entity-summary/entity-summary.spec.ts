@@ -68,8 +68,9 @@ describe('EntitySummary', () => {
         albums: 12,
         myRating: 8.5,
         myRatedAlbums: 4,
-        members: ['Holger Czukay', { name: 'Irmin Schmidt' }],
-        communityRatings: { musicbrainz: { average: 4.1, votes: 30 } },
+        members: ['Holger Czukay', 'Irmin Schmidt'],
+        communityRating: 4.1,
+        communityVotes: 30,
         description: { en: 'German band from Cologne.' },
       });
       await settle();
@@ -78,7 +79,7 @@ describe('EntitySummary', () => {
       expect(text()).toContain('Germany');
       expect(text()).toContain('Krautrock');
       expect(text()).toContain('Holger Czukay, Irmin Schmidt');
-      expect(text()).toContain('musicbrainz 4.1');
+      expect(text()).toContain('community 4.1');
       expect(text()).toContain('German band from Cologne.');
       const discogs = fixture.nativeElement.querySelector(
         'a.link-external',

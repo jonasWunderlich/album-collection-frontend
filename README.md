@@ -41,18 +41,19 @@ Discogs and MusicBrainz, rankings of related artists and labels, and a map.
 
 ## Highlights
 
-|                                    |                                                                                                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 🔗 **The URL is the state**        | Every filter, its order and the sorting live in the query string. Deep links, back/forward and sharing work out of the box.                      |
-| 🧲 **Drag & drop filter bar**      | All filters are chips behind one `FILTER` label. Reorder them by dragging (also across wrapped rows on phones); the first one owns the info box. |
-| 🔍 **Search that becomes filters** | Type "hop" and pick _Style · Trip Hop_: the search turns into a filter chip, replacing an existing filter of the same kind in place.             |
-| 🗂️ **Info boxes for everything**   | Artist, label, genre, style, city, country, year and decade, each with its own summary, histogram, rankings and links.                           |
-| 🌍 **Maps and a globe**            | MapLibre GL maps in every box: venues of a city, country outlines, artist origins, and a rotatable globe (or flat map) of the whole collection.  |
-| ⚡ **Feels instant**               | TanStack Query cache, prefetching three screens ahead, scroll position restored on back, no duplicate requests.                                  |
-| 🎨 **Covers before they load**     | Each album carries a ~24-byte ThumbHash; tiles show a blurred preview immediately and fade the real cover in.                                    |
-| ♾️ **Infinite scroll**             | Server-side pagination via `IntersectionObserver`, `content-visibility` on tiles, error states with "try again".                                 |
-| 🔑 **Share-link login**            | A link with a key logs the recipient in without typing the password.                                                                             |
-| ⌨️ **Keyboard shortcuts**          | `I` album infos, `L` list view, `B` info boxes on/off, remembered in cookies.                                                                    |
+|                                    |                                                                                                                                                                                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🔗 **The URL is the state**        | Every filter, its order and the sorting live in the query string. Deep links, back/forward and sharing work out of the box.                                                                                                    |
+| 🧲 **Drag & drop filter bar**      | All filters are chips behind one `FILTER` label. Reorder them by dragging (also across wrapped rows on phones); the first one owns the info box.                                                                               |
+| 🔍 **Search that becomes filters** | Type "hop" and pick _Style · Trip Hop_: the search turns into a filter chip, replacing an existing filter of the same kind in place.                                                                                           |
+| 🗂️ **Info boxes for everything**   | Artist, label, genre, style, city, country, year and decade, each with its own summary, histogram, rankings and links.                                                                                                         |
+| 🌍 **Maps and a globe**            | MapLibre GL maps in every box: venues of a city, country outlines, artist origins, and a rotatable globe (or flat map) of the whole collection.                                                                                |
+| ⚡ **Feels instant**               | TanStack Query cache, prefetching three screens ahead, scroll position restored on back, no duplicate requests.                                                                                                                |
+| 🎨 **Covers before they load**     | Each album carries a ~24-byte ThumbHash; tiles show a blurred preview immediately and fade the real cover in.                                                                                                                  |
+| ♾️ **Infinite scroll**             | Server-side pagination via `IntersectionObserver`, `content-visibility` on tiles, error states with "try again".                                                                                                               |
+| 🔑 **Share-link login**            | A link with a key logs the recipient in without typing the password.                                                                                                                                                           |
+| 📖 **Album details**               | A click on a tile folds out the album's details in the next grid row: all infos as filter links, the YouTube video, links to Discogs, Rate Your Music, Spotify and Apple Music. `←` `→` step through the albums, `Esc` closes. |
+| ⌨️ **Keyboard shortcuts**          | `I` album infos, `L` list view, `B` info boxes on/off, remembered in cookies.                                                                                                                                                  |
 
 <table>
   <tr>
@@ -210,7 +211,8 @@ create a placeholder with a random password so the project still compiles.
 ### Backend API
 
 All requests go through the Swagger client in `src/app/api`, generated by openapi-generator from the
-backend's OpenAPI spec:
+backend's OpenAPI spec. The contract is `docs/API-VERTRAG.md` in the backend repo (currently version 2, backend
+reads `music.db`); a copy of the spec lives there as `docs/openapi.json`.
 
 ```bash
 # in the backend (../Quarkus): mvn package   (writes target/generated-docs/openapi.json)
@@ -219,8 +221,8 @@ npm run api:generate             # regenerates src/app/api (npm start runs it fi
 
 The backend URL comes from `src/environments/environment.ts` (production) and
 `environment.development.ts` (`ng serve`) and is passed to the client with `provideApi` in `app.config.ts`.
-Entries the spec only knows as `object` (artists, labels, genres, cities, …) are typed in
-`src/app/shared/entry-types.ts`.
+Every endpoint has a typed model in the spec; `src/app/shared/entry-types.ts` only re-exports them and adds
+`Category` (genre, style, country and city in one box).
 
 ### Share link
 

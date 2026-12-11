@@ -1,0 +1,242 @@
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { injectQuery } from '@tanstack/angular-query';
+import { Album, AlbumDetail } from '../../../api';
+import { AlbumDetailLoader } from '../../../shared/album-detail-query';
+import {
+  albumLinksOf,
+  albumVideosOf,
+  artistsOf,
+  moreAlbumLinksOf,
+} from '../../../shared/album-links';
+import { loadState } from '../../../shared/query';
+import { ratingLabel } from '../../../shared/rating-label';
+import { showMore } from '../../../shared/show-more';
+import { LoadError } from '../../../ui/load-error/load-error';
+import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
+import { MoreToggle } from '../../../ui/more-toggle/more-toggle';
+import { SmoothHeight } from '../../../ui/smooth-height/smooth-height';
+import { FilterLink } from '../../filter/filter-link/filter-link';
+import { AlbumFilter, FlagKey } from '../../filter/types';
+import { AlbumDetailSections } from '../album-detail-sections/album-detail-sections';
+
+/** The yes/no marks of an album, each a link to all albums with that mark. */
+const MARKS: [key: FlagKey & keyof Album, label: string][] = [
+  ['fan', 'Fan'],
+  ['favorite', 'Favorite'],
+  ['owned', 'In my collection'],
+  ['wishlist', 'Wishlist'],
+  ['tino', "Tino's Tip"],
+  ['wire', 'The Wire'],
+  ['reissue', 'Reissue'],
+];
+
+const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+const MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  month: 'short',
+  year: 'numeric',
+});
+
+/** "12 May 2024" for a full date, "May 2024" for a month, the text as it is otherwise. */
+export function formatDate(value: string | undefined): string | undefined {
+  const text = value?.trim();
+  if (!text) return undefined;
+  const full = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
+  if (full)
+    return DATE_FORMAT.format(new Date(Date.UTC(+full[1], +full[2] - 1, +full[3])));
+  const month = /^(\d{4})-(\d{2})$/.exec(text);
+  if (month) return MONTH_FORMAT.format(new Date(Date.UTC(+month[1], +month[2] - 1, 1)));
+  return text;
+}
+
+/** Video length in seconds → "3:05". */
+function videoLength(seconds: number | undefined): string | undefined {
+  if (typeof seconds !== 'number' || seconds <= 0) return undefined;
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+}
+
+/**
+ * The details of one album, opened with a click on a tile: they fold out in the grid
+ * row below the tile. Left the album's infos, linked like on the tile, and links to music
+ * portals; right the YouTube video, or the cover when there is none.
+ *
+ * Shows the album of the list at once and loads the rest (GET /albums/{year}/{stem}) in
+ * the meantime: type and pressing country join the facts, more links and videos the links
+ * and the player (arrows), and the sections (tracklist, credits, texts, reviews, notes)
+ * fold out below. What is already there doesn't move.
+ */
+@Component({
+  selector: 'app-album-details',
+  imports: [
+    AlbumDetailSections,
+    FilterLink,
+    LoadError,
+    LoadingBar,
+    MoreToggle,
+    SmoothHeight,
+  ],
+  templateUrl: './album-details.html',
+  styleUrl: './album-details.scss',
+  host: {
+    role: 'region',
+    '[attr.aria-label]': '"Details: " + (album().title ?? "")',
+  },
+})
+export class AlbumDetails {
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  private readonly loader = inject(AlbumDetailLoader);
+
+  readonly album = input.required<Album>();
+  readonly closed = output<void>();
+
+  /** The album with all details; the list's album stands in until they are loaded. */
+  private readonly detailQuery = injectQuery(() => ({
+    ...this.loader.options(this.album().key),
+    placeholderData: this.album() as AlbumDetail,
+  }));
+
+  /** The list's album at first, the whole details once loaded. */
+  protected readonly detail = computed(
+    (): AlbumDetail => this.detailQuery.data() ?? (this.album() as AlbumDetail),
+  );
+  /** Whether the details (not only the list's album) are there. */
+  protected readonly detailLoaded = computed(
+    () => this.detailQuery.isSuccess() && !this.detailQuery.isPlaceholderData(),
+  );
+  private readonly detailState = loadState(this.detailQuery);
+  protected readonly loadingDetail = computed(
+    () => this.detailQuery.isFetching() && this.detailQuery.isPlaceholderData(),
+  );
+  protected readonly detailFailed = this.detailState.failed;
+  protected retryDetail(): void {
+    this.detailState.retry();
+  }
+
+  /** Fold-out animation, only the first time (moving to the next album keeps the panel). */
+  protected readonly opening = signal(true);
+  /** The cover failed to load; starts over for another album. */
+  protected readonly coverFailed = linkedSignal({
+    source: () => this.album().urlCover,
+    computation: () => false,
+  });
+
+  protected readonly artists = computed(() => artistsOf(this.detail()));
+  protected readonly links = computed(() => albumLinksOf(this.detail()));
+  /** The details' other links (AllMusic, Wikidata, …), behind "+N mehr". */
+  protected readonly moreLinks = showMore(
+    computed(() => (this.detailLoaded() ? moreAlbumLinksOf(this.detail()) : [])),
+    () => 0,
+    0,
+  );
+  protected readonly marks = computed(() =>
+    MARKS.filter(([key]) => this.album()[key]).map(([key, label]) => ({
+      label,
+      params: { [key]: true } as Partial<AlbumFilter>,
+    })),
+  );
+  protected readonly releaseDate = computed(() => {
+    const { releaseDate, releaseYear } = this.album();
+    // Only when it says more than the year
+    return releaseDate && releaseDate.trim() !== String(releaseYear ?? '')
+      ? formatDate(releaseDate)
+      : undefined;
+  });
+  protected readonly firstRelease = computed(() => {
+    const { firstReleaseDate, releaseDate, releaseYear } = this.album();
+    const first = firstReleaseDate?.trim();
+    if (!first || first === releaseDate?.trim() || first === String(releaseYear ?? '')) {
+      return undefined;
+    }
+    return formatDate(first);
+  });
+  protected readonly added = computed(() => formatDate(this.album().addedDate));
+  protected readonly lastPlayed = computed(() => formatDate(this.album().lastPlayedDate));
+  protected readonly ratingText = computed(() => {
+    const rating = this.album().rating;
+    return typeof rating === 'number' && rating > 0 ? ratingLabel(rating) : undefined;
+  });
+
+  /** The list's video first, then the ones the details bring; arrows step through them. */
+  protected readonly videos = computed(() => albumVideosOf(this.detail()));
+  /** The video in the player; back to the first for another album. */
+  protected readonly videoIndex = linkedSignal({
+    source: () => this.album().key ?? this.album().urlCover,
+    computation: () => 0,
+  });
+  protected readonly video = computed(() => {
+    const videos = this.videos();
+    return videos[Math.min(this.videoIndex(), videos.length - 1)];
+  });
+  /** "Title · 3:05" under the player, when there are several videos. */
+  protected readonly videoCaption = computed(() => {
+    const video = this.video();
+    return [video?.title, videoLength(video?.duration)].filter(Boolean).join(' · ');
+  });
+
+  /** Embed address of the video; built from the video id only, never the raw link. */
+  protected readonly videoEmbed = computed<SafeResourceUrl | undefined>(() => {
+    const url = this.video()?.embedUrl;
+    return url ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : undefined;
+  });
+
+  protected stepVideo(delta: number): void {
+    const count = this.videos().length;
+    if (count < 2) return;
+    this.videoIndex.update(index => (Math.min(index, count - 1) + delta + count) % count);
+  }
+
+  /** City with its state, e.g. "Los Angeles, CA". */
+  protected readonly cityLabel = computed(() => {
+    const { city, state } = this.detail();
+    return [city?.trim(), state?.trim()].filter(Boolean).join(', ');
+  });
+
+  constructor() {
+    // Whenever another album opens: bring the panel, and the tile row above it, into view.
+    afterRenderEffect(() => {
+      this.album();
+      untracked(() => this.scrollIntoView());
+    });
+  }
+
+  protected onAnimationEnd(event: AnimationEvent): void {
+    if (event.target === event.currentTarget) this.opening.set(false);
+  }
+
+  private scrollIntoView(): void {
+    const el = this.host.nativeElement;
+    if (typeof window === 'undefined' || typeof window.scrollBy !== 'function') return;
+    const top = el.getBoundingClientRect().top;
+    // The full height, also while the panel is still folding out
+    const height = el.querySelector('.inner')?.scrollHeight ?? el.offsetHeight;
+    const tile = el.previousElementSibling as HTMLElement | null;
+    const gap = 12;
+    const rowHeight = (tile?.offsetHeight ?? 0) + gap;
+    // The tile row stays visible above the panel as long as the whole panel still fits below
+    const wantedTop = Math.max(
+      gap,
+      Math.min(rowHeight, window.innerHeight - height - gap),
+    );
+    const visible = top >= wantedTop - 1 && top + height <= window.innerHeight;
+    if (visible) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({ top: top - wantedTop, behavior: reduced ? 'auto' : 'smooth' });
+  }
+}

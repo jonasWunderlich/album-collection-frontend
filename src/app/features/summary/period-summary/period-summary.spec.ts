@@ -57,7 +57,13 @@ describe('PeriodSummary', () => {
       ],
       cities: [{ key: 'New York, US', albums: 592 }],
       highlights: [
-        { artist: 'Ween', title: 'God Ween Satan', releaseYear: 1990, myRating: 10 },
+        {
+          key: '1990/ween--god-ween-satan',
+          albumArtists: ['Ween', 'Guest &amp; Friends'],
+          title: 'God Ween Satan',
+          releaseYear: 1990,
+          myRating: 10,
+        },
       ],
       years: [
         { year: 1990, albums: 618 },
@@ -74,6 +80,12 @@ describe('PeriodSummary', () => {
     expect(text).not.toContain('Various');
     expect(text).toContain('Melvins');
     expect(text).toContain('God Ween Satan');
+    const highlightArtists = [
+      ...element().querySelectorAll<HTMLAnchorElement>(
+        '.highlights a[data-filter="albumArtist"]',
+      ),
+    ].map(link => link.textContent?.trim());
+    expect(highlightArtists).toEqual(['Ween', 'Guest & Friends']);
     expect(element().querySelectorAll('.decade').length).toBe(2);
 
     const city = element().querySelector<HTMLAnchorElement>('a[data-filter="city"]');

@@ -95,9 +95,14 @@
         <div class="highlights">
           <span class="muted">Highlights:</span>
           <ul>
-            @for (highlight of highlights(); track highlight.artist + highlight.title) {
+            @for (highlight of highlights(); track highlight.key ?? highlight.title) {
               <li>
-                <a appFilterLink="albumArtist" [value]="highlight.artist" context="summary">{{ highlight.artist }}</a>
+                @for (artist of highlight.artists; track artist.value; let last = $last) {
+                  <a appFilterLink="albumArtist" [value]="artist.value" context="summary">{{ artist.label }}</a>
+                  @if (!last) {
+                    /
+                  }
+                }
                 – {{ highlight.title }}
                 @if (isDecade() && highlight.year) {
                   <span class="muted">({{ highlight.year }})</span>

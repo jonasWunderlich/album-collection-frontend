@@ -16,6 +16,8 @@ import { HttpClient, HttpHeaders, HttpParams,
 import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
+// @ts-ignore
+import { AlbumArtist } from '../model/albumArtist';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -35,7 +37,7 @@ export class AlbumArtistService extends BaseService {
 
     /**
      * Get album artist details
-     * Returns the details of an album artist from albumArtists.json. Either \&#39;name\&#39; or \&#39;discogsId\&#39; must be given; \&#39;discogsId\&#39; takes precedence if both are set.
+     * Returns the details of an album artist Either \&#39;name\&#39; or \&#39;discogsId\&#39; must be given; \&#39;discogsId\&#39; takes precedence if both are set.
      * @endpoint get /albumArtist
      * @param discogsId Discogs id of the album artist
      * @param name Album artist name (exact match, case-insensitive)
@@ -43,9 +45,9 @@ export class AlbumArtistService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public albumArtistGet(discogsId?: string, name?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<object>;
-    public albumArtistGet(discogsId?: string, name?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<object>>;
-    public albumArtistGet(discogsId?: string, name?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<object>>;
+    public albumArtistGet(discogsId?: string, name?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<AlbumArtist>;
+    public albumArtistGet(discogsId?: string, name?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<AlbumArtist>>;
+    public albumArtistGet(discogsId?: string, name?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<AlbumArtist>>;
     public albumArtistGet(discogsId?: string, name?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
@@ -95,7 +97,7 @@ export class AlbumArtistService extends BaseService {
 
         let localVarPath = `/albumArtist`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<object>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<AlbumArtist>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),

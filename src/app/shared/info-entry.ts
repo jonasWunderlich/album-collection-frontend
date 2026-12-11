@@ -1,5 +1,5 @@
-// Helpers that read the raw artist/label entries from the backend (albumArtists.json and
-// publisher.json are passed through unchanged, so every field is optional and loosely typed).
+// Helpers that read artist, label and category entries from the backend. They read fields by
+// name, so they take any entry (AlbumArtist, Publisher, Genre, …) and treat every field as optional.
 
 type Entry = Record<string, unknown>;
 
@@ -54,7 +54,8 @@ export function taglineOf(description: unknown): string | undefined {
  * The longer texts of an entry, longest first, without duplicates: the `about` list
  * ({ portal, lang, title, url, text, license }) plus a Discogs style `profile` or a `bio`.
  */
-export function descriptionTextsOf(entry: Entry | undefined): DescriptionText[] {
+export function descriptionTextsOf(source: object | undefined): DescriptionText[] {
+  const entry = source as Entry | undefined;
   if (!entry) return [];
   const about = Array.isArray(entry['about']) ? entry['about'] : [];
   const texts: DescriptionText[] = about.filter(isObject).map(item => ({
@@ -95,7 +96,8 @@ function linksOf(entry: Entry): { portal: string; url: string }[] {
  * Image of an entry: `imageUrl` (or `image` if it is a full URL), a Discogs style `images` list (primary first),
  * otherwise the Wikimedia Commons file from the links.
  */
-export function imageUrlOf(entry: Entry | undefined): string | undefined {
+export function imageUrlOf(source: object | undefined): string | undefined {
+  const entry = source as Entry | undefined;
   if (!entry) return undefined;
   // `image` usually holds a path inside the data pipeline ("entities/…/discogs-2.webp") that the
   // frontend can't load, so it only counts when it is a full URL.
@@ -130,9 +132,10 @@ const FEATURED_PORTALS: [portal: string, label: string][] = [
  * Wikipedia before the English one. Falls back to `website`, `bandcamp` and the Discogs id.
  */
 export function featuredLinksOf(
-  entry: Entry | undefined,
+  source: object | undefined,
   discogsPath?: 'artist' | 'label',
 ): EntryLink[] {
+  const entry = source as Entry | undefined;
   if (!entry) return [];
   const links = linksOf(entry);
   const result: EntryLink[] = [];
@@ -250,10 +253,11 @@ export function rankingOf(list: unknown, skip: string[] = []): RankedItem[] {
  * An artist's or label's genres and styles as two lists for the info box. A style that is
  * also a genre ("Rock" / "rock") only shows up once, as genre.
  */
-export function genresAndStylesOf(entry: Entry | undefined): {
+export function genresAndStylesOf(source: object | undefined): {
   genres: RankedItem[];
   styles: RankedItem[];
 } {
+  const entry = source as Entry | undefined;
   const seen = new Set<string>();
   // The filter value stays as stored in the data, only the label is decoded
   const list = (field: string): RankedItem[] =>
