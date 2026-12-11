@@ -1,10 +1,8 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query';
-import { Observable } from 'rxjs';
 import { WorldService } from '../../../api';
 import { readCookie, writeCookie } from '../../../shared/cookie';
 import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
-import { World } from '../../../shared/entry-types';
 import { rankingOf, taglineOf } from '../../../shared/info-entry';
 import { loadState, request } from '../../../shared/query';
 import { InfoMap, MapArea, MapMarker } from '../../../ui/info-map/info-map';
@@ -45,8 +43,7 @@ export class WorldSummary {
 
   private readonly worldQuery = injectQuery(() => ({
     queryKey: ['world'],
-    queryFn: ({ signal }) =>
-      request(this.worldService.worldGet() as Observable<World>, signal),
+    queryFn: ({ signal }) => request(this.worldService.worldGet(), signal),
   }));
 
   /** Globe or flat world map, kept in a cookie. */

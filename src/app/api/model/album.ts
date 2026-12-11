@@ -10,19 +10,46 @@
 
 
 export interface Album { 
+    /**
+     * Unique address of the album: <releaseYear>/<cover stem>, e.g. 1979/germs--gi (cover: cover/1979/germs--gi.webp); used for GET /albums/{year}/{stem}
+     */
+    key?: string;
+    /**
+     * Album artists by name (link to GET /albumArtist?name=…)
+     */
     albumArtist?: Array<string>;
     artist?: string;
     title?: string;
     releaseYear?: number;
     releaseDate?: string;
+    firstReleaseDate?: string;
     addedDate?: string;
     lastPlayedDate?: string;
+    /**
+     * Labels by name (link to GET /publisher?name=…)
+     */
     publisher?: Array<string>;
     genre?: Array<string>;
     style?: Array<string>;
+    /**
+     * Country code as in the collection, e.g. UK (link to GET /country?key=…)
+     */
     country?: string;
+    /**
+     * City without state; with country it gives the city key \"<city>, <country>\"
+     */
     city?: string;
+    /**
+     * State or region of the city, e.g. CA
+     */
+    state?: string;
+    /**
+     * Own rating 1..10
+     */
     rating?: number;
+    /**
+     * 0..100
+     */
     popularity?: number;
     reissue?: boolean;
     fan?: boolean;
@@ -31,8 +58,6 @@ export interface Album {
     tino?: boolean;
     wire?: boolean;
     wishlist?: boolean;
-    hidden?: boolean;
-    dateFirstRelease?: string;
     urlAlbum?: string;
     urlArtist?: string;
     urlCover?: string;

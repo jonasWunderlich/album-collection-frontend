@@ -154,13 +154,6 @@ export class EntitySummary {
 
   readonly descriptions = computed(() => descriptionTextsOf(this.entity()));
 
-  /** Ratings per source (older artist format: { "musicbrainz": { average, votes } }). */
-  readonly communityRatings = computed(() =>
-    Object.entries(this.entity()?.communityRatings ?? {})
-      .filter(([, rating]) => typeof rating?.average === 'number')
-      .map(([source, rating]) => ({ source, ...rating })),
-  );
-
   readonly showStats = computed(() => {
     const entity = this.entity();
     return (

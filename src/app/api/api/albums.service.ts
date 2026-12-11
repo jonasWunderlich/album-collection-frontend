@@ -17,6 +17,8 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
+import { AlbumDetail } from '../model/albumDetail';
+// @ts-ignore
 import { PagedResponseAlbum } from '../model/pagedResponseAlbum';
 
 // @ts-ignore
@@ -37,7 +39,7 @@ export class AlbumsService extends BaseService {
 
     /**
      * Get albums
-     * Returns a paginated, filterable and sortable list of albums. Albums with hidden&#x3D;true are always excluded.
+     * Returns a paginated, filterable and sortable list of albums. Each album holds only the list fields; GET /albums/{year}/{stem} returns all details. Invalid parameters (negative page, malformed dates) return 400.
      * @endpoint get /albums
      * @param addedDateFrom Filter added date from (ISO yyyy-MM-dd, inclusive)
      * @param addedDateTo Filter added date to (ISO yyyy-MM-dd, inclusive)
@@ -63,8 +65,8 @@ export class AlbumsService extends BaseService {
      * @param releaseDateTo Filter release date to (ISO yyyy-MM-dd, inclusive)
      * @param releaseYear Filter by exact release year
      * @param search Filter by text string (contains, case-insensitive)
-     * @param size Page size
-     * @param sortBy Sort field: artist | albumArtist | title | releaseYear | releaseDate | addedDate | lastPlayedDate | country | city | rating
+     * @param size Page size (at most 1000; larger values are reduced to it)
+     * @param sortBy Sort field: artist | albumArtist | title | releaseYear | releaseDate | addedDate | lastPlayedDate | country | city | rating | popularity
      * @param sortDir Sort direction: asc | desc (default: asc)
      * @param style Filter by style (exact match on an array element, case-insensitive)
      * @param tino Filter by tino flag
@@ -401,6 +403,67 @@ export class AlbumsService extends BaseService {
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Get album details
+     * Returns one album with all details (tracks, credits, links, Wikipedia, reviews, …). The address is the album\&#39;s key &lt;releaseYear&gt;/&lt;cover stem&gt;, e.g. /albums/1979/germs--gi.
+     * @endpoint get /albums/{year}/{stem}
+     * @param stem Cover stem as in the key, e.g. germs--gi
+     * @param year Release year as in the key, e.g. 1979
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public albumsYearStemGet(stem: string, year: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<AlbumDetail>;
+    public albumsYearStemGet(stem: string, year: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<AlbumDetail>>;
+    public albumsYearStemGet(stem: string, year: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<AlbumDetail>>;
+    public albumsYearStemGet(stem: string, year: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (stem === null || stem === undefined) {
+            throw new Error('Required parameter stem was null or undefined when calling albumsYearStemGet.');
+        }
+        if (year === null || year === undefined) {
+            throw new Error('Required parameter year was null or undefined when calling albumsYearStemGet.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/albums/${this.configuration.encodeParam({name: "year", value: year, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/${this.configuration.encodeParam({name: "stem", value: stem, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<AlbumDetail>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

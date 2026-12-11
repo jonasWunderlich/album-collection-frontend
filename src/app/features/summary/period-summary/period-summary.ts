@@ -1,6 +1,5 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query';
-import { Observable } from 'rxjs';
 import { DecadeService, YearService } from '../../../api';
 import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
 import { PeriodEntry } from '../../../shared/entry-types';
@@ -57,10 +56,10 @@ export class PeriodSummary {
   private readonly periodQuery = injectQuery(() => ({
     queryKey: [this.kind(), String(this.value())] as const,
     queryFn: ({ queryKey: [kind, value], signal }) =>
-      request(
-        (kind === 'decade'
+      request<PeriodEntry>(
+        kind === 'decade'
           ? this.decadeService.decadeGet(value)
-          : this.yearService.yearGet(value)) as Observable<PeriodEntry>,
+          : this.yearService.yearGet(value),
         signal,
       ),
   }));
@@ -125,9 +124,13 @@ export class PeriodSummary {
 
   readonly highlights = computed(() =>
     (this.period()?.highlights ?? [])
-      .filter(highlight => highlight.artist && highlight.title)
+      .filter(highlight => highlight.albumArtists?.length && highlight.title)
       .map(highlight => ({
-        artist: decodeEntities(highlight.artist!),
+        key: highlight.key,
+        artists: highlight.albumArtists!.map(name => ({
+          value: name,
+          label: decodeEntities(name),
+        })),
         title: decodeEntities(highlight.title!),
         year: highlight.releaseYear,
         rating: typeof highlight.myRating === 'number' ? highlight.myRating : undefined,
