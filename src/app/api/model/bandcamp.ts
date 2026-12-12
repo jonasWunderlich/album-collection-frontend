@@ -11,5 +11,13 @@
 
 export interface Bandcamp { 
     about?: string;
+    /**
+     * Numeric Bandcamp album id, for the embedded player (EmbeddedPlayer/album=…)
+     */
+    albumId?: number;
+    /**
+     * Numeric Bandcamp track id, for single-track releases (EmbeddedPlayer/track=…)
+     */
+    trackId?: number;
 }
 
