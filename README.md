@@ -221,6 +221,19 @@ npm run api:generate             # regenerates src/app/api (npm start runs it fi
 
 The backend URL comes from `src/environments/environment.ts` (production) and
 `environment.development.ts` (`ng serve`) and is passed to the client with `provideApi` in `app.config.ts`.
+
+### Local frontend against the server backend
+
+```bash
+npm run start:server             # dev server, API and /cover come from the backend on the server
+HSS_BACKEND_URL=https://… npm run start:server   # another server
+npm run api:generate:server      # optional: types from the server's /q/openapi instead of ../Quarkus
+```
+
+`start:server` uses the `server` configuration (`environment.server.ts`, `apiBasePath: ''`) and
+`proxy.server.mjs`. The proxy forwards every API path (read from `src/app/api/api/*.service.ts`), `/cover` and
+`/q` to `HSS_BACKEND_URL` (default: the production server), so relative cover URLs work as on the server. It
+does not regenerate the API client, so no local backend is needed.
 Every endpoint has a typed model in the spec; `src/app/shared/entry-types.ts` only re-exports them and adds
 `Category` (genre, style, country and city in one box).
 
