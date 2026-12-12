@@ -52,47 +52,4 @@
       }
     </div>
   </div>
-
-  <div class="album-meta">
-    <div class="genre-and-style">
-      <div class="link-list">
-        @for (item of album.genre; track $index) {
-          <a appFilterLink="genre" [value]="item.trim()" context="album">{{ item.trim() }}</a>
-          @if (!$last) {
-            <span class="separator"></span>
-          }
-        }
-        @if (album.genre && album.genre.length === 0) {
-          -
-        }
-      </div>
-      <div class="link-list">
-        @for (item of album.style; track $index) {
-          <a appFilterLink="style" [value]="item.trim()" context="album">{{ item.trim() }}</a>
-          @if (!$last) {
-            <span class="separator"></span>
-          }
-        }
-        @if (album.style && album.style.length === 0) {
-          -
-        }
-      </div>
-    </div>
-    <div class="country-and-city">
-      <div class="link-list end">
-        @if (album.country) {
-          <a appFilterLink="country" [value]="album.country" context="album"> {{ album.country }}</a>
-        } @else {
-          -
-        }
-      </div>
-      <div class="link-list end">
-        @if (album.city) {
-          <a appFilterLink="city" [value]="album.city" context="album">{{ album.city }}</a>
-        } @else {
-          -
-        }
-      </div>
-    </div>
-  </div>
 </div>

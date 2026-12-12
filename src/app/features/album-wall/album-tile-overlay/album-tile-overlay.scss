@@ -7,7 +7,6 @@
   flex-direction: column;
   padding: 8px;
   margin: 8px;
-  border: 3px solid var(--text-color-dark);
   background: var(--background-info-tile);
   color: var(--text-color-dark);
 }
@@ -86,31 +85,6 @@
   font-size: 0.85em;
 }
 
-// Metadata Columns
-
-.album-meta {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: flex-end;
-  font-size: 0.75em;
-
-  .country-and-city,
-  .genre-and-style {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .country-and-city {
-    text-align: right;
-  }
-
-  .genre-and-style {
-    flex: 1;
-  }
-}
-
 .separator::after {
   color: var(--text-color-muted);
   content: '+';
@@ -128,7 +102,6 @@
   // the Tino/Wire markers that stick out above the tile (top: -16px).
   :host {
     max-height: calc(100% - 73px);
-    border-width: 1.5px;
     padding: 4px;
     margin: 4px;
     font-size: 0.9em;
@@ -144,8 +117,7 @@
     font-size: 0.8em;
   }
 
-  .publishers-and-year,
-  .album-meta {
+  .publishers-and-year {
     font-size: 0.6em;
   }
 }
