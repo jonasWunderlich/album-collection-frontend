@@ -56,15 +56,6 @@
 .album-grid {
   display: grid;
 
-  // While album details are open, the other covers step back so the open album stands out
-  &.details-open app-album-tile:not(.details-open) {
-    opacity: 0.3;
-
-    &:hover {
-      opacity: 0.85;
-    }
-  }
-
   gap: var(--padding-horizontal-md);
   padding-left: var(--padding-horizontal-md);
   padding-right: var(--padding-horizontal-md);

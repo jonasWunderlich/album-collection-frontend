@@ -11,13 +11,29 @@
   contain-intrinsic-size: auto 260px;
   transition:
     transform 0.3s,
-    box-shadow 0.3s,
-    opacity 0.3s;
+    box-shadow 0.3s;
 
   &:hover {
     transform: scale(1.02);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
   }
+}
+
+// The open album gets a frame in the accent color for active elements. Frame and white space
+// sit inside the tile, so it keeps exactly the size of the others; only the cover shrinks.
+:host(.details-open) {
+  box-sizing: border-box;
+  border: 3px solid var(--color-highlight);
+  padding: 6px;
+  // The preview behind the cover stays inside the frame; the gap shows the page background.
+  background-clip: content-box;
+}
+
+// The clickable area carries the cover; icons and overlay are placed on it, inside the frame.
+:host > span {
+  position: relative;
+  display: block;
+  height: 100%;
 }
 
 // icons
