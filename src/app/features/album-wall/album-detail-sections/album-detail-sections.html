@@ -2,10 +2,10 @@
   <div class="sections">
     @if (hasLeft()) {
       <div class="column">
-        @if (hasBandcampPlayer()) {
+        @if (bandcamp(); as media) {
+          <!-- Place of the Bandcamp player; the player itself lies on top (BandcampBar) -->
           <section aria-label="Bandcamp">
-            <h3>Listen</h3>
-            <app-bandcamp-player [bandcamp]="detail().bandcamp" [title]="detail().title ?? ''" />
+            <div #bandcampSlot class="bandcamp-slot"></div>
           </section>
         }
 

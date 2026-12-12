@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 /** The part of the YouTube IFrame API the player uses. */
 export interface YoutubePlayer {
   destroy(): void;
+  pauseVideo?(): void;
 }
 
 export interface YoutubeApi {

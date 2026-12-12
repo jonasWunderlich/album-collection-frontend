@@ -2,11 +2,12 @@ import { Component, inject } from '@angular/core';
 import { AlbumWall } from './features/album-wall/album-wall/album-wall';
 import { PasswordDialog } from './features/password/password-dialog/password-dialog';
 import { PasswordService } from './features/password/password.service';
+import { BandcampBar } from './features/player/bandcamp-bar/bandcamp-bar';
 import { PlayerHost } from './features/player/player-host/player-host';
 
 @Component({
   selector: 'app-root',
-  imports: [AlbumWall, PasswordDialog, PlayerHost],
+  imports: [AlbumWall, BandcampBar, PasswordDialog, PlayerHost],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

@@ -10,12 +10,17 @@
   position: fixed;
   right: 24px;
   bottom: calc(24px + 48px + 16px);
-  width: min(320px, calc(100vw - 48px));
+  width: min(400px, calc(100vw - 48px));
   aspect-ratio: 16 / 9;
   z-index: 900;
   border-radius: 8px;
   overflow: visible;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+// The Bandcamp bar (120 px) takes the corner: the floating video sits above it.
+:host(.above-bandcamp) .frame.floating {
+  bottom: calc(24px + 48px + 16px + 120px + 12px);
 }
 
 iframe {
@@ -40,6 +45,6 @@ iframe {
 
 @media (max-width: 720px) {
   .frame.floating {
-    width: min(240px, calc(100vw - 48px));
+    width: min(320px, calc(100vw - 48px));
   }
 }
