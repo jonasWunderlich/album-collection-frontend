@@ -1,12 +1,4 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, output } from '@angular/core';
 import { Album } from '../../../api';
 import { AlbumDetailLoader, PREFETCH_DELAY_MS } from '../../../shared/album-detail-query';
 import { ratingLabel } from '../../../shared/rating-label';
@@ -36,8 +28,6 @@ export class AlbumTile {
   /** Click on the tile: open or close the album details below its row. */
   readonly toggleAlbumDetails = output<void>();
 
-  readonly showDetails = signal(false);
-
   /**
    * The ThumbHash preview also sits on the tile itself: off screen the tile skips painting its
    * content (content-visibility), and phones scroll it in before the content is painted. The
@@ -56,14 +46,6 @@ export class AlbumTile {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.prefetchTimer));
-  }
-
-  onMouseEnter(): void {
-    this.showDetails.set(true);
-  }
-
-  onMouseLeave(): void {
-    this.showDetails.set(false);
   }
 
   /**
