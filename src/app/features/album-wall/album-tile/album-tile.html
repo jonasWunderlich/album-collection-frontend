@@ -15,14 +15,6 @@
   <app-album-tile-cover [album]="album" [lowPriority]="lowPriority()" />
 
   <div class="meta-data" [class.visible]="showInfos() || showDetails()">
-    <div class="top-left-icons">
-      @if (album.urlVideo) {
-        <a [href]="album.urlVideo" target="_blank" class="video-icon" title="Watch Video"></a>
-      }
-      @if (album.urlWikipedia) {
-        <a [href]="album.urlWikipedia" target="_blank" class="wikipedia-icon" title="Wikipedia Article"></a>
-      }
-    </div>
     <div class="top-right-icons">
       @if (album.rating) {
         <div class="rating-circle" [attr.title]="ratingLabel(album.rating)">

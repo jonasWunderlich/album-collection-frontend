@@ -146,15 +146,10 @@ a {
   .album-artist {
     font-size: 0.7em;
   }
-
-  .album-meta {
-    font-size: 0.6em;
-  }
 }
 
 /* Keyboard shortcut 'h' support to hide album info overlays */
 body.hide-info .album-poster .album-overlay,
-body.hide-info .album-poster .top-left-icons,
 body.hide-info .album-poster .top-right-icons,
 body.hide-info .album-poster .vinyl-overlay {
   display: none !important;
