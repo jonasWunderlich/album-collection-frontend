@@ -21,11 +21,12 @@ was sie bringt, und was sie voraussetzt. Wird eine gebaut, kommt sie hier raus (
   kein Handy. Das iframe lädt beim Umzug ins Fenster neu; per YouTube-API an der gleichen Sekunde weiterspielen.
 - **Stand:** vorgeschlagen 2026-12-12 als späterer Zusatz zum schwebenden Player.
 
-## Details beim Öffnen sauber fokussieren
+## Durchschaltbare Kacheln bei geöffneten Details sichtbar machen
 
-- **Was:** Nach dem Klick auf eine Kachel werden die aufgeklappten Details sauber in den Blick gerückt. Vorläufige
-  Lösung: die Details beim Öffnen ganz oben im Viewport ausrichten. Die angeklickte Kachel ist dann nicht mehr zu sehen.
-- **Nutzen:** Die Details sind nach dem Klick sofort vollständig sichtbar, ohne selbst zu scrollen.
-- **Voraussetzung:** Ausklappbare Album-Details (vorhanden). Offen: eine bessere Lösung, bei der die gewählte Kachel
-  sichtbar bleibt; Jonas überlegt sich noch etwas.
-- **Stand:** gewünscht 2026-12-12 als Verbesserung, noch nicht gebaut.
+- **Was:** Beim Öffnen werden die Details ganz oben im Fenster ausgerichtet (gebaut, siehe PR „Details beim Öffnen
+  oben ausrichten“). Dadurch ist die gewählte Kachel und ihre Reihe nicht mehr zu sehen, man sieht also nicht, welche
+  Kacheln man von hier aus durchschalten kann.
+- **Nutzen:** Orientierung beim Durchschalten der Alben, ohne den Fokus auf die Details zu verlieren.
+- **Voraussetzung:** Ausklappbare Album-Details (vorhanden). Offen, Forschungsfrage: Jonas überlegt sich noch eine
+  Lösung.
+- **Stand:** offen seit 2026-12-12.
