@@ -1,0 +1,23 @@
+@for (media of items(); track media) {
+  <div #frame class="frame" [class.floating]="mode() === 'floating'" [class.docked]="mode() === 'docked'">
+    <iframe
+      #iframe
+      [src]="src(media)"
+      [title]="'Video: ' + (media.title ?? '')"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen
+    ></iframe>
+    @if (mode() === 'floating') {
+      <button
+        type="button"
+        class="chip-remove close"
+        (click)="player.close()"
+        aria-label="Close video"
+        title="Close video"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    }
+  </div>
+}

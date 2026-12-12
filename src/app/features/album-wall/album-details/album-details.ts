@@ -10,8 +10,8 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { injectQuery } from '@tanstack/angular-query';
 import { Album, AlbumDetail } from '../../../api';
 import { AlbumDetailLoader } from '../../../shared/album-detail-query';
@@ -20,6 +20,7 @@ import {
   albumVideosOf,
   artistsOf,
   moreAlbumLinksOf,
+  youtubeThumbnailUrl,
 } from '../../../shared/album-links';
 import { hdCoverUrl } from '../../../shared/cover-hd';
 import { loadState } from '../../../shared/query';
@@ -31,6 +32,7 @@ import { MoreToggle } from '../../../ui/more-toggle/more-toggle';
 import { SmoothHeight } from '../../../ui/smooth-height/smooth-height';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { AlbumFilter, FlagKey } from '../../filter/types';
+import { FloatingPlayer } from '../../player/floating-player';
 import { AlbumDetailSections } from '../album-detail-sections/album-detail-sections';
 
 /** The yes/no marks of an album, each a link to all albums with that mark. */
@@ -75,7 +77,9 @@ function videoLength(seconds: number | undefined): string | undefined {
 /**
  * The details of one album, opened with a click on a tile: they fold out in the grid
  * row below the tile. Left the album's infos, linked like on the tile, and links to music
- * portals; right the YouTube video, or the cover when there is none.
+ * portals; right the YouTube video, or the cover when there is none. The video itself plays
+ * in the page's one player (FloatingPlayer): here is only its place with a preview image;
+ * a started video docks on it and floats on when it scrolls away or the details close.
  *
  * Shows the album of the list at once and loads the rest (GET /albums/{year}/{stem}) in
  * the meantime: type and pressing country join the facts, more links and videos the links
@@ -100,7 +104,7 @@ function videoLength(seconds: number | undefined): string | undefined {
   },
 })
 export class AlbumDetails {
-  private readonly sanitizer = inject(DomSanitizer);
+  protected readonly player = inject(FloatingPlayer);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly loader = inject(AlbumDetailLoader);
@@ -185,31 +189,68 @@ export class AlbumDetails {
 
   /** The list's video first, then the ones the details bring; arrows step through them. */
   protected readonly videos = computed(() => albumVideosOf(this.detail()));
-  /** The video in the player; back to the first for another album. */
-  protected readonly videoIndex = linkedSignal({
-    source: () => this.album().key ?? this.album().urlCover,
-    computation: () => 0,
+  /**
+   * The video shown here: the one the player plays when it is this album's, else the first;
+   * kept while the details load more videos.
+   */
+  protected readonly videoIndex = linkedSignal<{ key?: string; count: number }, number>({
+    source: () => ({
+      key: this.album().key ?? this.album().urlCover,
+      count: this.videos().length,
+    }),
+    computation: (source, previous) => {
+      if (previous && previous.source.key === source.key) return previous.value;
+      const media = untracked(this.player.media);
+      if (media?.albumKey !== this.album().key) return 0;
+      return Math.max(
+        0,
+        this.videos().findIndex(video => video.embedUrl === media?.embedUrl),
+      );
+    },
   });
   protected readonly video = computed(() => {
     const videos = this.videos();
     return videos[Math.min(this.videoIndex(), videos.length - 1)];
   });
+  /** The player shows this video: it lies on the slot (or floats away from it). */
+  protected readonly videoInPlayer = computed(() =>
+    this.player.isPlaying(this.album().key, this.video()?.embedUrl),
+  );
+  protected readonly videoThumbnail = computed(() =>
+    youtubeThumbnailUrl(this.video()?.embedUrl),
+  );
+  private readonly videoSlot = viewChild<ElementRef<HTMLElement>>('videoSlot');
+
   /** "Title · 3:05" under the player, when there are several videos. */
   protected readonly videoCaption = computed(() => {
     const video = this.video();
     return [video?.title, videoLength(video?.duration)].filter(Boolean).join(' · ');
   });
 
-  /** Embed address of the video; built from the video id only, never the raw link. */
-  protected readonly videoEmbed = computed<SafeResourceUrl | undefined>(() => {
-    const url = this.video()?.embedUrl;
-    return url ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : undefined;
-  });
+  /** Starts the shown video in the player; it replaces whatever plays. */
+  protected startVideo(): void {
+    const video = this.video();
+    const slot = this.videoSlot()?.nativeElement;
+    const key = this.album().key;
+    if (!video || !slot || !key) return;
+    this.player.play(
+      {
+        kind: 'youtube',
+        embedUrl: video.embedUrl,
+        albumKey: key,
+        title: this.album().title,
+      },
+      slot,
+    );
+  }
 
   protected stepVideo(delta: number): void {
     const count = this.videos().length;
     if (count < 2) return;
+    // Playing here: the next one plays right away
+    const keepPlaying = this.videoInPlayer() && this.player.playback() === 'playing';
     this.videoIndex.update(index => (Math.min(index, count - 1) + delta + count) % count);
+    if (keepPlaying) this.startVideo();
   }
 
   /** City with its state, e.g. "Los Angeles, CA". */
@@ -223,13 +264,20 @@ export class AlbumDetails {
     effect(onCleanup => {
       const url = this.hdCover();
       // Only when the cover is shown (not behind a video)
-      if (!url || this.videoEmbed() || typeof Image === 'undefined') return;
+      if (!url || this.video() || typeof Image === 'undefined') return;
       const image = new Image();
       image.onload = () => this.hdCoverReady.set(url);
       image.src = url;
       onCleanup(() => {
         image.onload = null;
       });
+    });
+    // The player shows this video: dock it on the slot, release it when it goes
+    effect(onCleanup => {
+      const slot = this.videoSlot()?.nativeElement;
+      if (!slot || !this.videoInPlayer()) return;
+      untracked(() => this.player.attach(slot));
+      onCleanup(() => this.player.detach(slot));
     });
     // Whenever another album opens: bring the panel, and the tile row above it, into view.
     afterRenderEffect(() => {

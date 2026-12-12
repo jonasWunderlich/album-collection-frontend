@@ -142,6 +142,14 @@ export function youtubeEmbedUrl(url: string | undefined): string | undefined {
   return undefined;
 }
 
+/** Preview image of a YouTube embed address (one video, not a playlist), or undefined. */
+export function youtubeThumbnailUrl(embedUrl: string | undefined): string | undefined {
+  const id = embedUrl && /\/embed\/([\w-]{6,})(?:[?#]|$)/.exec(embedUrl)?.[1];
+  return id && id !== 'videoseries'
+    ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+    : undefined;
+}
+
 /** Display names of the portals in the album details' `links` list. */
 const LINK_PORTAL_NAMES: Record<string, string> = {
   rateyourmusic: 'Rate Your Music',

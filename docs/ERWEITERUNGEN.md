@@ -11,3 +11,12 @@ was sie bringt, und was sie voraussetzt. Wird eine gebaut, kommt sie hier raus (
 - **Voraussetzung:** Album-Details per `GET /albums/{year}/{stem}` (vorhanden). Offen: Was passiert, wenn das Album
   nicht in der aktuell gefilterten Wand ist (Panel über der Wand oder Filter passend setzen)?
 - **Stand:** vorgeschlagen 2026-12-11, von Jonas als optional eingestuft.
+
+## Video im eigenen Fenster (Document Picture-in-Picture)
+
+- **Was:** Ein Knopf am schwebenden Player öffnet das Video in einem eigenen kleinen Fenster, das auch über anderen
+  Apps und Tabs liegt.
+- **Nutzen:** Musik/Video läuft sichtbar weiter, auch wenn man die Seite verlässt.
+- **Voraussetzung:** Der schwebende Player (FloatingPlayer, vorhanden). Nur Chrome/Edge und Firefox ab 151, kein Safari,
+  kein Handy. Das iframe lädt beim Umzug ins Fenster neu; per YouTube-API an der gleichen Sekunde weiterspielen.
+- **Stand:** vorgeschlagen 2026-12-12 als späterer Zusatz zum schwebenden Player.

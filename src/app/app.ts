@@ -2,10 +2,11 @@ import { Component, inject } from '@angular/core';
 import { AlbumWall } from './features/album-wall/album-wall/album-wall';
 import { PasswordDialog } from './features/password/password-dialog/password-dialog';
 import { PasswordService } from './features/password/password.service';
+import { PlayerHost } from './features/player/player-host/player-host';
 
 @Component({
   selector: 'app-root',
-  imports: [AlbumWall, PasswordDialog],
+  imports: [AlbumWall, PasswordDialog, PlayerHost],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

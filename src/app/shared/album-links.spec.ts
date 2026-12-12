@@ -4,6 +4,7 @@ import {
   moreAlbumLinksOf,
   searchTermOf,
   youtubeEmbedUrl,
+  youtubeThumbnailUrl,
 } from './album-links';
 
 describe('album links', () => {
@@ -104,5 +105,15 @@ describe('album links', () => {
     });
     expect(videos.map(video => video.title)).toEqual([undefined, 'Other']);
     expect(videos[1].embedUrl).toBe('https://www.youtube-nocookie.com/embed/bbbbbbbbbbb');
+  });
+
+  it('gives the preview image of a single video, none for a playlist', () => {
+    expect(
+      youtubeThumbnailUrl('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?list=PL1'),
+    ).toBe('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+    expect(
+      youtubeThumbnailUrl('https://www.youtube-nocookie.com/embed/videoseries?list=PL1'),
+    ).toBeUndefined();
+    expect(youtubeThumbnailUrl(undefined)).toBeUndefined();
   });
 });
