@@ -1,8 +1,11 @@
-import { effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { Bandcamp } from '../../api';
 import { FloatingPlayer } from './floating-player';
 
-/** What the Bandcamp bar plays: one album (or single track) at a time. */
+/**
+ * One Bandcamp player. Each object gets its own iframe (BandcampBar); a new object for the
+ * same album loads the player anew, which is the only way to stop it.
+ */
 export interface BandcampMedia {
   /** Album key, for "is this album loaded". */
   albumKey: string;
@@ -35,63 +38,137 @@ function isId(value: number | undefined): value is number {
   return Number.isSafeInteger(value) && value! > 0;
 }
 
+export type BandcampMode = 'docked' | 'floating';
+
+/** Share of the slot that must be in view to keep the player docked. */
+const VISIBLE_RATIO = 0.5;
+
 /**
- * The page's one Bandcamp player (BandcampBar), floating below the video player while an
- * album is loaded, until ×.
+ * The Bandcamp players of the page, kept outside the album details (BandcampBar) like the
+ * video player, so one that plays survives scrolling, closing the details and other albums.
+ * An iframe never moves in the DOM (that would reload it), only its position changes.
  *
- * Bandcamp's player has no API: the page can't pause it and doesn't learn whether it plays.
- * So the two players work together like this:
- * - Bandcamp starts (album loaded or a click into its player) → the YouTube video pauses.
- * - A YouTube video starts → the Bandcamp player is loaded anew, which stops it; the album
- *   stays in the bar, but starts from the beginning again.
+ * - The open details show their album's player in their slot above the tracklist ('docked').
+ * - A click into a player counts as "it plays" (Bandcamp reports nothing; BandcampBar sees the
+ *   page lose the focus to the iframe). That player becomes the active one and replaces the
+ *   one active before; the video pauses.
+ * - The active player floats below the video while its slot is out of view or gone, until ×.
+ * - A video starts → the active player stops: loaded anew if it sits in its slot, closed when
+ *   it floats.
  */
 @Injectable({ providedIn: 'root' })
 export class BandcampDock {
   private readonly video = inject(FloatingPlayer);
-  private readonly mediaState = signal<BandcampMedia | undefined>(undefined);
-  /** Started or clicked since it was last loaded: it may be playing. */
-  private active = false;
+  private readonly dockedState = signal<
+    { media: BandcampMedia; slot: HTMLElement } | undefined
+  >(undefined);
+  private readonly slotVisible = signal(false);
+  private readonly activeState = signal<BandcampMedia | undefined>(undefined);
+  private observer?: IntersectionObserver;
 
-  readonly media = this.mediaState.asReadonly();
+  /** The player of the open details and its slot. */
+  readonly docked = this.dockedState.asReadonly();
+  /** The player last clicked into (may be playing). */
+  readonly active = this.activeState.asReadonly();
+
+  /** All players to show, each with its own iframe: the active one first. */
+  readonly players = computed(() => {
+    const active = this.activeState();
+    const docked = this.dockedState()?.media;
+    const players: BandcampMedia[] = [];
+    if (active) players.push(active);
+    if (docked && docked !== active) players.push(docked);
+    return players;
+  });
+
+  /** A player floats in the corner (the video moves up above it). */
+  readonly floating = computed(() =>
+    this.players().some(media => this.modeOf(media) === 'floating'),
+  );
 
   constructor() {
     effect(() => {
       if (this.video.playback() === 'playing' && this.video.media()) {
-        untracked(() => this.stop());
+        untracked(() => this.stopActive());
       }
     });
   }
 
-  /** Whether the bar has this album. */
-  isLoaded(albumKey: string | undefined): boolean {
-    return !!albumKey && this.mediaState()?.albumKey === albumKey;
+  modeOf(media: BandcampMedia): BandcampMode {
+    const docked = this.dockedState();
+    if (docked?.media === media && (this.slotVisible() || this.activeState() !== media)) {
+      return 'docked';
+    }
+    return 'floating';
   }
 
-  /** Loads an album into the bar (replacing the one before) and pauses the video. */
-  play(media: BandcampMedia): void {
-    this.mediaState.set({ ...media });
-    this.active = true;
+  /**
+   * The details show this album's player in `slot`. The active player of the same album
+   * docks back; otherwise the slot gets a player of its own.
+   */
+  attach(media: BandcampMedia, slot: HTMLElement): void {
+    const active = this.activeState();
+    const same =
+      active?.albumKey === media.albumKey && active.embedUrl === media.embedUrl;
+    const current = this.dockedState();
+    if (current?.slot === slot && (same ? current.media === active : true)) return;
+    this.observer?.disconnect();
+    this.dockedState.set({ media: same ? active! : { ...media }, slot });
+    this.slotVisible.set(this.inView(slot));
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.observer = new IntersectionObserver(
+        entries => {
+          const entry = entries[entries.length - 1];
+          this.slotVisible.set(
+            entry.isIntersecting && entry.intersectionRatio >= VISIBLE_RATIO,
+          );
+        },
+        { threshold: [0, VISIBLE_RATIO, 1] },
+      );
+      this.observer.observe(slot);
+    }
+  }
+
+  /** The slot is gone (details closed, other album). An active player floats on. */
+  detach(slot: HTMLElement): void {
+    if (this.dockedState()?.slot !== slot) return;
+    this.observer?.disconnect();
+    this.observer = undefined;
+    this.dockedState.set(undefined);
+    this.slotVisible.set(false);
+  }
+
+  /** A click into this player: it becomes the active one, the video pauses. */
+  activated(media: BandcampMedia): void {
+    if (!this.players().includes(media)) return;
+    this.activeState.set(media);
     this.video.pause();
   }
 
-  /** A click into the Bandcamp player (play, other track): the video pauses. */
-  activated(): void {
-    if (!this.mediaState()) return;
-    this.active = true;
-    this.video.pause();
+  /**
+   * Stops the active player (× or a video started): one in its slot is loaded anew and stays
+   * there; a floating one is closed.
+   */
+  stopActive(): void {
+    const active = this.activeState();
+    if (!active) return;
+    this.activeState.set(undefined);
+    const docked = this.dockedState();
+    if (docked?.media === active)
+      this.dockedState.set({ ...docked, media: { ...active } });
   }
 
-  /** Stops the music by loading the player anew; the album stays in the bar. */
-  stop(): void {
-    const media = this.mediaState();
-    if (!media || !this.active) return;
-    this.active = false;
-    this.mediaState.set({ ...media });
-  }
-
-  /** × on the bar. */
-  close(): void {
-    this.active = false;
-    this.mediaState.set(undefined);
+  /** First guess until the observer reports. */
+  private inView(slot: HTMLElement): boolean {
+    if (
+      typeof window === 'undefined' ||
+      typeof slot.getBoundingClientRect !== 'function'
+    ) {
+      return false;
+    }
+    const rect = slot.getBoundingClientRect();
+    if (!rect.height) return false;
+    const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+    return visible / rect.height >= VISIBLE_RATIO;
   }
 }

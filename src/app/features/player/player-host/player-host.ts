@@ -36,7 +36,7 @@ export function playerSrc(media: PlayerMedia, origin: string | undefined): strin
  */
 @Component({
   selector: 'app-player-host',
-  host: { '[class.above-bandcamp]': '!!bandcamp.media()' },
+  host: { '[class.above-bandcamp]': 'bandcamp.floating()' },
   templateUrl: './player-host.html',
   styleUrl: './player-host.scss',
 })

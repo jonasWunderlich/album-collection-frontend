@@ -15,28 +15,7 @@
               }
             </div>
             <h2 class="title">
-              @if (album.urlAlbum && bandcampEmbed()) {
-                <!-- Click: into the Bandcamp player; Cmd/Ctrl-click or ↗: Bandcamp's page -->
-                <a
-                  class="link-external"
-                  [class.in-bandcamp]="bandcampLoaded()"
-                  [href]="album.urlAlbum"
-                  target="_blank"
-                  rel="noopener"
-                  title="Play in the Bandcamp player"
-                  (click)="playBandcamp($event)"
-                  ><span class="play-mark" aria-hidden="true">▶</span>{{ album.title }}</a
-                >
-                <a
-                  class="link-external open-page"
-                  [href]="album.urlAlbum"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="Open on Bandcamp"
-                  title="Open on Bandcamp"
-                  >↗</a
-                >
-              } @else if (album.urlAlbum) {
+              @if (album.urlAlbum) {
                 <a class="link-external" [href]="album.urlAlbum" target="_blank" rel="noopener">{{ album.title }}</a>
               } @else {
                 {{ album.title }}

@@ -1,15 +1,27 @@
-// Bottom right, where the floating video sits; the video moves up above it (player-host.scss).
-// Same width as the floating video.
-.bar {
+// Docked: on top of the slot above the tracklist (position set from code).
+// Floating: bottom right, where the floating video sits; the video moves up above it
+// (player-host.scss). Same width as the floating video.
+.frame {
+  position: absolute;
+  z-index: 2;
+  height: 42px;
+}
+
+.frame.floating {
   position: fixed;
+  top: auto;
+  left: auto;
   right: 24px;
   bottom: calc(24px + 48px + 16px);
   width: min(320px, calc(100vw - 48px));
-  height: 42px;
   z-index: 900;
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+
+  iframe {
+    border-radius: 8px;
+  }
 }
 
 iframe {
@@ -17,7 +29,6 @@ iframe {
   width: 100%;
   height: 100%;
   border: 0;
-  border-radius: 8px;
 }
 
 .close {
@@ -30,7 +41,7 @@ iframe {
 }
 
 @media (max-width: 720px) {
-  .bar {
+  .frame.floating {
     width: min(240px, calc(100vw - 48px));
   }
 }

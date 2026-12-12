@@ -2,6 +2,13 @@
   <div class="sections">
     @if (hasLeft()) {
       <div class="column">
+        @if (bandcamp(); as media) {
+          <!-- Place of the Bandcamp player; the player itself lies on top (BandcampBar) -->
+          <section aria-label="Bandcamp">
+            <div #bandcampSlot class="bandcamp-slot"></div>
+          </section>
+        }
+
         @if (tracks.shown().length) {
           <section aria-label="Tracklist">
             <h3>

@@ -1,9 +1,19 @@
-import { Component, computed, input } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { AlbumDetail, Credit, Review, Track } from '../../../api';
 import { decodeEntities, DescriptionText } from '../../../shared/info-entry';
 import { showMore } from '../../../shared/show-more';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { MoreToggle } from '../../../ui/more-toggle/more-toggle';
+import { BandcampDock, bandcampEmbedUrl, BandcampMedia } from '../../player/bandcamp';
 
 /** Tracks shown before "+N mehr". */
 const TRACK_LIMIT = 12;
@@ -72,7 +82,7 @@ interface ShownReview {
 
 /**
  * The parts of the album details that only GET /albums/{year}/{stem} brings, below the
- * facts: tracklist, credits and pressing notes on the left, texts and reviews on the right
+ * facts: Bandcamp player, tracklist, credits and pressing notes on the left, texts and reviews on the right
  * (one column on small screens). Each part only shows when it has data.
  */
 @Component({
@@ -83,6 +93,29 @@ interface ShownReview {
 })
 export class AlbumDetailSections {
   readonly detail = input.required<AlbumDetail>();
+
+  private readonly dock = inject(BandcampDock);
+  private readonly bandcampSlot = viewChild<ElementRef<HTMLElement>>('bandcampSlot');
+
+  /** This album's Bandcamp player, when it has a Bandcamp id. */
+  protected readonly bandcamp = computed((): BandcampMedia | undefined => {
+    const detail = this.detail();
+    const embedUrl = bandcampEmbedUrl(detail.bandcamp);
+    return embedUrl && detail.key
+      ? { albumKey: detail.key, title: detail.title, embedUrl }
+      : undefined;
+  });
+
+  constructor() {
+    // The player docks on the slot while these details are open
+    effect(onCleanup => {
+      const slot = this.bandcampSlot()?.nativeElement;
+      const media = this.bandcamp();
+      if (!slot || !media) return;
+      untracked(() => this.dock.attach(media, slot));
+      onCleanup(() => this.dock.detach(slot));
+    });
+  }
 
   private readonly allTracks = computed((): ShownTrack[] =>
     (this.detail().tracks ?? [])
@@ -155,6 +188,7 @@ export class AlbumDetailSections {
 
   protected readonly hasLeft = computed(
     () =>
+      !!this.bandcamp() ||
       this.allTracks().length > 0 ||
       this.allCredits().length > 0 ||
       !!this.bandcampCredits() ||

@@ -32,7 +32,6 @@ import { MoreToggle } from '../../../ui/more-toggle/more-toggle';
 import { SmoothHeight } from '../../../ui/smooth-height/smooth-height';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { AlbumFilter, FlagKey } from '../../filter/types';
-import { BandcampDock, bandcampEmbedUrl } from '../../player/bandcamp';
 import { FloatingPlayer } from '../../player/floating-player';
 import { AlbumDetailSections } from '../album-detail-sections/album-detail-sections';
 
@@ -106,7 +105,6 @@ function videoLength(seconds: number | undefined): string | undefined {
 })
 export class AlbumDetails {
   protected readonly player = inject(FloatingPlayer);
-  private readonly bandcamp = inject(BandcampDock);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly loader = inject(AlbumDetailLoader);
@@ -228,38 +226,6 @@ export class AlbumDetails {
     const video = this.video();
     return [video?.title, videoLength(video?.duration)].filter(Boolean).join(' · ');
   });
-
-  /** Bandcamp's player for this album, once the details brought its Bandcamp id. */
-  protected readonly bandcampEmbed = computed(() =>
-    bandcampEmbedUrl(this.detail().bandcamp),
-  );
-  protected readonly bandcampLoaded = computed(() =>
-    this.bandcamp.isLoaded(this.album().key),
-  );
-
-  /**
-   * Click on the album title: loads the album into the Bandcamp player (it pauses the video).
-   * Cmd/Ctrl/Shift-click keeps opening Bandcamp's page.
-   */
-  protected playBandcamp(event: MouseEvent): void {
-    const embedUrl = this.bandcampEmbed();
-    const key = this.album().key;
-    if (!embedUrl || !key) return;
-    if (
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-    event.preventDefault();
-    // Already in the bar: leave it as it is (loading it again would stop it)
-    if (!this.bandcamp.isLoaded(key)) {
-      this.bandcamp.play({ albumKey: key, title: this.album().title, embedUrl });
-    }
-  }
 
   /** Starts the shown video in the player; it replaces whatever plays. */
   protected startVideo(): void {
