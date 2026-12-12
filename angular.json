@@ -76,6 +76,17 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "server": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.server.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -91,6 +102,10 @@
             },
             "development": {
               "buildTarget": "musicAngularApp:build:development"
+            },
+            "server": {
+              "buildTarget": "musicAngularApp:build:server",
+              "proxyConfig": "proxy.server.mjs"
             }
           },
           "defaultConfiguration": "development"
