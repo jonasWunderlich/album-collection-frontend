@@ -21,6 +21,8 @@ const EASING = 'cubic-bezier(0.25, 0.8, 0.25, 1)';
  *   page doesn't collapse to the bar and open up again a moment later.
  * - Content appearing in the empty frame (e.g. a box straight from the cache after "back") comes
  *   without animation, so the router can restore the scroll position.
+ * - `crossfade()` (called right before the content changes, e.g. another album in the details)
+ *   lays a still copy of the old content over the new one and blends the two by opacity.
  * - Reduced motion: no animation, the frame only holds its height while loading.
  */
 @Component({
@@ -36,6 +38,8 @@ export class SmoothHeight {
   private height = 0;
   /** The running height animation, if any. */
   private animation?: Animation;
+  /** The still copy of the old content while it fades out. */
+  private ghost?: HTMLElement;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -46,6 +50,7 @@ export class SmoothHeight {
       destroyRef.onDestroy(() => {
         observer.disconnect();
         this.animation?.cancel();
+        this.ghost?.remove();
       });
     });
   }
@@ -97,6 +102,45 @@ export class SmoothHeight {
       this.release();
     };
     this.animation = animation;
+  }
+
+  /**
+   * Blends the content as it is now over into whatever comes next: call it right before the
+   * content changes. The old content stays as a still copy on top (no iframes, not focusable,
+   * hidden from screen readers) and fades out while the new one fades in; the height glides
+   * as usual.
+   */
+  crossfade(): void {
+    if (this.reducedMotion() || typeof this.host.animate !== 'function') return;
+    const content = this.content().nativeElement;
+    if (content.getBoundingClientRect().height <= 0) return;
+    // Mid-fade: the copy starts where the content is now
+    const opacity = Number(getComputedStyle(content).opacity) || 1;
+    this.ghost?.remove();
+    const ghost = content.cloneNode(true) as HTMLElement;
+    // Never load a player (or any other embed) a second time
+    ghost
+      .querySelectorAll('iframe, video, audio, object, embed')
+      .forEach(node => node.remove());
+    ghost.classList.add('ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.inert = true;
+    this.host.appendChild(ghost);
+    this.ghost = ghost;
+
+    const fadeOut = ghost.animate([{ opacity }, { opacity: 0 }], {
+      duration: DURATION_MS,
+      easing: 'ease-out',
+      fill: 'forwards',
+    });
+    fadeOut.onfinish = fadeOut.oncancel = () => {
+      ghost.remove();
+      if (this.ghost === ghost) this.ghost = undefined;
+    };
+    content.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: DURATION_MS,
+      easing: 'ease-in',
+    });
   }
 
   private stop(): void {
