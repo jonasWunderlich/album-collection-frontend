@@ -8,6 +8,7 @@ import { provideRouter } from '@angular/router';
 import { QueryClient } from '@tanstack/angular-query';
 import { Album, AlbumDetail, BASE_PATH } from '../../../api';
 import { provideQueryCache } from '../../../shared/query';
+import { FloatingPlayer } from '../../player/floating-player';
 import { AlbumDetails } from './album-details';
 
 const ALBUM: Album = {
@@ -173,16 +174,43 @@ describe('AlbumDetails', () => {
     http.expectOne('/albums/1979/germs--gi').flush(DETAIL);
     await settle();
 
-    const iframe = () => element().querySelector('iframe')?.getAttribute('src');
-    expect(iframe()).toContain('aaaaaaaaaaa');
+    const preview = () =>
+      element().querySelector('.video-preview img')?.getAttribute('src');
+    expect(preview()).toBe('https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg');
     expect(element().querySelector('.video-nav .count')?.textContent).toBe('1 / 2');
 
     element().querySelector<HTMLButtonElement>('[aria-label="Next video"]')!.click();
     TestBed.tick();
-    expect(iframe()).toContain('bbbbbbbbbbb');
+    expect(preview()).toContain('bbbbbbbbbbb');
     expect(element().querySelector('.video-nav')?.textContent).toContain(
       'Lexicon Devil · 3:05',
     );
+  });
+
+  it('starts the video in the page player and shows its place while it plays there', async () => {
+    TestBed.tick();
+    http.expectOne('/albums/1979/germs--gi').flush(DETAIL);
+    await settle();
+    const player = TestBed.inject(FloatingPlayer);
+
+    element().querySelector<HTMLButtonElement>('.video-preview')!.click();
+    TestBed.tick();
+
+    expect(player.media()).toEqual(
+      expect.objectContaining({
+        albumKey: '1979/germs--gi',
+        embedUrl: 'https://www.youtube-nocookie.com/embed/aaaaaaaaaaa',
+      }),
+    );
+    expect(player.slot()).toBe(element().querySelector('.video'));
+    expect(element().querySelector('.video-preview')).toBeNull();
+    expect(player.mode()).toBe('docked');
+
+    // Playing, then the details close: the video floats on
+    player.setPlayback('playing');
+    fixture.destroy();
+    expect(player.mode()).toBe('floating');
+    player.close();
   });
 
   it('keeps the list data when the details fail and loads again on retry', async () => {

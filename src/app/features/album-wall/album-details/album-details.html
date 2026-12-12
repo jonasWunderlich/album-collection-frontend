@@ -147,7 +147,7 @@
 
       <div class="media">
         <div class="media-head">
-          @if (videoEmbed() && videos().length > 1) {
+          @if (video() && videos().length > 1) {
             <div class="video-nav">
               <button type="button" class="arrow" (click)="stepVideo(-1)" aria-label="Previous video">‹</button>
               <span class="count">{{ videoIndex() + 1 }} / {{ videos().length }}</span>
@@ -167,19 +167,35 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
-        @if (videoEmbed(); as src) {
-          <iframe
-            class="video"
-            [src]="src"
-            [title]="'Video: ' + (album.title ?? '')"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen
-          ></iframe>
+        @if (video(); as shown) {
+          <!-- The page's player lies on this slot once the video is started -->
+          <div #videoSlot class="video" [class.in-player]="videoInPlayer()">
+            @if (!videoInPlayer()) {
+              <button
+                type="button"
+                class="video-preview"
+                (click)="startVideo()"
+                [attr.aria-label]="'Play video: ' + (shown.title ?? album.title ?? '')"
+              >
+                @if (videoThumbnail(); as thumbnail) {
+                  <img [src]="thumbnail" alt="" />
+                }
+                <span class="play" aria-hidden="true">
+                  <svg viewBox="0 0 68 48">
+                    <path
+                      class="play-bg"
+                      d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 12.9.1 24 .1 24s0 11.1 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35.1 67.9 24 67.9 24s0-11.1-1.4-16.3z"
+                    />
+                    <path class="play-arrow" d="M45 24 27 14v20z" />
+                  </svg>
+                </span>
+              </button>
+            }
+          </div>
         } @else if (album.urlVideo) {
           <a class="link-external" [href]="album.urlVideo" target="_blank" rel="noopener">Watch video ↗</a>
         }
-        @if (!videoEmbed() && album.urlCover && !coverFailed()) {
+        @if (!video() && album.urlCover && !coverFailed()) {
           <img class="cover" [src]="coverSrc()" alt="" (error)="coverFailed.set(true)" />
         }
       </div>

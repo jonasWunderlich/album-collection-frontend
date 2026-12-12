@@ -1,0 +1,45 @@
+// Docked: on top of the slot in the album details (position set from code).
+// Floating: bottom right, above the view buttons (48 px, 24 px from the edge).
+.frame {
+  position: absolute;
+  z-index: 2;
+  background: var(--bg-cover-placeholder);
+}
+
+.frame.floating {
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + 48px + 16px);
+  width: min(320px, calc(100vw - 48px));
+  aspect-ratio: 16 / 9;
+  z-index: 900;
+  border-radius: 8px;
+  overflow: visible;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.frame.floating iframe {
+  border-radius: 8px;
+}
+
+.close {
+  --chip-height: 30px;
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  background: var(--color-critical);
+  box-shadow: var(--box-shadow-subtle);
+}
+
+@media (max-width: 720px) {
+  .frame.floating {
+    width: min(240px, calc(100vw - 48px));
+  }
+}
