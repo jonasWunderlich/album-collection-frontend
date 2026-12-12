@@ -15,9 +15,9 @@ const VIDEO: PlayerMedia = {
 };
 
 describe('bandcampEmbedUrl', () => {
-  it('builds the small player from the album id', () => {
+  it('builds the 120 px player from the album id', () => {
     expect(bandcampEmbedUrl({ albumId: 2497221679 })).toBe(
-      'https://bandcamp.com/EmbeddedPlayer/album=2497221679/size=small/bgcol=ffffff/linkcol=0687f5/transparent=true/',
+      'https://bandcamp.com/EmbeddedPlayer/album=2497221679/size=large/bgcol=ffffff/linkcol=0687f5/artwork=small/tracklist=false/transparent=true/',
     );
   });
 

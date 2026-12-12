@@ -4,7 +4,7 @@
 .frame {
   position: absolute;
   z-index: 2;
-  height: 42px;
+  height: 120px;
 }
 
 .frame.floating {
@@ -13,7 +13,7 @@
   left: auto;
   right: 24px;
   bottom: calc(24px + 48px + 16px);
-  width: min(320px, calc(100vw - 48px));
+  width: min(400px, calc(100vw - 48px));
   z-index: 900;
   border-radius: 8px;
   background: #fff;
@@ -42,6 +42,6 @@ iframe {
 
 @media (max-width: 720px) {
   .frame.floating {
-    width: min(240px, calc(100vw - 48px));
+    width: min(320px, calc(100vw - 48px));
   }
 }

@@ -15,7 +15,7 @@ export interface BandcampMedia {
 }
 
 /**
- * Address of Bandcamp's official player as a 42 px bar (play button, title, progress).
+ * Address of Bandcamp's official player as a 120 px bar (small cover, titles, play, previous/next, progress).
  * Built from the numeric id only, never from a link: Bandcamp's own pages can't be shown in
  * an iframe. Album ids win over track ids (a track id is only set for single-track releases).
  */
@@ -30,7 +30,7 @@ export function bandcampEmbedUrl(bandcamp: Bandcamp | undefined): string | undef
   if (!item) return undefined;
   return (
     `https://bandcamp.com/EmbeddedPlayer/${item}` +
-    '/size=small/bgcol=ffffff/linkcol=0687f5/transparent=true/'
+    '/size=large/bgcol=ffffff/linkcol=0687f5/artwork=small/tracklist=false/transparent=true/'
   );
 }
 
