@@ -2,6 +2,7 @@ import {
   afterRenderEffect,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
@@ -20,6 +21,7 @@ import {
   artistsOf,
   moreAlbumLinksOf,
 } from '../../../shared/album-links';
+import { hdCoverUrl } from '../../../shared/cover-hd';
 import { loadState } from '../../../shared/query';
 import { ratingLabel } from '../../../shared/rating-label';
 import { showMore } from '../../../shared/show-more';
@@ -136,6 +138,14 @@ export class AlbumDetails {
     source: () => this.album().urlCover,
     computation: () => false,
   });
+  /** The high-resolution cover (AVIF on the server), once it has loaded in the background. */
+  private readonly hdCover = computed(() => hdCoverUrl(this.album().urlCover));
+  private readonly hdCoverReady = signal<string | undefined>(undefined);
+  /** The small tile cover first (already cached), swapped for the high-resolution one once loaded. */
+  protected readonly coverSrc = computed(() => {
+    const hd = this.hdCover();
+    return hd && this.hdCoverReady() === hd ? hd : this.album().urlCover;
+  });
 
   protected readonly artists = computed(() => artistsOf(this.detail()));
   protected readonly links = computed(() => albumLinksOf(this.detail()));
@@ -209,6 +219,18 @@ export class AlbumDetails {
   });
 
   constructor() {
+    // Load the high-resolution cover in the background; without one the small cover stays.
+    effect(onCleanup => {
+      const url = this.hdCover();
+      // Only when the cover is shown (not behind a video)
+      if (!url || this.videoEmbed() || typeof Image === 'undefined') return;
+      const image = new Image();
+      image.onload = () => this.hdCoverReady.set(url);
+      image.src = url;
+      onCleanup(() => {
+        image.onload = null;
+      });
+    });
     // Whenever another album opens: bring the panel, and the tile row above it, into view.
     afterRenderEffect(() => {
       this.album();

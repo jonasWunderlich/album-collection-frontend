@@ -180,7 +180,7 @@
           <a class="link-external" [href]="album.urlVideo" target="_blank" rel="noopener">Watch video ↗</a>
         }
         @if (!videoEmbed() && album.urlCover && !coverFailed()) {
-          <img class="cover" [src]="album.urlCover" alt="" (error)="coverFailed.set(true)" />
+          <img class="cover" [src]="coverSrc()" alt="" (error)="coverFailed.set(true)" />
         }
       </div>
     </div>

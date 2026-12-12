@@ -135,6 +135,38 @@ describe('AlbumDetails', () => {
     expect(text).toContain('+1 mehr');
   });
 
+  it('swaps the small cover for the high-resolution one once it has loaded', async () => {
+    const images: { src: string; onload: (() => void) | null }[] = [];
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+        onload: (() => void) | null = null;
+        constructor() {
+          images.push(this);
+        }
+      },
+    );
+    try {
+      fixture.componentRef.setInput('album', {
+        ...ALBUM,
+        urlVideo: undefined,
+        urlCover: '/cover/1979/germs--gi.webp',
+      });
+      TestBed.tick();
+      http.expectOne('/albums/1979/germs--gi');
+      const cover = () => element().querySelector<HTMLImageElement>('img.cover');
+      expect(cover()?.getAttribute('src')).toBe('/cover/1979/germs--gi.webp');
+      expect(images.map(image => image.src)).toEqual(['/cover/hd/1979/germs--gi.avif']);
+
+      images[0].onload?.();
+      TestBed.tick();
+      expect(cover()?.getAttribute('src')).toBe('/cover/hd/1979/germs--gi.avif');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('steps through the videos the details bring', async () => {
     TestBed.tick();
     expect(element().querySelector('.video-nav')).toBeNull();
