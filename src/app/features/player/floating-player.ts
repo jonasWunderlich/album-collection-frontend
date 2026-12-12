@@ -45,11 +45,14 @@ export class FloatingPlayer {
   private readonly slotVisible = signal(false);
   /** Played while away from its slot: floats until ×, its slot or its end. */
   private readonly pinned = signal(false);
+  private readonly pauseRequestState = signal(0);
   private observer?: IntersectionObserver;
 
   readonly media = this.mediaState.asReadonly();
   readonly playback = this.playbackState.asReadonly();
   readonly slot = this.slotState.asReadonly();
+  /** Counts up on each pause(); the PlayerHost pauses the video then. */
+  readonly pauseRequest = this.pauseRequestState.asReadonly();
 
   readonly mode = computed<PlayerMode>(() => {
     if (!this.mediaState()) return 'hidden';
@@ -110,6 +113,13 @@ export class FloatingPlayer {
   setPlayback(playback: Playback): void {
     this.playbackState.set(playback);
     this.update();
+  }
+
+  /** Asks the video to pause (the Bandcamp player started); nothing when none plays. */
+  pause(): void {
+    if (this.mediaState() && this.playbackState() !== 'paused') {
+      this.pauseRequestState.update(count => count + 1);
+    }
   }
 
   /** × on the floating player: stops and removes the video. */

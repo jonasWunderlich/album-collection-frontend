@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { BandcampDock } from '../bandcamp';
 import { FloatingPlayer, Playback, PlayerMedia, PlayerMode } from '../floating-player';
 import { YoutubeApiLoader, YoutubePlayer, YT_STATE } from '../youtube-api';
 
@@ -35,11 +36,13 @@ export function playerSrc(media: PlayerMedia, origin: string | undefined): strin
  */
 @Component({
   selector: 'app-player-host',
+  host: { '[class.above-bandcamp]': '!!bandcamp.media()' },
   templateUrl: './player-host.html',
   styleUrl: './player-host.scss',
 })
 export class PlayerHost {
   protected readonly player = inject(FloatingPlayer);
+  protected readonly bandcamp = inject(BandcampDock);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly api = inject(YoutubeApiLoader);
 
@@ -89,6 +92,15 @@ export class PlayerHost {
         this.youtube?.destroy?.();
         this.youtube = undefined;
       });
+    });
+
+    // The Bandcamp player started: pause the video
+    let pauses = untracked(this.player.pauseRequest);
+    afterRenderEffect(() => {
+      const count = this.player.pauseRequest();
+      if (count === pauses) return;
+      pauses = count;
+      untracked(() => this.youtube?.pauseVideo?.());
     });
 
     // Place it whenever the mode changes; follow the slot while docked

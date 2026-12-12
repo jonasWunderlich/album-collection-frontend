@@ -194,6 +194,23 @@
   margin: 2px 0 0;
   font-size: 1.6em;
   line-height: 1.2;
+
+  // Album title that plays in the Bandcamp player
+  .play-mark {
+    margin-right: 0.35em;
+    font-size: 0.55em;
+    vertical-align: 0.25em;
+  }
+
+  .in-bandcamp .play-mark {
+    color: var(--color-critical);
+  }
+
+  .open-page {
+    margin-left: 0.3em;
+    font-size: 0.6em;
+    vertical-align: 0.2em;
+  }
 }
 
 .rating-circle {

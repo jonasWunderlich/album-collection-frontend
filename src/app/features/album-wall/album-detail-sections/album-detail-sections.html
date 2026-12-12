@@ -2,13 +2,6 @@
   <div class="sections">
     @if (hasLeft()) {
       <div class="column">
-        @if (hasBandcampPlayer()) {
-          <section aria-label="Bandcamp">
-            <h3>Listen</h3>
-            <app-bandcamp-player [bandcamp]="detail().bandcamp" [title]="detail().title ?? ''" />
-          </section>
-        }
-
         @if (tracks.shown().length) {
           <section aria-label="Tracklist">
             <h3>

@@ -2,10 +2,6 @@ import { Component, computed, input } from '@angular/core';
 import { AlbumDetail, Credit, Review, Track } from '../../../api';
 import { decodeEntities, DescriptionText } from '../../../shared/info-entry';
 import { showMore } from '../../../shared/show-more';
-import {
-  bandcampEmbedUrl,
-  BandcampPlayer,
-} from '../../../ui/bandcamp-player/bandcamp-player';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { MoreToggle } from '../../../ui/more-toggle/more-toggle';
 
@@ -76,12 +72,12 @@ interface ShownReview {
 
 /**
  * The parts of the album details that only GET /albums/{year}/{stem} brings, below the
- * facts: Bandcamp player, tracklist, credits and pressing notes on the left, texts and
- * reviews on the right (one column on small screens). Each part only shows when it has data.
+ * facts: tracklist, credits and pressing notes on the left, texts and reviews on the right
+ * (one column on small screens). Each part only shows when it has data.
  */
 @Component({
   selector: 'app-album-detail-sections',
-  imports: [BandcampPlayer, DescriptionCarousel, MoreToggle],
+  imports: [DescriptionCarousel, MoreToggle],
   templateUrl: './album-detail-sections.html',
   styleUrl: './album-detail-sections.scss',
 })
@@ -157,14 +153,8 @@ export class AlbumDetailSections {
       })),
   );
 
-  /** Bandcamp's own player, when the album has a Bandcamp id. */
-  protected readonly hasBandcampPlayer = computed(
-    () => !!bandcampEmbedUrl(this.detail().bandcamp),
-  );
-
   protected readonly hasLeft = computed(
     () =>
-      this.hasBandcampPlayer() ||
       this.allTracks().length > 0 ||
       this.allCredits().length > 0 ||
       !!this.bandcampCredits() ||

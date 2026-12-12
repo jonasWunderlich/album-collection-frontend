@@ -1,0 +1,14 @@
+@for (media of items(); track media) {
+  <div class="bar" (mouseleave)="release()">
+    <iframe #iframe [src]="src(media)" [title]="'Bandcamp: ' + (media.title ?? '')" seamless></iframe>
+    <button
+      type="button"
+      class="chip-remove close"
+      (click)="dock.close()"
+      aria-label="Close Bandcamp player"
+      title="Close Bandcamp player"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+}

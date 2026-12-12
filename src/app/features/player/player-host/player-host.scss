@@ -18,6 +18,11 @@
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
 }
 
+// The Bandcamp bar (42 px) takes the corner: the floating video sits above it.
+:host(.above-bandcamp) .frame.floating {
+  bottom: calc(24px + 48px + 16px + 42px + 12px);
+}
+
 iframe {
   display: block;
   width: 100%;
