@@ -279,7 +279,7 @@ export class AlbumDetails {
       untracked(() => this.player.attach(slot));
       onCleanup(() => this.player.detach(slot));
     });
-    // Whenever another album opens: bring the panel, and the tile row above it, into view.
+    // Whenever another album opens: align the panel with the top of the window.
     afterRenderEffect(() => {
       this.album();
       untracked(() => this.scrollIntoView());
@@ -290,23 +290,14 @@ export class AlbumDetails {
     if (event.target === event.currentTarget) this.opening.set(false);
   }
 
+  /** Aligns the panel with the top of the window, so the details are in focus right away. */
   private scrollIntoView(): void {
     const el = this.host.nativeElement;
     if (typeof window === 'undefined' || typeof window.scrollBy !== 'function') return;
-    const top = el.getBoundingClientRect().top;
-    // The full height, also while the panel is still folding out
-    const height = el.querySelector('.inner')?.scrollHeight ?? el.offsetHeight;
-    const tile = el.previousElementSibling as HTMLElement | null;
     const gap = 12;
-    const rowHeight = (tile?.offsetHeight ?? 0) + gap;
-    // The tile row stays visible above the panel as long as the whole panel still fits below
-    const wantedTop = Math.max(
-      gap,
-      Math.min(rowHeight, window.innerHeight - height - gap),
-    );
-    const visible = top >= wantedTop - 1 && top + height <= window.innerHeight;
-    if (visible) return;
+    const offset = el.getBoundingClientRect().top - gap;
+    if (Math.abs(offset) < 1) return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollBy({ top: top - wantedTop, behavior: reduced ? 'auto' : 'smooth' });
+    window.scrollBy({ top: offset, behavior: reduced ? 'auto' : 'smooth' });
   }
 }
