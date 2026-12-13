@@ -59,7 +59,7 @@ const MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
 });
 
 /** "12 May 2024" for a full date, "May 2024" for a month, the text as it is otherwise. */
-export function formatDate(value: string | undefined): string | undefined {
+function formatDate(value: string | undefined): string | undefined {
   const text = value?.trim();
   if (!text) return undefined;
   const full = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);

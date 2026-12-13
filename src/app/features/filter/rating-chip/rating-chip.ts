@@ -14,7 +14,7 @@ export const RATING_TYPE_ITEMS: RatingTypeItem[] = [
   { value: 'equals', label: 'Rating equals' },
 ];
 
-export function ratingTypeLabel(type: RatingFilterType | null): string {
+function ratingTypeLabel(type: RatingFilterType | null): string {
   return RATING_TYPE_ITEMS.find(t => t.value === type)?.label ?? 'Rating';
 }
 
@@ -22,7 +22,7 @@ export function ratingTypeLabel(type: RatingFilterType | null): string {
 export const DEFAULT_RATING_VALUE = 7;
 
 /** 0 stands for "no rating". */
-export const RATING_VALUES = Array.from({ length: 11 }, (_, i) => i);
+const RATING_VALUES = Array.from({ length: 11 }, (_, i) => i);
 
 /**
  * The rating filter in the filter bar, shown once a rating is set (from the "Filter" menu):

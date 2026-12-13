@@ -275,7 +275,7 @@ export class CategorySummary {
    */
   readonly mapBounds = computed((): MapBounds | undefined => {
     if (this.kind() !== 'city') return undefined;
-    const bounds = this.category()?.['bounds'];
+    const bounds = this.category()?.bounds;
     const valid =
       Array.isArray(bounds) &&
       bounds.length === 2 &&

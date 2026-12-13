@@ -1,21 +1,9 @@
 // Types for the info boxes. The fields come from the generated API client in src/app/api
-// (npm run api:generate, from the backend's OpenAPI spec, contract version 2); this file only
+// (npm run api:generate, from the backend's OpenAPI spec, contract version 3); this file only
 // adds the few combinations the views need.
 import { City, Country, Genre, Style } from '../api';
 
-export type {
-  AboutText,
-  AlbumArtist,
-  CategoryCount,
-  PeriodSummary as PeriodEntry,
-  PeriodHighlight,
-  Publisher,
-  SceneEntry,
-  Venue,
-  World,
-  WorldCountry,
-  WorldTotals,
-} from '../api';
+export type { AlbumArtist, PeriodSummary as PeriodEntry, Publisher, Venue } from '../api';
 
 /**
  * Params for GET /albumArtist and /publisher, which look an entry up by `discogsId` if given,

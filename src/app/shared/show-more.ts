@@ -16,7 +16,7 @@ export interface ShowMore<T> {
  * A list is only cut when that hides more than this many entries: hiding just one or two
  * behind "+2 mehr" saves no space, so those are shown right away.
  */
-export const SHOW_MORE_SLACK = 2;
+const SHOW_MORE_SLACK = 2;
 
 /** How many names every list in the info boxes (genres, styles, top artists, …) shows before "+N mehr". */
 export const INFO_LIST_LIMIT = 7;

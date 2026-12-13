@@ -3,12 +3,12 @@ import { popover } from '../../../shared/popover';
 import { AlbumFilterService } from '../album-filter-service';
 import { SortOptions } from '../types';
 
-export interface SortOptionItem {
+interface SortOptionItem {
   value: SortOptions;
   label: string;
 }
 
-export const SORT_OPTION_ITEMS: SortOptionItem[] = [
+const SORT_OPTION_ITEMS: SortOptionItem[] = [
   { value: SortOptions.rating, label: 'Rating' },
   { value: SortOptions.addedDate, label: 'Added' },
   { value: SortOptions.lastPlayedDate, label: 'Played' },
