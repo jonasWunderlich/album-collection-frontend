@@ -223,6 +223,10 @@ export interface RankedItem {
   count?: number;
 }
 
+/** Placeholder names in the rankings that aren't worth a filter link. */
+export const SKIPPED_ARTISTS = ['Various', 'Various Artists'];
+export const SKIPPED_LABELS = ['Not On Label'];
+
 /**
  * Entries of a ranking list ({ name | code, albums }) in their given order, entities decoded and
  * duplicates dropped. Names in `skip` ("Various", "Not On Label") are left out.
