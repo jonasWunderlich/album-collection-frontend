@@ -1,5 +1,7 @@
 :host {
   display: block;
+  // Anchor of the fading copy of the old content (crossfade)
+  position: relative;
   // In a flex column (the album wall) the frame would otherwise be squeezed to its content
   // and could never shrink smoothly
   flex-shrink: 0;
@@ -13,4 +15,11 @@
 // Margins of the content count to its height
 .content {
   display: flow-root;
+}
+
+// The old content fading out on top of the new one (crossfade)
+.ghost {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
 }

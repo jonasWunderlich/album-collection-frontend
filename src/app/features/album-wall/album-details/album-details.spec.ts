@@ -8,6 +8,7 @@ import { provideRouter } from '@angular/router';
 import { QueryClient } from '@tanstack/angular-query';
 import { Album, AlbumDetail, BASE_PATH } from '../../../api';
 import { provideQueryCache } from '../../../shared/query';
+import { SmoothHeight } from '../../../ui/smooth-height/smooth-height';
 import { FloatingPlayer } from '../../player/floating-player';
 import { AlbumDetails } from './album-details';
 
@@ -134,6 +135,32 @@ describe('AlbumDetails', () => {
     expect(rym()?.href).toBe('https://rateyourmusic.com/release/album/germs/gi/');
     expect(rym()?.title).toBe('Rate Your Music');
     expect(text).toContain('+1 mehr');
+  });
+
+  it('blends from the old album to another one while it still shows the old one', () => {
+    TestBed.tick();
+    http.expectOne('/albums/1979/germs--gi');
+    const shownAtCrossfade: string[] = [];
+    const crossfade = vi
+      .spyOn(SmoothHeight.prototype, 'crossfade')
+      .mockImplementation(() => {
+        shownAtCrossfade.push(
+          element().querySelector('.title')?.textContent?.trim() ?? '',
+        );
+      });
+    try {
+      fixture.componentRef.setInput('album', {
+        ...ALBUM,
+        key: '1980/x--y',
+        title: 'Other',
+      });
+      TestBed.tick();
+      http.expectOne('/albums/1980/x--y');
+      expect(shownAtCrossfade).toEqual(['(GI)']);
+      expect(element().querySelector('.title')?.textContent).toContain('Other');
+    } finally {
+      crossfade.mockRestore();
+    }
   });
 
   it('swaps the small cover for the high-resolution one once it has loaded', async () => {

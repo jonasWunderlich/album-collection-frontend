@@ -2,213 +2,214 @@
 
 <div class="panel" [class.opening]="opening()" (animationend)="onAnimationEnd($event)">
   <div class="inner">
-    <div class="top">
-      <div class="infos">
-        <header class="head">
-          <div class="titles">
-            <div class="artists link-list">
-              @for (artist of artists(); track $index) {
-                <a appFilterLink="albumArtist" [value]="artist" context="album">{{ artist }}</a>
-                @if (!$last) {
-                  <span class="separator"></span>
-                }
-              }
-            </div>
-            <h2 class="title">
-              @if (album.urlAlbum) {
-                <a class="link-external" [href]="album.urlAlbum" target="_blank" rel="noopener">{{ album.title }}</a>
-              } @else {
-                {{ album.title }}
-              }
-            </h2>
-          </div>
-          @if (album.rating) {
-            <div class="rating-circle" [attr.title]="ratingText()">{{ album.rating }}</div>
-          }
-        </header>
-
-        <dl class="facts">
-          @if (album.publisher?.length) {
-            <dt>Label</dt>
-            <dd class="link-list">
-              @for (item of album.publisher; track $index) {
-                <a appFilterLink="publisher" [value]="item.trim()" context="album">{{ item.trim() }}</a>
-                @if (!$last) {
-                  <span class="separator"></span>
-                }
-              }
-            </dd>
-          }
-          @if (album.releaseYear) {
-            <dt>Released</dt>
-            <dd class="inline">
-              <a appFilterLink="releaseYear" [value]="album.releaseYear" context="album">{{ album.releaseYear }}</a>
-              @if (releaseDate(); as date) {
-                <span class="muted">{{ date }}</span>
-              }
-            </dd>
-          }
-          @if (firstRelease(); as date) {
-            <dt>First release</dt>
-            <dd>{{ date }}</dd>
-          }
-          @if (album.genre?.length) {
-            <dt>Genre</dt>
-            <dd class="link-list">
-              @for (item of album.genre; track $index) {
-                <a appFilterLink="genre" [value]="item.trim()" context="album">{{ item.trim() }}</a>
-                @if (!$last) {
-                  <span class="separator"></span>
-                }
-              }
-            </dd>
-          }
-          @if (album.style?.length) {
-            <dt>Style</dt>
-            <dd class="link-list">
-              @for (item of album.style; track $index) {
-                <a appFilterLink="style" [value]="item.trim()" context="album">{{ item.trim() }}</a>
-                @if (!$last) {
-                  <span class="separator"></span>
-                }
-              }
-            </dd>
-          }
-          @if (album.country || album.city) {
-            <dt>Origin</dt>
-            <dd class="inline">
-              @if (album.city) {
-                <a appFilterLink="city" [value]="album.city" context="album">{{ cityLabel() }}</a>
-              }
-              @if (album.city && album.country) {
-                <span class="dot">·</span>
-              }
-              @if (album.country) {
-                <a appFilterLink="country" [value]="album.country" context="album">{{ album.country }}</a>
-              }
-            </dd>
-          }
-          @if (ratingText(); as text) {
-            <dt>Rating</dt>
-            <dd class="inline">
-              <strong>{{ album.rating }}</strong
-              ><span class="muted">{{ text }}</span>
-            </dd>
-          }
-          @if (album.popularity) {
-            <dt>Popularity</dt>
-            <dd>{{ album.popularity }}</dd>
-          }
-          @if (added(); as date) {
-            <dt>Added</dt>
-            <dd>{{ date }}</dd>
-          }
-          @if (lastPlayed(); as date) {
-            <dt>Last played</dt>
-            <dd>{{ date }}</dd>
-          }
-          @if (marks().length) {
-            <dt>Marks</dt>
-            <dd class="marks">
-              @for (mark of marks(); track mark.label) {
-                <a appFilterLink [params]="mark.params" context="album">{{ mark.label }}</a>
-              }
-            </dd>
-          }
-          @if (album.type) {
-            <dt>Type</dt>
-            <dd>{{ album.type }}</dd>
-          }
-          @if (album.releaseCountry) {
-            <dt>Pressing</dt>
-            <dd>{{ album.releaseCountry }}</dd>
-          }
-        </dl>
-
-        @if (links().length) {
-          <nav class="portals" aria-label="Album on other sites">
-            @for (link of links(); track link.url) {
-              <a
-                class="link-external"
-                [href]="link.url"
-                target="_blank"
-                rel="noopener"
-                [title]="link.direct ? link.label : 'Search on ' + link.label"
-                >{{ link.label }} ↗</a
-              >
-            }
-            @for (link of moreLinks.shown(); track link.url) {
-              <a class="link-external" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
-            }
-            <app-more-toggle [list]="moreLinks" />
-          </nav>
-        }
-      </div>
-
-      <div class="media">
-        <div class="media-head">
-          @if (video() && videos().length > 1) {
-            <div class="video-nav">
-              <button type="button" class="arrow" (click)="stepVideo(-1)" aria-label="Previous video">‹</button>
-              <span class="count">{{ videoIndex() + 1 }} / {{ videos().length }}</span>
-              <button type="button" class="arrow" (click)="stepVideo(1)" aria-label="Next video">›</button>
-              @if (videoCaption()) {
-                <span class="caption">{{ videoCaption() }}</span>
-              }
-            </div>
-          }
-          <button
-            type="button"
-            class="chip-remove close"
-            (click)="closed.emit()"
-            aria-label="Close details"
-            title="Close (Esc)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        @if (video(); as shown) {
-          <!-- The page's player lies on this slot once the video is started -->
-          <div #videoSlot class="video" [class.in-player]="videoInPlayer()">
-            @if (!videoInPlayer()) {
-              <button
-                type="button"
-                class="video-preview"
-                (click)="startVideo()"
-                [attr.aria-label]="'Play video: ' + (shown.title ?? album.title ?? '')"
-              >
-                @if (videoThumbnail(); as thumbnail) {
-                  <img [src]="thumbnail" alt="" />
-                }
-                <span class="play" aria-hidden="true">
-                  <svg viewBox="0 0 68 48">
-                    <path
-                      class="play-bg"
-                      d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 12.9.1 24 .1 24s0 11.1 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35.1 67.9 24 67.9 24s0-11.1-1.4-16.3z"
-                    />
-                    <path class="play-arrow" d="M45 24 27 14v20z" />
-                  </svg>
-                </span>
-              </button>
-            }
-          </div>
-        } @else if (album.urlVideo) {
-          <a class="link-external" [href]="album.urlVideo" target="_blank" rel="noopener">Watch video ↗</a>
-        }
-        @if (!video() && album.urlCover && !coverFailed()) {
-          <img class="cover" [src]="coverSrc()" alt="" (error)="coverFailed.set(true)" />
-        }
-      </div>
-    </div>
-
-    @if (loadingDetail()) {
-      <app-loading-bar class="detail-loading" />
-    } @else if (detailFailed()) {
-      <div class="detail-error">
-        <app-load-error (retry)="retryDetail()" />
-      </div>
-    }
+    <!-- Another album: the panel glides to its height, old and new contents blend over -->
     <app-smooth-height>
+      <div class="top">
+        <div class="infos">
+          <header class="head">
+            <div class="titles">
+              <div class="artists link-list">
+                @for (artist of artists(); track $index) {
+                  <a appFilterLink="albumArtist" [value]="artist" context="album">{{ artist }}</a>
+                  @if (!$last) {
+                    <span class="separator"></span>
+                  }
+                }
+              </div>
+              <h2 class="title">
+                @if (album.urlAlbum) {
+                  <a class="link-external" [href]="album.urlAlbum" target="_blank" rel="noopener">{{ album.title }}</a>
+                } @else {
+                  {{ album.title }}
+                }
+              </h2>
+            </div>
+            @if (album.rating) {
+              <div class="rating-circle" [attr.title]="ratingText()">{{ album.rating }}</div>
+            }
+          </header>
+
+          <dl class="facts">
+            @if (album.publisher?.length) {
+              <dt>Label</dt>
+              <dd class="link-list">
+                @for (item of album.publisher; track $index) {
+                  <a appFilterLink="publisher" [value]="item.trim()" context="album">{{ item.trim() }}</a>
+                  @if (!$last) {
+                    <span class="separator"></span>
+                  }
+                }
+              </dd>
+            }
+            @if (album.releaseYear) {
+              <dt>Released</dt>
+              <dd class="inline">
+                <a appFilterLink="releaseYear" [value]="album.releaseYear" context="album">{{ album.releaseYear }}</a>
+                @if (releaseDate(); as date) {
+                  <span class="muted">{{ date }}</span>
+                }
+              </dd>
+            }
+            @if (firstRelease(); as date) {
+              <dt>First release</dt>
+              <dd>{{ date }}</dd>
+            }
+            @if (album.genre?.length) {
+              <dt>Genre</dt>
+              <dd class="link-list">
+                @for (item of album.genre; track $index) {
+                  <a appFilterLink="genre" [value]="item.trim()" context="album">{{ item.trim() }}</a>
+                  @if (!$last) {
+                    <span class="separator"></span>
+                  }
+                }
+              </dd>
+            }
+            @if (album.style?.length) {
+              <dt>Style</dt>
+              <dd class="link-list">
+                @for (item of album.style; track $index) {
+                  <a appFilterLink="style" [value]="item.trim()" context="album">{{ item.trim() }}</a>
+                  @if (!$last) {
+                    <span class="separator"></span>
+                  }
+                }
+              </dd>
+            }
+            @if (album.country || album.city) {
+              <dt>Origin</dt>
+              <dd class="inline">
+                @if (album.city) {
+                  <a appFilterLink="city" [value]="album.city" context="album">{{ cityLabel() }}</a>
+                }
+                @if (album.city && album.country) {
+                  <span class="dot">·</span>
+                }
+                @if (album.country) {
+                  <a appFilterLink="country" [value]="album.country" context="album">{{ album.country }}</a>
+                }
+              </dd>
+            }
+            @if (ratingText(); as text) {
+              <dt>Rating</dt>
+              <dd class="inline">
+                <strong>{{ album.rating }}</strong
+                ><span class="muted">{{ text }}</span>
+              </dd>
+            }
+            @if (album.popularity) {
+              <dt>Popularity</dt>
+              <dd>{{ album.popularity }}</dd>
+            }
+            @if (added(); as date) {
+              <dt>Added</dt>
+              <dd>{{ date }}</dd>
+            }
+            @if (lastPlayed(); as date) {
+              <dt>Last played</dt>
+              <dd>{{ date }}</dd>
+            }
+            @if (marks().length) {
+              <dt>Marks</dt>
+              <dd class="marks">
+                @for (mark of marks(); track mark.label) {
+                  <a appFilterLink [params]="mark.params" context="album">{{ mark.label }}</a>
+                }
+              </dd>
+            }
+            @if (album.type) {
+              <dt>Type</dt>
+              <dd>{{ album.type }}</dd>
+            }
+            @if (album.releaseCountry) {
+              <dt>Pressing</dt>
+              <dd>{{ album.releaseCountry }}</dd>
+            }
+          </dl>
+
+          @if (links().length) {
+            <nav class="portals" aria-label="Album on other sites">
+              @for (link of links(); track link.url) {
+                <a
+                  class="link-external"
+                  [href]="link.url"
+                  target="_blank"
+                  rel="noopener"
+                  [title]="link.direct ? link.label : 'Search on ' + link.label"
+                  >{{ link.label }} ↗</a
+                >
+              }
+              @for (link of moreLinks.shown(); track link.url) {
+                <a class="link-external" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
+              }
+              <app-more-toggle [list]="moreLinks" />
+            </nav>
+          }
+        </div>
+
+        <div class="media">
+          <div class="media-head">
+            @if (video() && videos().length > 1) {
+              <div class="video-nav">
+                <button type="button" class="arrow" (click)="stepVideo(-1)" aria-label="Previous video">‹</button>
+                <span class="count">{{ videoIndex() + 1 }} / {{ videos().length }}</span>
+                <button type="button" class="arrow" (click)="stepVideo(1)" aria-label="Next video">›</button>
+                @if (videoCaption()) {
+                  <span class="caption">{{ videoCaption() }}</span>
+                }
+              </div>
+            }
+            <button
+              type="button"
+              class="chip-remove close"
+              (click)="closed.emit()"
+              aria-label="Close details"
+              title="Close (Esc)"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+          @if (video(); as shown) {
+            <!-- The page's player lies on this slot once the video is started -->
+            <div #videoSlot class="video" [class.in-player]="videoInPlayer()">
+              @if (!videoInPlayer()) {
+                <button
+                  type="button"
+                  class="video-preview"
+                  (click)="startVideo()"
+                  [attr.aria-label]="'Play video: ' + (shown.title ?? album.title ?? '')"
+                >
+                  @if (videoThumbnail(); as thumbnail) {
+                    <img [src]="thumbnail" alt="" />
+                  }
+                  <span class="play" aria-hidden="true">
+                    <svg viewBox="0 0 68 48">
+                      <path
+                        class="play-bg"
+                        d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 12.9.1 24 .1 24s0 11.1 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35.1 67.9 24 67.9 24s0-11.1-1.4-16.3z"
+                      />
+                      <path class="play-arrow" d="M45 24 27 14v20z" />
+                    </svg>
+                  </span>
+                </button>
+              }
+            </div>
+          } @else if (album.urlVideo) {
+            <a class="link-external" [href]="album.urlVideo" target="_blank" rel="noopener">Watch video ↗</a>
+          }
+          @if (!video() && album.urlCover && !coverFailed()) {
+            <img class="cover" [src]="coverSrc()" alt="" (error)="coverFailed.set(true)" />
+          }
+        </div>
+      </div>
+
+      @if (loadingDetail()) {
+        <app-loading-bar class="detail-loading" />
+      } @else if (detailFailed()) {
+        <div class="detail-error">
+          <app-load-error (retry)="retryDetail()" />
+        </div>
+      }
       @if (detailLoaded()) {
         <app-album-detail-sections [detail]="album" />
       }

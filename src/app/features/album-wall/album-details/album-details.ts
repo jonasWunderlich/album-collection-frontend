@@ -7,8 +7,10 @@ import {
   inject,
   input,
   linkedSignal,
+  OnChanges,
   output,
   signal,
+  SimpleChanges,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -103,11 +105,13 @@ function videoLength(seconds: number | undefined): string | undefined {
     '[attr.aria-label]': '"Details: " + (album().title ?? "")',
   },
 })
-export class AlbumDetails {
+export class AlbumDetails implements OnChanges {
   protected readonly player = inject(FloatingPlayer);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly loader = inject(AlbumDetailLoader);
+  /** Glides the panel to the height of another album and blends the contents over. */
+  private readonly frame = viewChild(SmoothHeight);
 
   readonly album = input.required<Album>();
   readonly closed = output<void>();
@@ -284,6 +288,16 @@ export class AlbumDetails {
       this.album();
       untracked(() => this.scrollIntoView());
     });
+  }
+
+  /** Another album: still shows the old one, so it can fade out over the new one. */
+  ngOnChanges(changes: SimpleChanges): void {
+    const change = changes['album'];
+    if (!change || change.firstChange) return;
+    const before = change.previousValue as Album | undefined;
+    const after = change.currentValue as Album | undefined;
+    if ((before?.key ?? before?.urlCover) === (after?.key ?? after?.urlCover)) return;
+    this.frame()?.crossfade();
   }
 
   protected onAnimationEnd(event: AnimationEvent): void {
