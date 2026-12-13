@@ -1,88 +1,76 @@
 @let album = this.album();
+<div
+  class="row"
+  (click)="onClick($event)"
+  (pointerenter)="onPointerEnter($event)"
+  (pointerleave)="onPointerLeave()"
+  tabindex="0"
+  role="button"
+  [attr.aria-expanded]="detailsOpen()"
+  (keydown.enter)="toggleAlbumDetails.emit()"
+  (keydown.space)="$event.preventDefault(); toggleAlbumDetails.emit()"
+>
+  <app-album-tile-cover class="cover" [album]="album" [lowPriority]="lowPriority()" />
 
-<app-album-tile-cover [album]="album" [lowPriority]="lowPriority()" />
-
-<div class="column artist-and-album">
-  <div class="rating">
-    @if (album.rating) {
-      <div class="rating-circle">{{ album.rating }}</div>
-    } @else {
-      <div></div>
-    }
+  <div class="cell main">
+    <div class="line artist link-list">
+      <app-filter-link-list key="albumArtist" [values]="artists()" context="album" />
+      @if (album.fan) {
+        <span class="inline-icon" title="Fan/Favorite">❤️</span>
+      }
+    </div>
+    <div class="line title">
+      @if (album.reissue) {
+        <span class="reissue" title="Reissue">♻</span>
+      }
+      @if (album.urlAlbum) {
+        <a class="link-external" [href]="album.urlAlbum" target="_blank" rel="noopener">{{ album.title }}</a>
+      } @else {
+        {{ album.title }}
+      }
+    </div>
   </div>
 
-  <div class="album-artist link-list">
-    <app-filter-link-list key="albumArtist" [values]="artists()" context="album" />
-    @if (album.fan) {
-      <span class="inline-icon" title="Fan/Favorite">❤️</span>
-    }
-  </div>
-  <div class="album-title">
-    @if (album.urlAlbum) {
-      <a class="link-external" [href]="album.urlAlbum" target="_blank" rel="noopener">{{ album.title }}</a>
-    } @else {
-      {{ album.title }}
-    }
-  </div>
-  <div class="publishers-and-year" [title]="album.publisher">
-    <a class="release-year" appFilterLink="releaseYear" [value]="album.releaseYear" context="album">{{
-      album.releaseYear
-    }}</a>
-    @if (album.publisher && album.publisher.length > 0) {
-      <span class="separator-highlight"></span>
-    }
-    <div class="publishers link-list">
+  <div class="cell meta">
+    <div class="line">
+      <a appFilterLink="releaseYear" [value]="album.releaseYear" context="album">{{ album.releaseYear }}</a>
+      @if (type(); as type) {
+        <span class="type">· {{ type }}</span>
+      }
+    </div>
+    <div class="line link-list muted-size">
       <app-filter-link-list key="publisher" [values]="album.publisher" context="album" />
     </div>
   </div>
-</div>
 
-<div class="column">
-  @if (album.urlVideo) {
-    <a [href]="album.urlVideo" target="_blank" class="video-icon" title="Watch Video"></a>
-  }
-  @if (album.urlWikipedia) {
-    <a [href]="album.urlWikipedia" target="_blank" class="wikipedia-icon" title="Wikipedia Article"></a>
-  }
-</div>
-
-<div class="column">
-  <div class="link-list genre">
-    <app-filter-link-list key="genre" [values]="album.genre" context="album" />
-    @if (album.genre && album.genre.length === 0) {
-      -
-    }
+  <div class="cell genres">
+    <div class="line link-list">
+      <app-filter-link-list key="genre" [values]="album.genre" context="album" />
+    </div>
+    <div class="line link-list muted-size">
+      <app-filter-link-list key="style" [values]="album.style" context="album" />
+    </div>
   </div>
-  <div class="link-list style">
-    <app-filter-link-list key="style" [values]="album.style" context="album" />
-    @if (album.style && album.style.length === 0) {
-      -
-    }
-  </div>
-</div>
 
-<div class="column">
-  <div class="link-list country end">
-    @if (album.country) {
-      <a appFilterLink="country" [value]="album.country" context="album"> {{ album.country }}</a>
+  <div class="cell origin">
+    <div class="line">
+      @if (album.country) {
+        <a appFilterLink="country" [value]="album.country" context="album">{{ album.country }}</a>
+      }
+    </div>
+    <div class="line muted-size">
+      @if (album.city) {
+        <a appFilterLink="city" [value]="album.city" context="album">{{ album.city }}</a>
+      }
+    </div>
+  </div>
+
+  <div class="cell end">
+    @if (album.rating) {
+      <span class="rating-circle" [attr.title]="ratingLabel(album.rating)">{{ album.rating }}</span>
     } @else {
-      -
+      <span class="rating-circle empty" aria-hidden="true"></span>
     }
+    <span class="chevron" aria-hidden="true"></span>
   </div>
-  <div class="link-list city end">
-    @if (album.city) {
-      <a appFilterLink="city" [value]="album.city" context="album">{{ album.city }}</a>
-    } @else {
-      -
-    }
-  </div>
-</div>
-
-<div class="absolute-icons badges">
-  @if (album.tino) {
-    <div class="badge tino" title="Tino's Tip">T</div>
-  }
-  @if (album.wire) {
-    <div class="badge wire" title="The Wire">W</div>
-  }
 </div>

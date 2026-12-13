@@ -34,6 +34,56 @@
   }
 }
 
+// In the list: below its row, as one card with it; folds in again when it closes.
+:host(.in-list) {
+  display: grid;
+  grid-template-rows: 1fr;
+
+  .panel {
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .inner {
+    padding: 0 16px 8px;
+  }
+
+  // The facts line up with the artist and title in the row above
+  .top {
+    padding: 12px 0 16px 60px;
+  }
+
+  .media {
+    flex-basis: min(45%, 560px);
+  }
+
+  .cover {
+    max-width: 320px;
+  }
+
+  // Artist, title and rating are already in the row above
+  .head {
+    display: none;
+  }
+}
+
+:host(.in-list.closing) {
+  animation: fold-in 220ms ease-in forwards;
+}
+
+@keyframes fold-in {
+  from {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
 .inner {
   min-height: 0;
   overflow: hidden;
@@ -297,6 +347,19 @@ dd {
 
   // The tile with the same cover sits right above
   .cover {
+    display: none;
+  }
+
+  :host(.in-list) .inner {
+    padding: 0 12px 8px;
+  }
+
+  :host(.in-list) .top {
+    padding: 12px 0;
+  }
+
+  // The row above closes it (arrow), no extra × row on phones
+  :host(.in-list) .media-head .close {
     display: none;
   }
 

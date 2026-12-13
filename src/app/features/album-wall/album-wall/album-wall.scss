@@ -47,10 +47,15 @@
 }
 
 .album-list {
-  display: grid;
-  grid-template-columns: auto auto auto auto auto;
-  gap: 0.75rem 1rem;
-  padding: 0 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 var(--padding-horizontal-md) 12px;
+}
+
+// The open row and its details sit together, without the gap
+.album-list app-album-details {
+  margin-top: -6px;
 }
 
 .album-grid {

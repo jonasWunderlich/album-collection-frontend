@@ -31,4 +31,24 @@ describe('AlbumListItem', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('opens the details with a click on the row, but not on a link inside', () => {
+    let toggles = 0;
+    component.toggleAlbumDetails.subscribe(() => toggles++);
+    const row = fixture.nativeElement.querySelector('.row') as HTMLElement;
+    row.click();
+    (row.querySelector('a') as HTMLElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
+    expect(toggles).toBe(1);
+  });
+
+  it('marks the open row', async () => {
+    fixture.componentRef.setInput('detailsOpen', true);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.classList).toContain('details-open');
+    expect(
+      fixture.nativeElement.querySelector('.row').getAttribute('aria-expanded'),
+    ).toBe('true');
+  });
 });

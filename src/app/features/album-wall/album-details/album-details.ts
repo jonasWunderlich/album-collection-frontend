@@ -91,6 +91,11 @@ export class AlbumDetails implements OnChanges {
 
   readonly album = input.required<Album>();
   readonly closed = output<void>();
+  /**
+   * Scroll the panel to the top of the window when an album opens. The list turns it off and
+   * scrolls the album's row there instead, right above the panel.
+   */
+  readonly alignSelf = input(true);
 
   /** The album with all details; the list's album stands in until they are loaded. */
   private readonly detailQuery = injectQuery(() => ({
@@ -262,6 +267,7 @@ export class AlbumDetails implements OnChanges {
     // Whenever another album opens: align the panel with the top of the window.
     afterRenderEffect(() => {
       this.album();
+      if (!this.alignSelf()) return;
       untracked(() => this.scrollIntoView());
     });
   }
