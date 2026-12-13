@@ -46,7 +46,9 @@ export class AlbumListItem {
    * Album, EP, Live, … Only the details have it so far; shown as soon as the list's albums
    * bring it too (backend).
    */
-  protected readonly type = computed(() => (this.album() as Album & { type?: string }).type);
+  protected readonly type = computed(
+    () => (this.album() as Album & { type?: string }).type,
+  );
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.prefetchTimer));
@@ -61,7 +63,10 @@ export class AlbumListItem {
     if (event.pointerType !== 'mouse') return;
     clearTimeout(this.prefetchTimer);
     const key = this.album().key;
-    this.prefetchTimer = setTimeout(() => this.detailLoader.prefetch(key), PREFETCH_DELAY_MS);
+    this.prefetchTimer = setTimeout(
+      () => this.detailLoader.prefetch(key),
+      PREFETCH_DELAY_MS,
+    );
   }
 
   onPointerLeave(): void {
