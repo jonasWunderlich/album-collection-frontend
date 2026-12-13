@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { DescriptionText, plainText, textBlocks } from '../../shared/info-entry';
+import { prefersReducedMotion } from '../../shared/media-query';
 
 /** Texts longer than this are cut and can be expanded with "Weiterlesen". */
 const DESCRIPTION_PREVIEW_LENGTH = 600;
@@ -24,13 +25,6 @@ function preview(text: string, length: number): string {
       /[\s,.;:–-]+$/,
       '',
     ) + '…'
-  );
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof matchMedia === 'function' &&
-    matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 }
 

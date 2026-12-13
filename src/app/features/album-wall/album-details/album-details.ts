@@ -25,6 +25,7 @@ import {
   youtubeThumbnailUrl,
 } from '../../../shared/album-links';
 import { hdCoverUrl } from '../../../shared/cover-hd';
+import { prefersReducedMotion } from '../../../shared/media-query';
 import { loadState } from '../../../shared/query';
 import { ratingLabel } from '../../../shared/rating-label';
 import { showMore } from '../../../shared/show-more';
@@ -313,7 +314,9 @@ export class AlbumDetails implements OnChanges {
     const gap = 12;
     const offset = el.getBoundingClientRect().top - gap;
     if (Math.abs(offset) < 1) return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollBy({ top: offset, behavior: reduced ? 'auto' : 'smooth' });
+    window.scrollBy({
+      top: offset,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   }
 }
