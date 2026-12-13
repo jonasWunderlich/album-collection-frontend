@@ -42,6 +42,11 @@ export class AlbumListItem {
   /** The album artists, or the artist when there are none. */
   protected readonly artists = computed(() => artistsOf(this.album()));
   protected readonly ratingLabel = ratingLabel;
+  /**
+   * Album, EP, Live, … Only the details have it so far; shown as soon as the list's albums
+   * bring it too (backend).
+   */
+  protected readonly type = computed(() => (this.album() as Album & { type?: string }).type);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.prefetchTimer));

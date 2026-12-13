@@ -7,7 +7,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 56px minmax(0, 2.4fr) minmax(0, 1.5fr) minmax(0, 1.6fr) minmax(0, 1fr) 96px;
+  grid-template-columns: 56px minmax(0, 2.4fr) minmax(0, 1.5fr) minmax(0, 1.6fr) minmax(0, 1fr) 64px;
   align-items: center;
   gap: 0 16px;
   padding: 4px 12px 4px 4px;
@@ -80,6 +80,11 @@
   font-size: 0.85em;
 }
 
+.type {
+  margin-left: 4px;
+  color: var(--text-color-muted);
+}
+
 .origin {
   text-align: right;
 }
@@ -89,20 +94,6 @@
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
-}
-
-.badge {
-  width: 14px;
-  height: 18px;
-  mask: var(--icon-bookmark) no-repeat center / contain;
-
-  &.tino {
-    background: var(--color-rating-tino);
-  }
-
-  &.wire {
-    background: var(--color-rating-wire);
-  }
 }
 
 .rating-circle {
@@ -146,7 +137,7 @@
 // Phones: cover, artist and title, rating; the rest is in the details
 @media (max-width: 720px) {
   .row {
-    grid-template-columns: 48px minmax(0, 1fr) 96px;
+    grid-template-columns: 48px minmax(0, 1fr) 64px;
     gap: 0 12px;
   }
 
@@ -165,7 +156,7 @@
 // Medium widths: no origin column
 @media (min-width: 721px) and (max-width: 1000px) {
   .row {
-    grid-template-columns: 56px minmax(0, 2.4fr) minmax(0, 1.4fr) minmax(0, 1.6fr) 96px;
+    grid-template-columns: 56px minmax(0, 2.4fr) minmax(0, 1.4fr) minmax(0, 1.6fr) 64px;
   }
 
   .origin {

@@ -34,6 +34,9 @@
   <div class="cell meta">
     <div class="line">
       <a appFilterLink="releaseYear" [value]="album.releaseYear" context="album">{{ album.releaseYear }}</a>
+      @if (type(); as type) {
+        <span class="type">· {{ type }}</span>
+      }
     </div>
     <div class="line link-list muted-size">
       <app-filter-link-list key="publisher" [values]="album.publisher" context="album" />
@@ -63,12 +66,6 @@
   </div>
 
   <div class="cell end">
-    @if (album.tino) {
-      <span class="badge tino" title="Tino's Tip"></span>
-    }
-    @if (album.wire) {
-      <span class="badge wire" title="The Wire"></span>
-    }
     @if (album.rating) {
       <span class="rating-circle" [attr.title]="ratingLabel(album.rating)">{{ album.rating }}</span>
     } @else {
