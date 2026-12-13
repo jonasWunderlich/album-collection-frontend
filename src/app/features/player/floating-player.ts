@@ -1,4 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
+import { SlotTracker } from './slot-tracker';
 
 /**
  * What the video player plays: a YouTube video. Bandcamp has its own players (BandcampDock,
@@ -21,9 +22,6 @@ export type Playback = 'loading' | 'playing' | 'paused' | 'ended';
  */
 export type PlayerMode = 'docked' | 'floating' | 'hidden';
 
-/** Share of the slot that must be in view to keep the player docked. */
-const VISIBLE_RATIO = 0.5;
-
 /**
  * The one video player of the page. It lives outside the album details (PlayerHost), so a
  * running video survives scrolling, closing the details and opening other albums: the
@@ -41,23 +39,21 @@ const VISIBLE_RATIO = 0.5;
 export class FloatingPlayer {
   private readonly mediaState = signal<PlayerMedia | undefined>(undefined);
   private readonly playbackState = signal<Playback>('loading');
-  private readonly slotState = signal<HTMLElement | undefined>(undefined);
-  private readonly slotVisible = signal(false);
+  private readonly tracker = new SlotTracker(() => this.update());
   /** Played while away from its slot: floats until ×, its slot or its end. */
   private readonly pinned = signal(false);
   private readonly pauseRequestState = signal(0);
-  private observer?: IntersectionObserver;
 
   readonly media = this.mediaState.asReadonly();
   readonly playback = this.playbackState.asReadonly();
-  readonly slot = this.slotState.asReadonly();
+  readonly slot = this.tracker.slot;
   /** Counts up on each pause(); the PlayerHost pauses the video then. */
   readonly pauseRequest = this.pauseRequestState.asReadonly();
 
   readonly mode = computed<PlayerMode>(() => {
     if (!this.mediaState()) return 'hidden';
-    const slot = this.slotState();
-    if (slot && this.slotVisible()) return 'docked';
+    const slot = this.tracker.slot();
+    if (slot && this.tracker.visible()) return 'docked';
     if (this.pinned()) return 'floating';
     // Not playing: stays in its place and scrolls away with it
     return slot ? 'docked' : 'hidden';
@@ -79,33 +75,15 @@ export class FloatingPlayer {
 
   /** The details show the player's video: dock it into their slot. */
   attach(slot: HTMLElement): void {
-    if (this.slotState() === slot) return;
-    this.observer?.disconnect();
-    this.slotState.set(slot);
-    this.slotVisible.set(this.inView(slot));
-    if (typeof IntersectionObserver !== 'undefined') {
-      this.observer = new IntersectionObserver(
-        entries => {
-          const entry = entries[entries.length - 1];
-          this.slotVisible.set(
-            entry.isIntersecting && entry.intersectionRatio >= VISIBLE_RATIO,
-          );
-          this.update();
-        },
-        { threshold: [0, VISIBLE_RATIO, 1] },
-      );
-      this.observer.observe(slot);
-    }
+    if (this.tracker.slot() === slot) return;
+    this.tracker.track(slot);
     this.update();
   }
 
   /** The slot is gone (details closed, other album or video). */
   detach(slot: HTMLElement): void {
-    if (this.slotState() !== slot) return;
-    this.observer?.disconnect();
-    this.observer = undefined;
-    this.slotState.set(undefined);
-    this.slotVisible.set(false);
+    if (this.tracker.slot() !== slot) return;
+    this.tracker.release();
     this.update();
   }
 
@@ -124,37 +102,20 @@ export class FloatingPlayer {
 
   /** × on the floating player: stops and removes the video. */
   close(): void {
-    this.observer?.disconnect();
-    this.observer = undefined;
+    this.tracker.release();
     this.mediaState.set(undefined);
-    this.slotState.set(undefined);
-    this.slotVisible.set(false);
     this.pinned.set(false);
     this.playbackState.set('loading');
   }
 
   private update(): void {
     if (!this.mediaState()) return;
-    const away = !this.slotState() || !this.slotVisible();
+    const away = !this.tracker.slot() || !this.tracker.visible();
     const playback = this.playbackState();
     if (!away) this.pinned.set(false);
     else if (playback === 'playing') this.pinned.set(true);
 
     if (away && playback === 'ended') this.close();
-    else if (!this.slotState() && !this.pinned()) this.close();
-  }
-
-  /** First guess until the observer reports. */
-  private inView(slot: HTMLElement): boolean {
-    if (
-      typeof window === 'undefined' ||
-      typeof slot.getBoundingClientRect !== 'function'
-    ) {
-      return false;
-    }
-    const rect = slot.getBoundingClientRect();
-    if (!rect.height) return false;
-    const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
-    return visible / rect.height >= VISIBLE_RATIO;
+    else if (!this.tracker.slot() && !this.pinned()) this.close();
   }
 }

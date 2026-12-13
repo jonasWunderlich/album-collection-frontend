@@ -1,6 +1,6 @@
 @for (media of dock.players(); track media; let index = $index) {
   @let floating = dock.modeOf(media) === 'floating';
-  <div class="frame" [class.floating]="floating" [class.docked]="!floating" (mouseleave)="release()">
+  <div class="frame" [class.floating]="floating" [class.docked]="!floating">
     <iframe [attr.data-index]="index" [src]="src(media)" [title]="'Bandcamp: ' + (media.title ?? '')" seamless></iframe>
     @if (floating) {
       <button
