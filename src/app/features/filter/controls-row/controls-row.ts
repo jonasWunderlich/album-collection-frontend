@@ -41,8 +41,8 @@ export class ControlsRow {
   });
 
   private readonly periods = computed(() => ({
-    years: (this.meta.value().releaseYears ?? []).map(Number).filter(Number.isFinite),
-    decades: (this.meta.value().decades ?? []).map(Number).filter(Number.isFinite),
+    years: (this.meta().releaseYears ?? []).map(Number).filter(Number.isFinite),
+    decades: (this.meta().decades ?? []).map(Number).filter(Number.isFinite),
   }));
 
   /** Filters to offer under the search field. */

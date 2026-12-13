@@ -43,7 +43,7 @@ export class PeriodPicker {
   /** Decades with albums (plus the one shown), oldest first. */
   readonly decades = computed(() => {
     const decades = new Set(
-      (this.meta.value().decades ?? []).map(Number).filter(Number.isFinite),
+      (this.meta().decades ?? []).map(Number).filter(Number.isFinite),
     );
     const active = this.activeDecade();
     if (active !== undefined) decades.add(active);
@@ -56,7 +56,7 @@ export class PeriodPicker {
     const decade = this.activeDecade();
     if (decade === undefined) return [];
     const known = new Set(
-      (this.meta.value().releaseYears ?? []).map(Number).filter(Number.isFinite),
+      (this.meta().releaseYears ?? []).map(Number).filter(Number.isFinite),
     );
     return Array.from({ length: 10 }, (_, i) => {
       const year = decade + i;
