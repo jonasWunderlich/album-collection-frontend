@@ -25,6 +25,8 @@ import {
   youtubeThumbnailUrl,
 } from '../../../shared/album-links';
 import { hdCoverUrl } from '../../../shared/cover-hd';
+import { formatDate, formatVideoLength } from '../../../shared/format';
+import { prefersReducedMotion } from '../../../shared/media-query';
 import { loadState } from '../../../shared/query';
 import { ratingLabel } from '../../../shared/rating-label';
 import { showMore } from '../../../shared/show-more';
@@ -32,6 +34,7 @@ import { LoadError } from '../../../ui/load-error/load-error';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { MoreToggle } from '../../../ui/more-toggle/more-toggle';
 import { SmoothHeight } from '../../../ui/smooth-height/smooth-height';
+import { FilterLinkList } from '../../filter/filter-link-list/filter-link-list';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { AlbumFilter, FlagKey } from '../../filter/types';
 import { FloatingPlayer } from '../../player/floating-player';
@@ -47,34 +50,6 @@ const MARKS: [key: FlagKey & keyof Album, label: string][] = [
   ['wire', 'The Wire'],
   ['reissue', 'Reissue'],
 ];
-
-const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
-const MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
-  month: 'short',
-  year: 'numeric',
-});
-
-/** "12 May 2024" for a full date, "May 2024" for a month, the text as it is otherwise. */
-export function formatDate(value: string | undefined): string | undefined {
-  const text = value?.trim();
-  if (!text) return undefined;
-  const full = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
-  if (full)
-    return DATE_FORMAT.format(new Date(Date.UTC(+full[1], +full[2] - 1, +full[3])));
-  const month = /^(\d{4})-(\d{2})$/.exec(text);
-  if (month) return MONTH_FORMAT.format(new Date(Date.UTC(+month[1], +month[2] - 1, 1)));
-  return text;
-}
-
-/** Video length in seconds → "3:05". */
-function videoLength(seconds: number | undefined): string | undefined {
-  if (typeof seconds !== 'number' || seconds <= 0) return undefined;
-  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-}
 
 /**
  * The details of one album, opened with a click on a tile: they fold out in the grid
@@ -93,6 +68,7 @@ function videoLength(seconds: number | undefined): string | undefined {
   imports: [
     AlbumDetailSections,
     FilterLink,
+    FilterLinkList,
     LoadError,
     LoadingBar,
     MoreToggle,
@@ -228,7 +204,7 @@ export class AlbumDetails implements OnChanges {
   /** "Title · 3:05" under the player, when there are several videos. */
   protected readonly videoCaption = computed(() => {
     const video = this.video();
-    return [video?.title, videoLength(video?.duration)].filter(Boolean).join(' · ');
+    return [video?.title, formatVideoLength(video?.duration)].filter(Boolean).join(' · ');
   });
 
   /** Starts the shown video in the player; it replaces whatever plays. */
@@ -311,7 +287,9 @@ export class AlbumDetails implements OnChanges {
     const gap = 12;
     const offset = el.getBoundingClientRect().top - gap;
     if (Math.abs(offset) < 1) return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollBy({ top: offset, behavior: reduced ? 'auto' : 'smooth' });
+    window.scrollBy({
+      top: offset,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   }
 }

@@ -25,6 +25,13 @@ import { Configuration }                                     from '../configurat
 import { BaseService } from '../api.base.service';
 
 
+export interface CityGetRequestParams {
+    /** City key (exact match, case-insensitive), e.g. Osaka, Japan */
+    key?: string;
+    /** City name (exact match, case-insensitive), e.g. Osaka */
+    name?: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -39,16 +46,17 @@ export class CityService extends BaseService {
      * Get city details
      * Returns the details of a city. One of \&#39;name\&#39; or \&#39;key\&#39; must be given; \&#39;key\&#39; takes precedence if both are set. A name that matches no entry is also tried as key. City names can be ambiguous; use \&#39;key\&#39; (e.g. \&quot;Osaka, Japan\&quot;) to pick a specific city.
      * @endpoint get /city
-     * @param key City key (exact match, case-insensitive), e.g. Osaka, Japan
-     * @param name City name (exact match, case-insensitive), e.g. Osaka
+     * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public cityGet(key?: string, name?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<City>;
-    public cityGet(key?: string, name?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<City>>;
-    public cityGet(key?: string, name?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<City>>;
-    public cityGet(key?: string, name?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public cityGet(requestParameters?: CityGetRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<City>;
+    public cityGet(requestParameters?: CityGetRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<City>>;
+    public cityGet(requestParameters?: CityGetRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<City>>;
+    public cityGet(requestParameters?: CityGetRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const key = requestParameters?.key;
+        const name = requestParameters?.name;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 

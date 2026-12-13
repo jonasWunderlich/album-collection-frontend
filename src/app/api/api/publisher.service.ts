@@ -25,6 +25,13 @@ import { Configuration }                                     from '../configurat
 import { BaseService } from '../api.base.service';
 
 
+export interface PublisherGetRequestParams {
+    /** Discogs id of the publisher */
+    discogsId?: string;
+    /** Publisher name (exact match, case-insensitive) */
+    name?: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -39,16 +46,17 @@ export class PublisherService extends BaseService {
      * Get publisher details
      * Returns the details of a publisher (label) Either \&#39;name\&#39; or \&#39;discogsId\&#39; must be given; \&#39;discogsId\&#39; takes precedence if both are set.
      * @endpoint get /publisher
-     * @param discogsId Discogs id of the publisher
-     * @param name Publisher name (exact match, case-insensitive)
+     * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public publisherGet(discogsId?: string, name?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Publisher>;
-    public publisherGet(discogsId?: string, name?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Publisher>>;
-    public publisherGet(discogsId?: string, name?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Publisher>>;
-    public publisherGet(discogsId?: string, name?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public publisherGet(requestParameters?: PublisherGetRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Publisher>;
+    public publisherGet(requestParameters?: PublisherGetRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Publisher>>;
+    public publisherGet(requestParameters?: PublisherGetRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Publisher>>;
+    public publisherGet(requestParameters?: PublisherGetRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const discogsId = requestParameters?.discogsId;
+        const name = requestParameters?.name;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 

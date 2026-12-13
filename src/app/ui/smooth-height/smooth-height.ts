@@ -6,7 +6,7 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
-import { mediaQuery } from '../../shared/media-query';
+import { mediaQuery, REDUCED_MOTION_QUERY } from '../../shared/media-query';
 
 const DURATION_MS = 280;
 const EASING = 'cubic-bezier(0.25, 0.8, 0.25, 1)';
@@ -33,7 +33,7 @@ const EASING = 'cubic-bezier(0.25, 0.8, 0.25, 1)';
 export class SmoothHeight {
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
-  private readonly reducedMotion = mediaQuery('(prefers-reduced-motion: reduce)');
+  private readonly reducedMotion = mediaQuery(REDUCED_MOTION_QUERY);
   /** The height the frame shows when it follows its content. */
   private height = 0;
   /** The running height animation, if any. */

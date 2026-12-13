@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { AlbumDetail, Credit, Review, Track } from '../../../api';
+import { formatDuration, parseDuration, shorten } from '../../../shared/format';
 import { decodeEntities, DescriptionText } from '../../../shared/info-entry';
 import { showMore } from '../../../shared/show-more';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
@@ -21,23 +22,6 @@ const TRACK_LIMIT = 12;
 const CREDIT_LIMIT = 8;
 /** Characters of a review shown; the rest is on the review's page. */
 const REVIEW_PREVIEW_LENGTH = 400;
-
-/** "2:21" or "1:02:03" → seconds; undefined for anything else. */
-export function parseDuration(value: string | undefined): number | undefined {
-  const parts = value?.trim().split(':');
-  if (!parts || parts.length < 2 || parts.length > 3) return undefined;
-  if (!parts.every(part => /^\d+$/.test(part))) return undefined;
-  return parts.reduce((total, part) => total * 60 + Number(part), 0);
-}
-
-/** Seconds → "31:40" or "1:02:03". */
-export function formatDuration(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = Math.floor(seconds % 60);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
-}
 
 /** Credits grouped by role, in the order the roles first appear: "Producer: A, B". */
 export function creditsByRole(
@@ -53,16 +37,6 @@ export function creditsByRole(
     groups.set(role, names);
   }
   return [...groups].map(([role, names]) => ({ role, names }));
-}
-
-/** Cuts a text at a word boundary before `length`. */
-function shorten(text: string, length: number): string {
-  if (text.length <= length) return text;
-  const cut = text.slice(0, length);
-  const space = cut.lastIndexOf(' ');
-  return (
-    (space > length * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:–-]+$/, '') + '…'
-  );
 }
 
 interface ShownTrack {

@@ -48,7 +48,7 @@
               "assets": [
                 {
                   "glob": "**/*",
-                  "input": "src/public",
+                  "input": "public",
                   "ignore": ["cover/**"]
                 }
               ],

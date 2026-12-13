@@ -1,17 +1,19 @@
-import { Component, computed, inject, input, resource } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query';
 import { DecadeService, YearService } from '../../../api';
-import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
+import { countryAreas, injectCountryShapes } from '../../../shared/country-areas';
 import { PeriodEntry } from '../../../shared/entry-types';
 import {
   decodeEntities,
   DescriptionText,
   RankedItem,
   rankingOf,
+  SKIPPED_ARTISTS,
+  SKIPPED_LABELS,
 } from '../../../shared/info-entry';
 import { loadState, request } from '../../../shared/query';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
-import { InfoMap, MapArea } from '../../../ui/info-map/info-map';
+import { InfoMap } from '../../../ui/info-map/info-map';
 import { LoadError } from '../../../ui/load-error/load-error';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
@@ -19,10 +21,6 @@ import { FilterLink } from '../../filter/filter-link/filter-link';
 import { PeriodKey } from '../../filter/types';
 import { InfoList } from '../parts/info-list/info-list';
 import { InfoYears } from '../parts/info-years/info-years';
-
-/** Placeholder names in the rankings that aren't worth a filter link. */
-const SKIPPED_ARTISTS = ['Various', 'Various Artists'];
-const SKIPPED_LABELS = ['Not On Label'];
 
 /**
  * Summary of a release year or decade, shown above the tiles while it is the first filter (set
@@ -58,8 +56,8 @@ export class PeriodSummary {
     queryFn: ({ queryKey: [kind, value], signal }) =>
       request<PeriodEntry>(
         kind === 'decade'
-          ? this.decadeService.decadeGet(value)
-          : this.yearService.yearGet(value),
+          ? this.decadeService.decadeGet({ decade: value })
+          : this.yearService.yearGet({ year: value }),
         signal,
       ),
   }));
@@ -165,40 +163,12 @@ export class PeriodSummary {
     return [{ text, source: label, lang: lang === 'de' ? undefined : lang }];
   });
 
-  private readonly shapes = resource({
-    params: () => (this.period()?.countries?.length ? true : undefined),
-    loader: () => loadCountryShapes(),
-  });
+  private readonly shapes = injectCountryShapes(() => !!this.period()?.countries?.length);
 
   /** Countries with an outline, shaded by albums; spellings sharing an outline are added up. */
-  readonly countryAreas = computed((): MapArea[] => {
-    const shapes = this.shapes.hasValue() ? this.shapes.value() : undefined;
-    if (!shapes) return [];
-    const byShape = new Map<object, MapArea & { best: number }>();
-    for (const country of this.period()?.countries ?? []) {
-      if (!country.code) continue;
-      const shape = findCountryShape(shapes, [country.code]);
-      if (!shape) continue;
-      const albums = country.albums ?? 0;
-      const area = byShape.get(shape);
-      if (!area) {
-        byShape.set(shape, {
-          shape,
-          label: country.code,
-          value: country.code,
-          count: albums,
-          best: albums,
-        });
-      } else {
-        area.count = (area.count ?? 0) + albums;
-        if (albums > area.best) {
-          area.best = albums;
-          area.value = area.label = country.code;
-        }
-      }
-    }
-    return [...byShape.values()];
-  });
+  readonly countryAreas = computed(() =>
+    countryAreas(this.period()?.countries, this.shapes()),
+  );
 
   /** A click on a country on the map adds it to the filters (see LINK_BEHAVIOR.map). */
   showCountry(country: string): void {

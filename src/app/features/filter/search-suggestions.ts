@@ -24,7 +24,7 @@ export interface SuggestionSources {
 }
 
 /** At most this many suggestions are shown, and at most this many of one kind. */
-export const MAX_SUGGESTIONS = 8;
+const MAX_SUGGESTIONS = 8;
 const MAX_PER_KIND = 3;
 
 /** Shorter search texts would match almost every value. */
@@ -53,7 +53,7 @@ function categoryValues(album: Album, key: CategoryKey): string[] {
 }
 
 /** Lower case and decoded ("Rock &amp; Roll" → "rock & roll"). */
-export function normalize(text: string): string {
+function normalize(text: string): string {
   return decodeEntities(text).toLowerCase().replace(/\s+/g, ' ').trim();
 }
 

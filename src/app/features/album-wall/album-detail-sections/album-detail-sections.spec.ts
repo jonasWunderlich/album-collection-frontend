@@ -1,4 +1,5 @@
-import { creditsByRole, formatDuration, parseDuration } from './album-detail-sections';
+import { formatDuration, parseDuration } from '../../../shared/format';
+import { creditsByRole } from './album-detail-sections';
 
 describe('album detail sections', () => {
   it('reads and writes track lengths', () => {

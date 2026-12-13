@@ -1,27 +1,29 @@
-import {
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  resource,
-} from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query';
 import { Observable } from 'rxjs';
 import { CityService, CountryService, GenreService, StyleService } from '../../../api';
-import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
+import { countryNames, injectCountryShapes } from '../../../shared/country-areas';
+import { findCountryShape } from '../../../shared/country-shapes';
 import { Category, CategoryKind, Venue } from '../../../shared/entry-types';
 import {
   descriptionTextsOf,
   featuredLinksOf,
   imageUrlOf,
   rankingOf,
+  SKIPPED_ARTISTS,
+  SKIPPED_LABELS,
   taglineOf,
   yearsOf,
 } from '../../../shared/info-entry';
 import { loadState, request } from '../../../shared/query';
 import { DescriptionCarousel } from '../../../ui/description-carousel/description-carousel';
 import { InfoMap, MapArea, MapBounds, MapMarker } from '../../../ui/info-map/info-map';
+import {
+  asMapBounds,
+  boundsOf,
+  hasCoordinates,
+  isNear,
+} from '../../../ui/info-map/map-geometry';
 import { LoadError } from '../../../ui/load-error/load-error';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
@@ -64,13 +66,13 @@ function injectCategoryLoader(): (query: CategoryQuery) => Observable<Category> 
   return ({ kind, name, key, iso }) => {
     switch (kind) {
       case 'genre':
-        return genres.genreGet(key, name) as Observable<Category>;
+        return genres.genreGet({ key, name }) as Observable<Category>;
       case 'style':
-        return styles.styleGet(key, name) as Observable<Category>;
+        return styles.styleGet({ key, name }) as Observable<Category>;
       case 'city':
-        return cities.cityGet(key, name) as Observable<Category>;
+        return cities.cityGet({ key, name }) as Observable<Category>;
       case 'country':
-        return countries.countryGet(iso, key, name) as Observable<Category>;
+        return countries.countryGet({ iso, key, name }) as Observable<Category>;
     }
   };
 }
@@ -81,10 +83,6 @@ const KIND_LABELS: Record<CategoryKind, string> = {
   city: 'City',
   country: 'Country',
 };
-
-/** Placeholder names in the rankings that aren't worth a filter link. */
-const SKIPPED_ARTISTS = ['Various', 'Various Artists'];
-const SKIPPED_LABELS = ['Not On Label'];
 
 /**
  * Summary of a genre, style, city or country, shown above the tiles while that filter is set.
@@ -218,8 +216,8 @@ export class CategorySummary {
     if (!category) return [];
     if (this.kind() === 'city') return this.venues();
     return (category.cities ?? []).filter(hasCoordinates).map(city => ({
-      lat: city.lat!,
-      lon: city.lon!,
+      lat: city.lat,
+      lon: city.lon,
       label: city.name ?? city.key ?? '',
       value: city.name,
       count: city.albums,
@@ -232,8 +230,8 @@ export class CategorySummary {
       const years = venueYears(venue);
       const type = venue.type && venue.type !== 'Venue' ? venue.type : '';
       return {
-        lat: venue.lat!,
-        lon: venue.lon!,
+        lat: venue.lat,
+        lon: venue.lon,
         label: venue.name || venue.nameDe || '',
         detail: [type, years].filter(Boolean).join(' · '),
         faded: !!venue.historic || !!venue.closed,
@@ -242,10 +240,7 @@ export class CategorySummary {
   );
 
   /** Country outlines, only loaded for a country box. */
-  private readonly shapes = resource({
-    params: () => (this.kind() === 'country' ? true : undefined),
-    loader: () => loadCountryShapes(),
-  });
+  private readonly shapes = injectCountryShapes(() => this.kind() === 'country');
 
   /**
    * A country's own outline, which also frames its map: the backend's country `bounds` are
@@ -253,16 +248,12 @@ export class CategorySummary {
    */
   readonly mapAreas = computed((): MapArea[] => {
     const category = this.category();
-    const shapes = this.shapes.hasValue() ? this.shapes.value() : undefined;
+    const shapes = this.shapes();
     if (!category || !shapes) return [];
-    const names =
-      typeof category.name === 'object' && category.name
-        ? Object.values(category.name)
-        : [category.name];
     const shape = findCountryShape(shapes, [
       category.code,
       category.iso,
-      ...names,
+      ...countryNames(category.name),
       this.name(),
     ]);
     return shape ? [{ shape, label: this.title() ?? '', main: true }] : [];
@@ -275,25 +266,9 @@ export class CategorySummary {
    */
   readonly mapBounds = computed((): MapBounds | undefined => {
     if (this.kind() !== 'city') return undefined;
-    const bounds = this.category()?.['bounds'];
-    const valid =
-      Array.isArray(bounds) &&
-      bounds.length === 2 &&
-      bounds.every(
-        corner =>
-          Array.isArray(corner) &&
-          corner.length === 2 &&
-          corner.every(n => typeof n === 'number'),
-      );
-    const city = valid ? (bounds as MapBounds) : undefined;
+    const city = asMapBounds(this.category()?.bounds);
     const venues = this.venues().filter(venue => !city || isNear(venue, city));
-    if (!venues.length) return city;
-    const lats = venues.map(venue => venue.lat);
-    const lons = venues.map(venue => venue.lon);
-    return [
-      [Math.min(...lats), Math.min(...lons)],
-      [Math.max(...lats), Math.max(...lons)],
-    ];
+    return boundsOf(venues) ?? city;
   });
 
   /** Closest zoom when centering: a city up close, a country or the cities of a genre wider. */
@@ -307,10 +282,6 @@ export class CategorySummary {
   }
 }
 
-function hasCoordinates(place: { lat?: number | null; lon?: number | null }): boolean {
-  return typeof place.lat === 'number' && typeof place.lon === 'number';
-}
-
 /** "1973–2006", "since 2008", "until 2016" or "" (the backend sends years as text). */
 function venueYears(venue: Venue): string {
   const opened = venue.opened?.trim();
@@ -319,19 +290,4 @@ function venueYears(venue: Venue): string {
   if (opened) return `since ${opened}`;
   if (closed) return `until ${closed}`;
   return '';
-}
-
-/** Within the area or no further from it than half its size. */
-function isNear(
-  point: { lat: number; lon: number },
-  [[s, w], [n, e]]: MapBounds,
-): boolean {
-  const lat = (n - s) / 2;
-  const lon = (e - w) / 2;
-  return (
-    point.lat >= s - lat &&
-    point.lat <= n + lat &&
-    point.lon >= w - lon &&
-    point.lon <= e + lon
-  );
 }

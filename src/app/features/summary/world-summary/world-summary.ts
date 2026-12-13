@@ -1,11 +1,21 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query';
 import { WorldService } from '../../../api';
 import { readCookie, writeCookie } from '../../../shared/cookie';
-import { findCountryShape, loadCountryShapes } from '../../../shared/country-shapes';
-import { rankingOf, taglineOf } from '../../../shared/info-entry';
+import {
+  countryAreas,
+  countryNames,
+  injectCountryShapes,
+} from '../../../shared/country-areas';
+import {
+  rankingOf,
+  SKIPPED_ARTISTS,
+  SKIPPED_LABELS,
+  taglineOf,
+} from '../../../shared/info-entry';
 import { loadState, request } from '../../../shared/query';
-import { InfoMap, MapArea, MapMarker } from '../../../ui/info-map/info-map';
+import { InfoMap, MapMarker } from '../../../ui/info-map/info-map';
+import { hasCoordinates } from '../../../ui/info-map/map-geometry';
 import { LoadError } from '../../../ui/load-error/load-error';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { AlbumFilterService } from '../../filter/album-filter-service';
@@ -57,7 +67,7 @@ export class WorldSummary {
    */
   readonly load = loadState(this.worldQuery);
 
-  private readonly shapes = resource({ loader: () => loadCountryShapes() });
+  private readonly shapes = injectCountryShapes();
 
   readonly totals = computed(() => this.world()?.totals);
 
@@ -68,10 +78,8 @@ export class WorldSummary {
 
   readonly genres = computed(() => rankingOf(this.world()?.genres));
   readonly styles = computed(() => rankingOf(this.world()?.styles));
-  readonly topArtists = computed(() =>
-    rankingOf(this.world()?.artists, ['Various', 'Various Artists']),
-  );
-  readonly topLabels = computed(() => rankingOf(this.world()?.labels, ['Not On Label']));
+  readonly topArtists = computed(() => rankingOf(this.world()?.artists, SKIPPED_ARTISTS));
+  readonly topLabels = computed(() => rankingOf(this.world()?.labels, SKIPPED_LABELS));
   /** Countries by their filter value (`code`); `name` is per language there. */
   readonly topCountries = computed(() =>
     rankingOf(
@@ -81,54 +89,22 @@ export class WorldSummary {
   readonly topCities = computed(() => rankingOf(this.world()?.cities));
 
   readonly cities = computed((): MapMarker[] =>
-    (this.world()?.cities ?? [])
-      .filter(city => typeof city.lat === 'number' && typeof city.lon === 'number')
-      .map(city => ({
-        lat: city.lat!,
-        lon: city.lon!,
-        label: city.key ?? city.name ?? '',
-        value: city.name,
-        count: city.albums,
-      })),
+    (this.world()?.cities ?? []).filter(hasCoordinates).map(city => ({
+      lat: city.lat,
+      lon: city.lon,
+      label: city.key ?? city.name ?? '',
+      value: city.name,
+      count: city.albums,
+    })),
   );
 
-  /**
-   * Countries with an outline. Spellings that share one outline ("Germany", "germany") are
-   * added up and filter by the biggest one; countries without an outline are left out.
-   */
-  readonly countries = computed((): MapArea[] => {
-    const shapes = this.shapes.hasValue() ? this.shapes.value() : undefined;
-    if (!shapes) return [];
-    const byShape = new Map<object, MapArea & { best: number }>();
-    for (const country of this.world()?.countries ?? []) {
-      const names =
-        typeof country.name === 'object' && country.name
-          ? Object.values(country.name)
-          : [country.name];
-      const shape = findCountryShape(shapes, [country.code, ...names]);
-      if (!shape || !country.code) continue;
-      const albums = country.albums ?? 0;
-      const area = byShape.get(shape);
-      if (!area) {
-        const label = taglineOf(country.name) ?? country.code;
-        byShape.set(shape, {
-          shape,
-          label,
-          value: country.code,
-          count: albums,
-          best: albums,
-        });
-      } else {
-        area.count = (area.count ?? 0) + albums;
-        if (albums > area.best) {
-          area.best = albums;
-          area.value = country.code;
-          area.label = taglineOf(country.name) ?? country.code;
-        }
-      }
-    }
-    return [...byShape.values()];
-  });
+  /** Countries with an outline, shaded by albums, labelled with their English name. */
+  readonly countries = computed(() =>
+    countryAreas(this.world()?.countries, this.shapes(), {
+      namesOf: country => countryNames(country.name),
+      labelOf: country => taglineOf(country.name) ?? country.code ?? '',
+    }),
+  );
 
   setProjection(projection: Projection): void {
     this.projection.set(projection);

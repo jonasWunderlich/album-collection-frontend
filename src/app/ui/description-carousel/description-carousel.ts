@@ -9,30 +9,12 @@ import {
   linkedSignal,
   viewChild,
 } from '@angular/core';
+import { shorten } from '../../shared/format';
 import { DescriptionText, plainText, textBlocks } from '../../shared/info-entry';
+import { prefersReducedMotion } from '../../shared/media-query';
 
 /** Texts longer than this are cut and can be expanded with "Weiterlesen". */
-export const DESCRIPTION_PREVIEW_LENGTH = 600;
-
-/** Cuts a text at the last word boundary before `length`. */
-function preview(text: string, length: number): string {
-  if (text.length <= length) return text;
-  const cut = text.slice(0, length);
-  const lastSpace = cut.lastIndexOf(' ');
-  return (
-    (lastSpace > length * 0.6 ? cut.slice(0, lastSpace) : cut).replace(
-      /[\s,.;:–-]+$/,
-      '',
-    ) + '…'
-  );
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof matchMedia === 'function' &&
-    matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
+const DESCRIPTION_PREVIEW_LENGTH = 600;
 
 const PORTAL_NAMES: Record<string, string> = {
   wikipedia: 'Wikipedia',
@@ -76,7 +58,7 @@ export class DescriptionCarousel {
 
   readonly isLong = computed(() => this.plain().length > this.previewLength());
 
-  readonly previewText = computed(() => preview(this.plain(), this.previewLength()));
+  readonly previewText = computed(() => shorten(this.plain(), this.previewLength()));
 
   readonly blocks = computed(() => textBlocks(this.current()?.text ?? ''));
 

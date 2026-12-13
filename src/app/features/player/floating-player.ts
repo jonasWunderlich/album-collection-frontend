@@ -1,8 +1,8 @@
 import { computed, Injectable, signal } from '@angular/core';
 
 /**
- * What the player plays. Only YouTube for now; a Bandcamp player can join as another kind
- * (it has no API that reports play/pause, so it would count as playing once started).
+ * What the video player plays: a YouTube video. Bandcamp has its own players (BandcampDock,
+ * bandcamp.ts), since its embed reports nothing and can only be stopped by reloading it.
  */
 export interface PlayerMedia {
   kind: 'youtube';

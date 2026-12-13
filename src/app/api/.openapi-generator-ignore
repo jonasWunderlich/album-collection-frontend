@@ -21,3 +21,7 @@
 #docs/*.md
 # Then explicitly reverse the ignore rule for a single file:
 #!docs/README.md
+
+# Nicht gebraucht: Push-Skript und README des Generators
+git_push.sh
+README.md

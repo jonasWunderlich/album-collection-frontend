@@ -17,7 +17,7 @@ function text(value: unknown): string | undefined {
 }
 
 /** 'true' → true, 'false' → false, anything else → not set. */
-export function toBoolean(value: unknown): boolean | undefined {
+function toBoolean(value: unknown): boolean | undefined {
   const single = Array.isArray(value) ? value[0] : value;
   if (single === 'true' || single === true) return true;
   if (single === 'false' || single === false) return false;
@@ -25,7 +25,7 @@ export function toBoolean(value: unknown): boolean | undefined {
 }
 
 /** Parses a numeric param; keeps 0 (unlike a plain truthy check). */
-export function toNumber(value: unknown): number | undefined {
+function toNumber(value: unknown): number | undefined {
   const single = text(value);
   if (single === undefined) return undefined;
   const n = Number(single);
@@ -66,11 +66,6 @@ export function parseFilter(params: Params): AlbumFilter {
 }
 
 const PERIOD_KEYS = new Set(['releaseYear', 'decade']);
-
-/** Whether the key is a content filter: year/decade or a category. These can be reordered. */
-export function isContentKey(key: string): boolean {
-  return PERIOD_KEYS.has(key) || !!categoryDefinition(key);
-}
 
 /**
  * The parts of the filter bar: first the content filters (year/decade and categories) in URL

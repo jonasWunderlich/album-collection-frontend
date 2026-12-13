@@ -25,6 +25,13 @@ import { Configuration }                                     from '../configurat
 import { BaseService } from '../api.base.service';
 
 
+export interface StyleGetRequestParams {
+    /** Style key (exact match, case-insensitive), e.g. Post Rock */
+    key?: string;
+    /** Style name (exact match, case-insensitive), e.g. Post Rock */
+    name?: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -39,16 +46,17 @@ export class StyleService extends BaseService {
      * Get style details
      * Returns the details of a style. One of \&#39;name\&#39; or \&#39;key\&#39; must be given; \&#39;key\&#39; takes precedence if both are set. A name that matches no entry is also tried as key.
      * @endpoint get /style
-     * @param key Style key (exact match, case-insensitive), e.g. Post Rock
-     * @param name Style name (exact match, case-insensitive), e.g. Post Rock
+     * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public styleGet(key?: string, name?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Style>;
-    public styleGet(key?: string, name?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Style>>;
-    public styleGet(key?: string, name?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Style>>;
-    public styleGet(key?: string, name?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public styleGet(requestParameters?: StyleGetRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Style>;
+    public styleGet(requestParameters?: StyleGetRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Style>>;
+    public styleGet(requestParameters?: StyleGetRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Style>>;
+    public styleGet(requestParameters?: StyleGetRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const key = requestParameters?.key;
+        const name = requestParameters?.name;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 

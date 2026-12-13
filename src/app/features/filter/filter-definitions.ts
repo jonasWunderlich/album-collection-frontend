@@ -40,7 +40,6 @@ export const FLAG_FILTERS: FlagDefinition[] = [
 ];
 
 export const CATEGORY_KEYS = CATEGORY_FILTERS.map(f => f.key);
-export const FLAG_KEYS = FLAG_FILTERS.map(f => f.key);
 
 const CATEGORY_BY_KEY = new Map(CATEGORY_FILTERS.map(f => [f.key as string, f]));
 const FLAG_BY_KEY = new Map(FLAG_FILTERS.map(f => [f.key as string, f]));

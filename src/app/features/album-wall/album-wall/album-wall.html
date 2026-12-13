@@ -68,7 +68,7 @@
       <app-load-error (retry)="retry()" />
     </div>
   }
-  <div #endOfList class="end-of-list" aria-hidden="true"></div>
+  <div class="end-of-list" aria-hidden="true" [appInfiniteScroll]="albums()" (nearEnd)="loadMore()"></div>
 </div>
 
 @if (isLoading()) {
