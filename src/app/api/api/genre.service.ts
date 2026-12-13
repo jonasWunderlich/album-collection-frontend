@@ -25,6 +25,13 @@ import { Configuration }                                     from '../configurat
 import { BaseService } from '../api.base.service';
 
 
+export interface GenreGetRequestParams {
+    /** Genre key (exact match, case-insensitive), e.g. Rock */
+    key?: string;
+    /** Genre name (exact match, case-insensitive), e.g. Rock */
+    name?: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -39,16 +46,17 @@ export class GenreService extends BaseService {
      * Get genre details
      * Returns the details of a genre. One of \&#39;name\&#39; or \&#39;key\&#39; must be given; \&#39;key\&#39; takes precedence if both are set. A name that matches no entry is also tried as key.
      * @endpoint get /genre
-     * @param key Genre key (exact match, case-insensitive), e.g. Rock
-     * @param name Genre name (exact match, case-insensitive), e.g. Rock
+     * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public genreGet(key?: string, name?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Genre>;
-    public genreGet(key?: string, name?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Genre>>;
-    public genreGet(key?: string, name?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Genre>>;
-    public genreGet(key?: string, name?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public genreGet(requestParameters?: GenreGetRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Genre>;
+    public genreGet(requestParameters?: GenreGetRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Genre>>;
+    public genreGet(requestParameters?: GenreGetRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Genre>>;
+    public genreGet(requestParameters?: GenreGetRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const key = requestParameters?.key;
+        const name = requestParameters?.name;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 

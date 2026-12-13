@@ -25,6 +25,11 @@ import { Configuration }                                     from '../configurat
 import { BaseService } from '../api.base.service';
 
 
+export interface YearGetRequestParams {
+    /** Year, e.g. 1979 */
+    year?: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -39,15 +44,16 @@ export class YearService extends BaseService {
      * Get year details
      * Summary of a release year computed from the albums (genres, styles, countries, cities, labels, artists, highlights) plus the AI text.
      * @endpoint get /year
-     * @param year Year, e.g. 1979
+     * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public yearGet(year?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<PeriodSummary>;
-    public yearGet(year?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<PeriodSummary>>;
-    public yearGet(year?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<PeriodSummary>>;
-    public yearGet(year?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public yearGet(requestParameters?: YearGetRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<PeriodSummary>;
+    public yearGet(requestParameters?: YearGetRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<PeriodSummary>>;
+    public yearGet(requestParameters?: YearGetRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<PeriodSummary>>;
+    public yearGet(requestParameters?: YearGetRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const year = requestParameters?.year;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 

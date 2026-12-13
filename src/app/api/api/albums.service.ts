@@ -27,6 +27,80 @@ import { Configuration }                                     from '../configurat
 import { BaseService } from '../api.base.service';
 
 
+export interface AlbumsGetRequestParams {
+    /** Filter added date from (ISO yyyy-MM-dd, inclusive) */
+    addedDateFrom?: string;
+    /** Filter added date to (ISO yyyy-MM-dd, inclusive) */
+    addedDateTo?: string;
+    /** Filter by album artist (exact match on an array element, case-insensitive) */
+    albumArtist?: string;
+    /** Filter by artist name (exact match, case-insensitive) */
+    artist?: string;
+    /** Filter by city (exact match, case-insensitive) */
+    city?: string;
+    /** Filter by country (exact match, case-insensitive) */
+    country?: string;
+    /** Filter by decade of years */
+    decade?: number;
+    /** Filter by fan flag */
+    fan?: boolean;
+    /** Filter by favorite flag */
+    favorite?: boolean;
+    /** Filter by genre (exact match on an array element, case-insensitive) */
+    genre?: string;
+    /** Filter by hasVideo flag */
+    hasVideo?: boolean;
+    /** Filter last played date from (ISO yyyy-MM-dd, inclusive) */
+    lastPlayedDateFrom?: string;
+    /** Filter last played date to (ISO yyyy-MM-dd, inclusive) */
+    lastPlayedDateTo?: string;
+    /** Filter by owned flag */
+    owned?: boolean;
+    /** Page index (0-based) */
+    page?: number;
+    /** Filter by publisher (exact match on an array element, case-insensitive) */
+    publisher?: string;
+    /** Filter by exact rating (takes precedence over ratingMin/Max) */
+    rating?: number;
+    /** Filter by maximum rating (inclusive) */
+    ratingMax?: number;
+    /** Filter by minimum rating (inclusive) */
+    ratingMin?: number;
+    /** Filter by reissue flag */
+    reissue?: boolean;
+    /** Filter release date from (ISO yyyy-MM-dd, inclusive) */
+    releaseDateFrom?: string;
+    /** Filter release date to (ISO yyyy-MM-dd, inclusive) */
+    releaseDateTo?: string;
+    /** Filter by exact release year */
+    releaseYear?: number;
+    /** Filter by text string (contains, case-insensitive) */
+    search?: string;
+    /** Page size (at most 1000; larger values are reduced to it) */
+    size?: number;
+    /** Sort field: artist | albumArtist | title | releaseYear | releaseDate | addedDate | lastPlayedDate | country | city | rating | popularity */
+    sortBy?: string;
+    /** Sort direction: asc | desc (default: asc) */
+    sortDir?: string;
+    /** Filter by style (exact match on an array element, case-insensitive) */
+    style?: string;
+    /** Filter by tino flag */
+    tino?: boolean;
+    /** Filter by album title (exact match, case-insensitive) */
+    title?: string;
+    /** Filter by wire flag */
+    wire?: boolean;
+    /** Filter by wishlist flag */
+    wishlist?: boolean;
+}
+
+export interface AlbumsYearStemGetRequestParams {
+    /** Cover stem as in the key, e.g. germs--gi */
+    stem: string;
+    /** Release year as in the key, e.g. 1979 */
+    year: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -41,46 +115,47 @@ export class AlbumsService extends BaseService {
      * Get albums
      * Returns a paginated, filterable and sortable list of albums. Each album holds only the list fields; GET /albums/{year}/{stem} returns all details. Invalid parameters (negative page, malformed dates) return 400.
      * @endpoint get /albums
-     * @param addedDateFrom Filter added date from (ISO yyyy-MM-dd, inclusive)
-     * @param addedDateTo Filter added date to (ISO yyyy-MM-dd, inclusive)
-     * @param albumArtist Filter by album artist (exact match on an array element, case-insensitive)
-     * @param artist Filter by artist name (exact match, case-insensitive)
-     * @param city Filter by city (exact match, case-insensitive)
-     * @param country Filter by country (exact match, case-insensitive)
-     * @param decade Filter by decade of years
-     * @param fan Filter by fan flag
-     * @param favorite Filter by favorite flag
-     * @param genre Filter by genre (exact match on an array element, case-insensitive)
-     * @param hasVideo Filter by hasVideo flag
-     * @param lastPlayedDateFrom Filter last played date from (ISO yyyy-MM-dd, inclusive)
-     * @param lastPlayedDateTo Filter last played date to (ISO yyyy-MM-dd, inclusive)
-     * @param owned Filter by owned flag
-     * @param page Page index (0-based)
-     * @param publisher Filter by publisher (exact match on an array element, case-insensitive)
-     * @param rating Filter by exact rating (takes precedence over ratingMin/Max)
-     * @param ratingMax Filter by maximum rating (inclusive)
-     * @param ratingMin Filter by minimum rating (inclusive)
-     * @param reissue Filter by reissue flag
-     * @param releaseDateFrom Filter release date from (ISO yyyy-MM-dd, inclusive)
-     * @param releaseDateTo Filter release date to (ISO yyyy-MM-dd, inclusive)
-     * @param releaseYear Filter by exact release year
-     * @param search Filter by text string (contains, case-insensitive)
-     * @param size Page size (at most 1000; larger values are reduced to it)
-     * @param sortBy Sort field: artist | albumArtist | title | releaseYear | releaseDate | addedDate | lastPlayedDate | country | city | rating | popularity
-     * @param sortDir Sort direction: asc | desc (default: asc)
-     * @param style Filter by style (exact match on an array element, case-insensitive)
-     * @param tino Filter by tino flag
-     * @param title Filter by album title (exact match, case-insensitive)
-     * @param wire Filter by wire flag
-     * @param wishlist Filter by wishlist flag
+     * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public albumsGet(addedDateFrom?: string, addedDateTo?: string, albumArtist?: string, artist?: string, city?: string, country?: string, decade?: number, fan?: boolean, favorite?: boolean, genre?: string, hasVideo?: boolean, lastPlayedDateFrom?: string, lastPlayedDateTo?: string, owned?: boolean, page?: number, publisher?: string, rating?: number, ratingMax?: number, ratingMin?: number, reissue?: boolean, releaseDateFrom?: string, releaseDateTo?: string, releaseYear?: number, search?: string, size?: number, sortBy?: string, sortDir?: string, style?: string, tino?: boolean, title?: string, wire?: boolean, wishlist?: boolean, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<PagedResponseAlbum>;
-    public albumsGet(addedDateFrom?: string, addedDateTo?: string, albumArtist?: string, artist?: string, city?: string, country?: string, decade?: number, fan?: boolean, favorite?: boolean, genre?: string, hasVideo?: boolean, lastPlayedDateFrom?: string, lastPlayedDateTo?: string, owned?: boolean, page?: number, publisher?: string, rating?: number, ratingMax?: number, ratingMin?: number, reissue?: boolean, releaseDateFrom?: string, releaseDateTo?: string, releaseYear?: number, search?: string, size?: number, sortBy?: string, sortDir?: string, style?: string, tino?: boolean, title?: string, wire?: boolean, wishlist?: boolean, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<PagedResponseAlbum>>;
-    public albumsGet(addedDateFrom?: string, addedDateTo?: string, albumArtist?: string, artist?: string, city?: string, country?: string, decade?: number, fan?: boolean, favorite?: boolean, genre?: string, hasVideo?: boolean, lastPlayedDateFrom?: string, lastPlayedDateTo?: string, owned?: boolean, page?: number, publisher?: string, rating?: number, ratingMax?: number, ratingMin?: number, reissue?: boolean, releaseDateFrom?: string, releaseDateTo?: string, releaseYear?: number, search?: string, size?: number, sortBy?: string, sortDir?: string, style?: string, tino?: boolean, title?: string, wire?: boolean, wishlist?: boolean, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<PagedResponseAlbum>>;
-    public albumsGet(addedDateFrom?: string, addedDateTo?: string, albumArtist?: string, artist?: string, city?: string, country?: string, decade?: number, fan?: boolean, favorite?: boolean, genre?: string, hasVideo?: boolean, lastPlayedDateFrom?: string, lastPlayedDateTo?: string, owned?: boolean, page?: number, publisher?: string, rating?: number, ratingMax?: number, ratingMin?: number, reissue?: boolean, releaseDateFrom?: string, releaseDateTo?: string, releaseYear?: number, search?: string, size?: number, sortBy?: string, sortDir?: string, style?: string, tino?: boolean, title?: string, wire?: boolean, wishlist?: boolean, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public albumsGet(requestParameters?: AlbumsGetRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<PagedResponseAlbum>;
+    public albumsGet(requestParameters?: AlbumsGetRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<PagedResponseAlbum>>;
+    public albumsGet(requestParameters?: AlbumsGetRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<PagedResponseAlbum>>;
+    public albumsGet(requestParameters?: AlbumsGetRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const addedDateFrom = requestParameters?.addedDateFrom;
+        const addedDateTo = requestParameters?.addedDateTo;
+        const albumArtist = requestParameters?.albumArtist;
+        const artist = requestParameters?.artist;
+        const city = requestParameters?.city;
+        const country = requestParameters?.country;
+        const decade = requestParameters?.decade;
+        const fan = requestParameters?.fan;
+        const favorite = requestParameters?.favorite;
+        const genre = requestParameters?.genre;
+        const hasVideo = requestParameters?.hasVideo;
+        const lastPlayedDateFrom = requestParameters?.lastPlayedDateFrom;
+        const lastPlayedDateTo = requestParameters?.lastPlayedDateTo;
+        const owned = requestParameters?.owned;
+        const page = requestParameters?.page;
+        const publisher = requestParameters?.publisher;
+        const rating = requestParameters?.rating;
+        const ratingMax = requestParameters?.ratingMax;
+        const ratingMin = requestParameters?.ratingMin;
+        const reissue = requestParameters?.reissue;
+        const releaseDateFrom = requestParameters?.releaseDateFrom;
+        const releaseDateTo = requestParameters?.releaseDateTo;
+        const releaseYear = requestParameters?.releaseYear;
+        const search = requestParameters?.search;
+        const size = requestParameters?.size;
+        const sortBy = requestParameters?.sortBy;
+        const sortDir = requestParameters?.sortDir;
+        const style = requestParameters?.style;
+        const tino = requestParameters?.tino;
+        const title = requestParameters?.title;
+        const wire = requestParameters?.wire;
+        const wishlist = requestParameters?.wishlist;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -417,19 +492,20 @@ export class AlbumsService extends BaseService {
      * Get album details
      * Returns one album with all details (tracks, credits, links, Wikipedia, reviews, …). The address is the album\&#39;s key &lt;releaseYear&gt;/&lt;cover stem&gt;, e.g. /albums/1979/germs--gi.
      * @endpoint get /albums/{year}/{stem}
-     * @param stem Cover stem as in the key, e.g. germs--gi
-     * @param year Release year as in the key, e.g. 1979
+     * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public albumsYearStemGet(stem: string, year: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<AlbumDetail>;
-    public albumsYearStemGet(stem: string, year: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<AlbumDetail>>;
-    public albumsYearStemGet(stem: string, year: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<AlbumDetail>>;
-    public albumsYearStemGet(stem: string, year: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public albumsYearStemGet(requestParameters: AlbumsYearStemGetRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<AlbumDetail>;
+    public albumsYearStemGet(requestParameters: AlbumsYearStemGetRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<AlbumDetail>>;
+    public albumsYearStemGet(requestParameters: AlbumsYearStemGetRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<AlbumDetail>>;
+    public albumsYearStemGet(requestParameters: AlbumsYearStemGetRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const stem = requestParameters?.stem;
         if (stem === null || stem === undefined) {
             throw new Error('Required parameter stem was null or undefined when calling albumsYearStemGet.');
         }
+        const year = requestParameters?.year;
         if (year === null || year === undefined) {
             throw new Error('Required parameter year was null or undefined when calling albumsYearStemGet.');
         }

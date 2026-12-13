@@ -106,11 +106,8 @@ export class EntitySummary {
       queryFn: ({ queryKey: [kind, params], signal }) =>
         request(
           (kind === 'albumArtist'
-            ? this.albumArtistService.albumArtistGet(params?.discogsId, params?.name)
-            : this.publisherService.publisherGet(
-                params?.discogsId,
-                params?.name,
-              )) as Observable<Entity>,
+            ? this.albumArtistService.albumArtistGet(params)
+            : this.publisherService.publisherGet(params)) as Observable<Entity>,
           signal,
         ),
     };

@@ -62,40 +62,21 @@ export class SuggestionData {
 
   private search(search: string, f: Omit<AlbumFilter, 'search'>): Observable<Album[]> {
     return this.albumsService
-      .albumsGet(
-        f.addedDateFrom,
-        f.addedDateTo,
-        undefined, // albumArtist
-        f.artist,
-        undefined, // city
-        undefined, // country
-        f.decade,
-        f.fan,
-        f.favorite,
-        undefined, // genre
-        f.hasVideo,
-        undefined, // lastPlayedDateFrom
-        undefined, // lastPlayedDateTo
-        f.owned,
-        0,
-        undefined, // publisher
-        f.rating,
-        f.ratingMax,
-        f.ratingMin,
-        f.reissue,
-        f.releaseDateFrom,
-        f.releaseDateTo,
-        f.releaseYear,
+      .albumsGet({
+        ...f,
+        // The category filters don't narrow the suggestions.
+        albumArtist: undefined,
+        city: undefined,
+        country: undefined,
+        genre: undefined,
+        publisher: undefined,
+        style: undefined,
+        page: 0,
         search,
-        SEARCH_SIZE,
-        'popularity',
-        'desc',
-        undefined, // style
-        f.tino,
-        f.title,
-        f.wire,
-        f.wishlist,
-      )
+        size: SEARCH_SIZE,
+        sortBy: 'popularity',
+        sortDir: 'desc',
+      })
       .pipe(map(response => response.content ?? []));
   }
 }

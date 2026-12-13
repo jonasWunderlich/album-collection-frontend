@@ -33,7 +33,7 @@ export class AlbumDetailLoader {
       queryKey: ['albumDetail', key ?? ''] as const,
       queryFn: ({ signal }: { signal: AbortSignal }) =>
         request<AlbumDetail>(
-          this.injector.get(AlbumsService).albumsYearStemGet(parts!.stem, parts!.year),
+          this.injector.get(AlbumsService).albumsYearStemGet(parts!),
           signal,
         ),
       enabled: !!parts,

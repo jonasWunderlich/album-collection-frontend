@@ -332,39 +332,6 @@ export class AlbumWall {
   }
 
   private loadPage(p: AlbumFilter, page: number): Observable<PagedResponseAlbum> {
-    return this.albumsService.albumsGet(
-      p.addedDateFrom,
-      p.addedDateTo,
-      p.albumArtist,
-      p.artist,
-      p.city,
-      p.country,
-      p.decade,
-      p.fan,
-      p.favorite,
-      p.genre,
-      p.hasVideo,
-      undefined, // lastPlayedDateFrom
-      undefined, // lastPlayedDateTo
-      p.owned,
-      page,
-      p.publisher,
-      p.rating,
-      p.ratingMax,
-      p.ratingMin,
-      p.reissue,
-      p.releaseDateFrom,
-      p.releaseDateTo,
-      p.releaseYear,
-      p.search,
-      this.pageSize,
-      p.sortBy,
-      p.sortDir,
-      p.style,
-      p.tino,
-      p.title,
-      p.wire,
-      p.wishlist,
-    );
+    return this.albumsService.albumsGet({ ...p, page, size: this.pageSize });
   }
 }

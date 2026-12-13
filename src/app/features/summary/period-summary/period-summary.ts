@@ -58,8 +58,8 @@ export class PeriodSummary {
     queryFn: ({ queryKey: [kind, value], signal }) =>
       request<PeriodEntry>(
         kind === 'decade'
-          ? this.decadeService.decadeGet(value)
-          : this.yearService.yearGet(value),
+          ? this.decadeService.decadeGet({ decade: value })
+          : this.yearService.yearGet({ year: value }),
         signal,
       ),
   }));

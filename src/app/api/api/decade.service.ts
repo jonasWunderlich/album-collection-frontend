@@ -25,6 +25,11 @@ import { Configuration }                                     from '../configurat
 import { BaseService } from '../api.base.service';
 
 
+export interface DecadeGetRequestParams {
+    /** First year of the decade, e.g. 1980 (1980s also works) */
+    decade?: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -39,15 +44,16 @@ export class DecadeService extends BaseService {
      * Get decade details
      * Summary of a decade computed from the albums, with albums per year, plus the AI text.
      * @endpoint get /decade
-     * @param decade First year of the decade, e.g. 1980 (1980s also works)
+     * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public decadeGet(decade?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<PeriodSummary>;
-    public decadeGet(decade?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<PeriodSummary>>;
-    public decadeGet(decade?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<PeriodSummary>>;
-    public decadeGet(decade?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public decadeGet(requestParameters?: DecadeGetRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<PeriodSummary>;
+    public decadeGet(requestParameters?: DecadeGetRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<PeriodSummary>>;
+    public decadeGet(requestParameters?: DecadeGetRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<PeriodSummary>>;
+    public decadeGet(requestParameters?: DecadeGetRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const decade = requestParameters?.decade;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 

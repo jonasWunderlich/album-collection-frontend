@@ -25,6 +25,11 @@ import { Configuration }                                     from '../configurat
 import { BaseService } from '../api.base.service';
 
 
+export interface WorldGetRequestParams {
+    acceptEncoding?: string;
+    ifNoneMatch?: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -39,16 +44,17 @@ export class WorldService extends BaseService {
      * Get world data
      * Returns the overview of the whole collection for the globe view, unchanged from music.db. Supports ETag / If-None-Match.
      * @endpoint get /world
-     * @param acceptEncoding 
-     * @param ifNoneMatch 
+     * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public worldGet(acceptEncoding?: string, ifNoneMatch?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<World>;
-    public worldGet(acceptEncoding?: string, ifNoneMatch?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<World>>;
-    public worldGet(acceptEncoding?: string, ifNoneMatch?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<World>>;
-    public worldGet(acceptEncoding?: string, ifNoneMatch?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public worldGet(requestParameters?: WorldGetRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<World>;
+    public worldGet(requestParameters?: WorldGetRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<World>>;
+    public worldGet(requestParameters?: WorldGetRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<World>>;
+    public worldGet(requestParameters?: WorldGetRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const acceptEncoding = requestParameters?.acceptEncoding;
+        const ifNoneMatch = requestParameters?.ifNoneMatch;
 
         let localVarHeaders = this.defaultHeaders;
         if (acceptEncoding !== undefined && acceptEncoding !== null) {

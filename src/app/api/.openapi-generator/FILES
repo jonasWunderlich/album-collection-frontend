@@ -1,5 +1,4 @@
 .gitignore
-README.md
 api.base.service.ts
 api.module.ts
 api/albumArtist.service.ts
@@ -17,7 +16,6 @@ api/year.service.ts
 api/yearsAndDecades.service.ts
 configuration.ts
 encoder.ts
-git_push.sh
 index.ts
 model/aboutText.ts
 model/album.ts

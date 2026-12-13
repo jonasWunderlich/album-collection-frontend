@@ -64,13 +64,13 @@ function injectCategoryLoader(): (query: CategoryQuery) => Observable<Category> 
   return ({ kind, name, key, iso }) => {
     switch (kind) {
       case 'genre':
-        return genres.genreGet(key, name) as Observable<Category>;
+        return genres.genreGet({ key, name }) as Observable<Category>;
       case 'style':
-        return styles.styleGet(key, name) as Observable<Category>;
+        return styles.styleGet({ key, name }) as Observable<Category>;
       case 'city':
-        return cities.cityGet(key, name) as Observable<Category>;
+        return cities.cityGet({ key, name }) as Observable<Category>;
       case 'country':
-        return countries.countryGet(iso, key, name) as Observable<Category>;
+        return countries.countryGet({ iso, key, name }) as Observable<Category>;
     }
   };
 }

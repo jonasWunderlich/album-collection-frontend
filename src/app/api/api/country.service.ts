@@ -25,6 +25,15 @@ import { Configuration }                                     from '../configurat
 import { BaseService } from '../api.base.service';
 
 
+export interface CountryGetRequestParams {
+    /** ISO 3166-1 code of the country, e.g. JP (case-insensitive) */
+    iso?: string;
+    /** Country key (exact match, case-insensitive); same as \&#39;code\&#39;, e.g. Germany */
+    key?: string;
+    /** Country name as in \&#39;code\&#39; or any language of \&#39;name\&#39; (exact match, case-insensitive), e.g. Germany */
+    name?: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -39,17 +48,18 @@ export class CountryService extends BaseService {
      * Get country details
      * Returns the details of a country. One of \&#39;name\&#39;, \&#39;key\&#39; or \&#39;iso\&#39; must be given; precedence: iso, key, name. A name that matches no entry is also tried as key.
      * @endpoint get /country
-     * @param iso ISO 3166-1 code of the country, e.g. JP (case-insensitive)
-     * @param key Country key (exact match, case-insensitive); same as \&#39;code\&#39;, e.g. Germany
-     * @param name Country name as in \&#39;code\&#39; or any language of \&#39;name\&#39; (exact match, case-insensitive), e.g. Germany
+     * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public countryGet(iso?: string, key?: string, name?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Country>;
-    public countryGet(iso?: string, key?: string, name?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Country>>;
-    public countryGet(iso?: string, key?: string, name?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Country>>;
-    public countryGet(iso?: string, key?: string, name?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public countryGet(requestParameters?: CountryGetRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Country>;
+    public countryGet(requestParameters?: CountryGetRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Country>>;
+    public countryGet(requestParameters?: CountryGetRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Country>>;
+    public countryGet(requestParameters?: CountryGetRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const iso = requestParameters?.iso;
+        const key = requestParameters?.key;
+        const name = requestParameters?.name;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 

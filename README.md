@@ -219,6 +219,9 @@ reads `music.db`); a copy of the spec lives there as `docs/openapi.json`.
 npm run api:generate             # regenerates src/app/api (npm start runs it first)
 ```
 
+Generator options are in `openapi-generator.json`: every endpoint takes one object
+(`albumsGet({ genre, page, size })`), so a new backend parameter can't shift the others.
+
 The backend URL comes from `src/environments/environment.ts` (production) and
 `environment.development.ts` (`ng serve`) and is passed to the client with `provideApi` in `app.config.ts`.
 
