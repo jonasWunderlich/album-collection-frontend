@@ -124,6 +124,7 @@ app-album-tile-cover {
 .link-list {
   display: flex;
   flex-wrap: wrap;
+  --link-separator: ',\00a0';
 
   &.end {
     justify-content: flex-end;
@@ -160,11 +161,6 @@ app-album-tile-cover {
 .city,
 .style {
   font-size: 0.9em;
-}
-
-.separator::after {
-  color: var(--text-color-muted);
-  content: ',\00a0';
 }
 
 .separator-highlight::after {

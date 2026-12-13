@@ -266,11 +266,6 @@ dd {
   flex-wrap: wrap;
 }
 
-.separator::after {
-  color: var(--text-color-muted);
-  content: '+';
-}
-
 .marks {
   display: flex;
   flex-wrap: wrap;

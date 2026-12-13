@@ -85,11 +85,6 @@
   font-size: 0.85em;
 }
 
-.separator::after {
-  color: var(--text-color-muted);
-  content: '+';
-}
-
 .separator-highlight::after {
   color: var(--text-color-muted);
   content: ' / ';

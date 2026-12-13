@@ -12,15 +12,7 @@
   </div>
 
   <div class="album-artist link-list">
-    @for (item of album.albumArtist; track $index) {
-      <a appFilterLink="albumArtist" [value]="item.trim()" context="album">{{ item.trim() }}</a>
-      @if (!$last) {
-        <span class="separator"></span>
-      }
-    }
-    @if (album.albumArtist?.length === 0) {
-      <a appFilterLink="albumArtist" [value]="album.artist" context="album">{{ album.artist }}</a>
-    }
+    <app-filter-link-list key="albumArtist" [values]="artists()" context="album" />
     @if (album.fan) {
       <span class="inline-icon" title="Fan/Favorite">❤️</span>
     }
@@ -40,12 +32,7 @@
       <span class="separator-highlight"></span>
     }
     <div class="publishers link-list">
-      @for (item of album.publisher; track $index) {
-        <a appFilterLink="publisher" [value]="item.trim()" context="album">{{ item.trim() }}</a>
-        @if (!$last) {
-          <span class="separator"></span>
-        }
-      }
+      <app-filter-link-list key="publisher" [values]="album.publisher" context="album" />
     </div>
   </div>
 </div>
@@ -61,23 +48,13 @@
 
 <div class="column">
   <div class="link-list genre">
-    @for (item of album.genre; track $index) {
-      <a appFilterLink="genre" [value]="item.trim()" context="album">{{ item.trim() }}</a>
-      @if (!$last) {
-        <span class="separator"></span>
-      }
-    }
+    <app-filter-link-list key="genre" [values]="album.genre" context="album" />
     @if (album.genre && album.genre.length === 0) {
       -
     }
   </div>
   <div class="link-list style">
-    @for (item of album.style; track $index) {
-      <a appFilterLink="style" [value]="item.trim()" context="album">{{ item.trim() }}</a>
-      @if (!$last) {
-        <span class="separator"></span>
-      }
-    }
+    <app-filter-link-list key="style" [values]="album.style" context="album" />
     @if (album.style && album.style.length === 0) {
       -
     }

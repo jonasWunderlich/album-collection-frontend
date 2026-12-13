@@ -11,15 +11,7 @@
 
 <div class="content">
   <div class="album-artist link-list">
-    @for (item of album.albumArtist; track $index) {
-      <a appFilterLink="albumArtist" [value]="item.trim()" context="album">{{ item.trim() }}</a>
-      @if (!$last) {
-        <span class="separator"></span>
-      }
-    }
-    @if (album.albumArtist?.length === 0) {
-      <a appFilterLink="albumArtist" [value]="album.artist" context="album">{{ album.artist }}</a>
-    }
+    <app-filter-link-list key="albumArtist" [values]="artists()" context="album" />
     @if (album.fan) {
       <span class="inline-icon" title="Fan/Favorite">❤️</span>
     }
@@ -44,12 +36,7 @@
       <span class="separator-highlight"></span>
     }
     <div class="publishers link-list">
-      @for (item of album.publisher; track $index) {
-        <a appFilterLink="publisher" [value]="item.trim()" context="album">{{ item.trim() }}</a>
-        @if (!$last) {
-          <span class="separator"></span>
-        }
-      }
+      <app-filter-link-list key="publisher" [values]="album.publisher" context="album" />
     </div>
   </div>
 </div>

@@ -32,6 +32,7 @@ import { LoadError } from '../../../ui/load-error/load-error';
 import { LoadingBar } from '../../../ui/loading-bar/loading-bar';
 import { MoreToggle } from '../../../ui/more-toggle/more-toggle';
 import { SmoothHeight } from '../../../ui/smooth-height/smooth-height';
+import { FilterLinkList } from '../../filter/filter-link-list/filter-link-list';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { AlbumFilter, FlagKey } from '../../filter/types';
 import { FloatingPlayer } from '../../player/floating-player';
@@ -93,6 +94,7 @@ function videoLength(seconds: number | undefined): string | undefined {
   imports: [
     AlbumDetailSections,
     FilterLink,
+    FilterLinkList,
     LoadError,
     LoadingBar,
     MoreToggle,
