@@ -9,6 +9,7 @@ import { QueryClient } from '@tanstack/angular-query';
 import { testAlbum } from '../../../../testing/test-album';
 import { BASE_PATH, PagedResponseAlbum } from '../../../api';
 import { provideQueryCache } from '../../../shared/query';
+import { AlbumWallStore } from '../album-wall-store';
 import { AlbumWall } from './album-wall';
 
 function page(index: number, totalPages: number, titles: string[]): PagedResponseAlbum {
@@ -130,7 +131,7 @@ describe('AlbumWall', () => {
     await settle();
 
     expect(fixture.componentInstance.albums().map(a => a.title)).toEqual(['A', 'B']);
-    expect(fixture.componentInstance.isLastPage()).toBe(true);
+    expect(fixture.debugElement.injector.get(AlbumWallStore).isLastPage()).toBe(true);
   });
 
   it('appends further pages until the last page', async () => {
@@ -142,7 +143,7 @@ describe('AlbumWall', () => {
     await settle();
 
     expect(fixture.componentInstance.albums().map(a => a.title)).toEqual(['A', 'B', 'C']);
-    expect(fixture.componentInstance.isLastPage()).toBe(true);
+    expect(fixture.debugElement.injector.get(AlbumWallStore).isLastPage()).toBe(true);
     TestBed.tick();
     http.expectNone(r => r.url === '/albums');
   });

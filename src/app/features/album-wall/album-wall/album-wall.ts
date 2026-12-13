@@ -1,10 +1,7 @@
 import { Location } from '@angular/common';
 import {
-  afterNextRender,
-  afterRenderEffect,
   Component,
   computed,
-  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -12,16 +9,12 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { injectInfiniteQuery } from '@tanstack/angular-query';
-import { Observable } from 'rxjs';
-import { Album, AlbumsService, PagedResponseAlbum } from '../../../api';
-import { CURRENT_YEAR } from '../../../shared/dates';
-import { loadState, request } from '../../../shared/query';
+import { Album } from '../../../api';
+import { InfiniteScroll } from '../../../ui/infinite-scroll/infinite-scroll';
 import { LoadError } from '../../../ui/load-error/load-error';
 import { SmoothHeight } from '../../../ui/smooth-height/smooth-height';
 import { AlbumFilterService } from '../../filter/album-filter-service';
 import { ControlsRow } from '../../filter/controls-row/controls-row';
-import { AlbumFilter } from '../../filter/types';
 import { Nav } from '../../nav/nav/nav';
 import { CategorySummary } from '../../summary/category-summary/category-summary';
 import { EntitySummary } from '../../summary/entity-summary/entity-summary';
@@ -31,28 +24,15 @@ import { WorldSummary } from '../../summary/world-summary/world-summary';
 import { AlbumDetails } from '../album-details/album-details';
 import { AlbumListItem } from '../album-list-item/album-list-item';
 import { AlbumTile } from '../album-tile/album-tile';
+import { AlbumWallStore } from '../album-wall-store';
 import { columnCount, neighbourIndex, wallCells } from '../details-row';
 import { ViewControls } from '../view-controls/view-controls';
 import { WallView } from '../wall-view';
 
 /**
- * Load the next page while the end of the list is still this many screen heights below the
- * screen, so a page is there before scrolling reaches it (no pause at the end of the list).
+ * The album wall: info box, filter bar and the albums as tiles or list, loaded page by page
+ * (AlbumWallStore) while scrolling. A click on a tile opens its details below its row.
  */
-const SCREENS_AHEAD = 3;
-
-function isLastPage(
-  response: PagedResponseAlbum,
-  page: number,
-  pageSize: number,
-): boolean {
-  const totalPages = response.totalPages ?? 0;
-  const currentPage = response.page ?? page;
-  return totalPages > 0
-    ? currentPage >= totalPages - 1
-    : (response.content?.length ?? 0) < pageSize;
-}
-
 @Component({
   selector: 'app-album-wall',
   imports: [
@@ -68,7 +48,9 @@ function isLastPage(
     AlbumListItem,
     LoadError,
     SmoothHeight,
+    InfiniteScroll,
   ],
+  providers: [AlbumWallStore],
   templateUrl: './album-wall.html',
   styleUrl: './album-wall.scss',
   host: {
@@ -78,57 +60,16 @@ function isLastPage(
 export class AlbumWall {
   private readonly location = inject(Location);
   private readonly albumFilterService = inject(AlbumFilterService);
-  private readonly albumsService = inject(AlbumsService);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly store = inject(AlbumWallStore);
 
-  readonly pageSize = 40;
+  readonly pageSize = this.store.pageSize;
   readonly view = inject(WallView);
 
-  /** Empty element after the last tile; reaching it loads the next page. */
-  private readonly endOfList = viewChild.required<ElementRef<HTMLElement>>('endOfList');
-
-  /** False until the default filters have been put into an empty URL. */
-  private readonly initialised = signal(false);
   private readonly filterParams = this.albumFilterService.filter;
 
-  /**
-   * The pages loaded so far for the current filters, cached per filter combination. Coming
-   * back to filters seen before (browser "back") shows all their pages at once, without a
-   * request, so the router can restore the scroll position.
-   */
-  private readonly albumsQuery = injectInfiniteQuery(() => ({
-    queryKey: ['albums', this.filterParams()] as const,
-    enabled: this.initialised(),
-    initialPageParam: 0,
-    queryFn: ({ queryKey: [, filter], pageParam, signal }) =>
-      request(this.loadPage(filter, pageParam), signal),
-    getNextPageParam: (last: PagedResponseAlbum, _all: unknown, lastPage: number) =>
-      isLastPage(last, lastPage, this.pageSize) ? undefined : lastPage + 1,
-  }));
-
-  /** All albums loaded so far for the current filters. */
-  readonly albums = computed(
-    () => this.albumsQuery.data()?.pages.flatMap(page => page.content ?? []) ?? [],
-  );
-
-  /** All pages of the current filters are loaded. */
-  readonly isLastPage = computed(
-    () => this.albumsQuery.isSuccess() && !this.albumsQuery.hasNextPage(),
-  );
-
-  /** The first page failed (backend down, timeout, 5xx) or the next one did; not for a 404. */
-  readonly failed = loadState(this.albumsQuery).failed;
-
-  /**
-   * The first page or the next one is on its way, also again after "Nochmal versuchen" (not a
-   * quiet refresh of cached pages).
-   */
-  readonly isLoading = computed(
-    () =>
-      this.albumsQuery.isLoading() ||
-      this.albumsQuery.isFetchingNextPage() ||
-      (this.albumsQuery.isError() && this.albumsQuery.isFetching()),
-  );
+  readonly albums = this.store.albums;
+  readonly failed = this.store.failed;
+  readonly isLoading = this.store.isLoading;
 
   /**
    * The info box above the tiles: the first filter, a category (artist, label, genre, …) or a
@@ -152,7 +93,7 @@ export class AlbumWall {
   });
   /** Not before an empty URL got its default filters, which would load the world for nothing. */
   readonly showWorld = computed(
-    () => this.initialised() && this.albumFilterService.isComplete(),
+    () => this.store.ready() && this.albumFilterService.isComplete(),
   );
 
   /**
@@ -190,22 +131,6 @@ export class AlbumWall {
   );
 
   constructor() {
-    // An empty URL opens "home": the current year, last played first.
-    if (Object.keys(this.albumFilterService.params()).length === 0) {
-      this.albumFilterService
-        .follow('home', { releaseYear: CURRENT_YEAR }, { replaceUrl: true })
-        .then(() => this.initialised.set(true));
-    } else {
-      this.initialised.set(true);
-    }
-
-    effect(() => {
-      const error = this.albumsQuery.error();
-      if (error) {
-        console.error('Error fetching albums:', error);
-      }
-    });
-
     // Other filters, other albums: the details close.
     effect(() => {
       this.filterParams();
@@ -222,31 +147,6 @@ export class AlbumWall {
       observer.observe(grid);
       onCleanup(() => observer.disconnect());
     });
-
-    // Scrolling: the browser reports when the end of the list comes near the screen,
-    // instead of measuring the page on every scroll event.
-    afterNextRender(() => {
-      if (typeof IntersectionObserver === 'undefined') {
-        return;
-      }
-      const observer = new IntersectionObserver(
-        entries => {
-          if (entries.some(entry => entry.isIntersecting)) {
-            this.loadMore();
-          }
-        },
-        { rootMargin: `0px 0px ${SCREENS_AHEAD * 100}% 0px` },
-      );
-      observer.observe(this.endOfList().nativeElement);
-      this.destroyRef.onDestroy(() => observer.disconnect());
-    });
-
-    // After a page has been rendered: the observer only reports changes, so if the end of
-    // the list is still near the screen (the albums don't fill it yet), load the next page.
-    afterRenderEffect(() => {
-      this.albums();
-      untracked(() => this.loadMoreIfEndInView());
-    });
   }
 
   toggleAlbumDetails(album: Album): void {
@@ -261,12 +161,12 @@ export class AlbumWall {
 
   /** "Nochmal versuchen": asks again for the page that failed, the first or the next one. */
   retry(): void {
-    const query = this.albumsQuery;
-    if (query.isFetchNextPageError()) {
-      query.fetchNextPage();
-    } else {
-      query.refetch();
-    }
+    this.store.retry();
+  }
+
+  /** The end of the list comes near: the next page. */
+  loadMore(): void {
+    this.store.loadMore();
   }
 
   goBack(): void {
@@ -312,26 +212,5 @@ export class AlbumWall {
       event.preventDefault();
       this.view.toggleBoxes();
     }
-  }
-
-  private loadMoreIfEndInView(): void {
-    const top = this.endOfList().nativeElement.getBoundingClientRect().top;
-    if (top <= (SCREENS_AHEAD + 1) * window.innerHeight) {
-      this.loadMore();
-    }
-  }
-
-  private loadMore(): void {
-    const query = this.albumsQuery;
-    // After a failed page only "Nochmal versuchen" asks again: scrolling must not keep
-    // hammering a backend that is down.
-    if (query.isFetching() || !query.isSuccess() || this.isLastPage()) {
-      return;
-    }
-    query.fetchNextPage();
-  }
-
-  private loadPage(p: AlbumFilter, page: number): Observable<PagedResponseAlbum> {
-    return this.albumsService.albumsGet({ ...p, page, size: this.pageSize });
   }
 }
