@@ -28,7 +28,24 @@
         <button type="button" class="back-button" (click)="goBack()" aria-label="Go Back">←</button>
       }
       @for (album of albums(); track album.urlCover; let i = $index) {
-        <app-album-list-item [album]="album" [lowPriority]="i >= pageSize" />
+        <app-album-list-item
+          [album]="album"
+          [lowPriority]="i >= pageSize"
+          [detailsOpen]="i === openIndex()"
+          (toggleAlbumDetails)="toggleAlbumDetails(album)"
+        />
+        @if (i === openIndex()) {
+          <!-- Folds out below the row; folds in again when it closes or another row opens. -->
+          @defer (on immediate) {
+            <app-album-details
+              class="in-list"
+              [album]="album"
+              [alignSelf]="false"
+              animate.leave="closing"
+              (closed)="closeAlbumDetails()"
+            />
+          }
+        }
       } @empty {
         @if (!isLoading() && !failed()) {
           <div class="no-albums">No albums found for this period.</div>

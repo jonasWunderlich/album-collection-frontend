@@ -8,8 +8,10 @@ import {
   signal,
   untracked,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { Album } from '../../../api';
+import { prefersReducedMotion } from '../../../shared/media-query';
 import { InfiniteScroll } from '../../../ui/infinite-scroll/infinite-scroll';
 import { LoadError } from '../../../ui/load-error/load-error';
 import { SmoothHeight } from '../../../ui/smooth-height/smooth-height';
@@ -104,10 +106,11 @@ export class AlbumWall {
   /** Measured columns of the grid, to find the end of the open tile's row. */
   private readonly columns = signal(1);
   private readonly grid = viewChild<ElementRef<HTMLElement>>('grid');
+  private readonly listItems = viewChildren(AlbumListItem);
 
   readonly openIndex = computed(() => {
     const cover = this.openCover();
-    return cover === undefined || this.view.list()
+    return cover === undefined
       ? -1
       : this.albums().findIndex(album => album.urlCover === cover);
   });
@@ -116,7 +119,7 @@ export class AlbumWall {
   readonly cells = computed(() =>
     wallCells(
       this.albums(),
-      this.openIndex(),
+      this.view.list() ? -1 : this.openIndex(),
       this.columns(),
       this.showBackButton() ? 1 : 0,
     ),
@@ -150,9 +153,35 @@ export class AlbumWall {
   }
 
   toggleAlbumDetails(album: Album): void {
-    this.openCover.update(cover =>
-      cover === album.urlCover ? undefined : album.urlCover,
-    );
+    if (this.openCover() === album.urlCover) {
+      this.closeAlbumDetails();
+    } else {
+      this.openAlbumDetails(album);
+    }
+  }
+
+  private openAlbumDetails(album: Album): void {
+    if (this.view.list()) this.scrollRowToTop(album);
+    this.openCover.set(album.urlCover);
+  }
+
+  /**
+   * List: the clicked row goes to the top of the window, its details fold out below it. Details
+   * still open above it fold in at the same time, so the row ends up higher by their height.
+   */
+  private scrollRowToTop(album: Album): void {
+    const row = this.listItems().find(item => item.album().urlCover === album.urlCover);
+    const rowEl = row?.element.nativeElement;
+    if (!rowEl || typeof window === 'undefined') return;
+    const rowTop = rowEl.getBoundingClientRect().top;
+    const open = rowEl.parentElement?.querySelector('app-album-details');
+    const openRect = open?.getBoundingClientRect();
+    const shift = openRect && openRect.top < rowTop ? openRect.height + 6 : 0;
+    const gap = 12;
+    window.scrollTo({
+      top: window.scrollY + rowTop - shift - gap,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   }
 
   closeAlbumDetails(): void {
@@ -197,7 +226,7 @@ export class AlbumWall {
         );
         if (next >= 0) {
           event.preventDefault();
-          this.openCover.set(albums[next].urlCover);
+          this.openAlbumDetails(albums[next]);
         }
         return;
       }
