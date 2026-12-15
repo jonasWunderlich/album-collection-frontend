@@ -1,6 +1,7 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { Bandcamp } from '../../api';
 import { FloatingPlayer } from './floating-player';
+import { SlotTracker } from './slot-tracker';
 
 /**
  * One Bandcamp player. Each object gets its own iframe (BandcampBar); a new object for the
@@ -40,9 +41,6 @@ function isId(value: number | undefined): value is number {
 
 export type BandcampMode = 'docked' | 'floating';
 
-/** Share of the slot that must be in view to keep the player docked. */
-const VISIBLE_RATIO = 0.5;
-
 /**
  * The Bandcamp players of the page, kept outside the album details (BandcampBar) like the
  * video player, so one that plays survives scrolling, closing the details and other albums.
@@ -62,9 +60,8 @@ export class BandcampDock {
   private readonly dockedState = signal<
     { media: BandcampMedia; slot: HTMLElement } | undefined
   >(undefined);
-  private readonly slotVisible = signal(false);
+  private readonly tracker = new SlotTracker();
   private readonly activeState = signal<BandcampMedia | undefined>(undefined);
-  private observer?: IntersectionObserver;
 
   /** The player of the open details and its slot. */
   readonly docked = this.dockedState.asReadonly();
@@ -96,7 +93,10 @@ export class BandcampDock {
 
   modeOf(media: BandcampMedia): BandcampMode {
     const docked = this.dockedState();
-    if (docked?.media === media && (this.slotVisible() || this.activeState() !== media)) {
+    if (
+      docked?.media === media &&
+      (this.tracker.visible() || this.activeState() !== media)
+    ) {
       return 'docked';
     }
     return 'floating';
@@ -112,30 +112,15 @@ export class BandcampDock {
       active?.albumKey === media.albumKey && active.embedUrl === media.embedUrl;
     const current = this.dockedState();
     if (current?.slot === slot && (same ? current.media === active : true)) return;
-    this.observer?.disconnect();
     this.dockedState.set({ media: same ? active! : { ...media }, slot });
-    this.slotVisible.set(this.inView(slot));
-    if (typeof IntersectionObserver !== 'undefined') {
-      this.observer = new IntersectionObserver(
-        entries => {
-          const entry = entries[entries.length - 1];
-          this.slotVisible.set(
-            entry.isIntersecting && entry.intersectionRatio >= VISIBLE_RATIO,
-          );
-        },
-        { threshold: [0, VISIBLE_RATIO, 1] },
-      );
-      this.observer.observe(slot);
-    }
+    this.tracker.track(slot);
   }
 
   /** The slot is gone (details closed, other album). An active player floats on. */
   detach(slot: HTMLElement): void {
     if (this.dockedState()?.slot !== slot) return;
-    this.observer?.disconnect();
-    this.observer = undefined;
+    this.tracker.release();
     this.dockedState.set(undefined);
-    this.slotVisible.set(false);
   }
 
   /** A click into this player: it becomes the active one, the video pauses. */
@@ -156,19 +141,5 @@ export class BandcampDock {
     const docked = this.dockedState();
     if (docked?.media === active)
       this.dockedState.set({ ...docked, media: { ...active } });
-  }
-
-  /** First guess until the observer reports. */
-  private inView(slot: HTMLElement): boolean {
-    if (
-      typeof window === 'undefined' ||
-      typeof slot.getBoundingClientRect !== 'function'
-    ) {
-      return false;
-    }
-    const rect = slot.getBoundingClientRect();
-    if (!rect.height) return false;
-    const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
-    return visible / rect.height >= VISIBLE_RATIO;
   }
 }

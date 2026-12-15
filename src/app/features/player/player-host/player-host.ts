@@ -8,9 +8,12 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { prefersReducedMotion } from '../../../shared/media-query';
 import { BandcampDock } from '../bandcamp';
 import { FloatingPlayer, Playback, PlayerMedia, PlayerMode } from '../floating-player';
+import { clearPlacement, followSlot } from '../follow-slot';
+import { IframeFocus } from '../iframe-focus';
+import { injectTrustedSrc } from '../trusted-src';
 import { YoutubeApiLoader, YoutubePlayer, YT_STATE } from '../youtube-api';
 
 /** Without an answer from the YouTube API by then, a started video counts as playing. */
@@ -43,7 +46,6 @@ export function playerSrc(media: PlayerMedia, origin: string | undefined): strin
 export class PlayerHost {
   protected readonly player = inject(FloatingPlayer);
   protected readonly bandcamp = inject(BandcampDock);
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly api = inject(YoutubeApiLoader);
 
   private readonly frame = viewChild<ElementRef<HTMLElement>>('frame');
@@ -56,12 +58,15 @@ export class PlayerHost {
   });
   protected readonly mode = this.player.mode;
 
-  private readonly srcCache = new WeakMap<PlayerMedia, SafeResourceUrl>();
+  /** The embed address with the API on; a new medium (new video) gets a new iframe. */
+  protected readonly src = injectTrustedSrc((media: PlayerMedia) =>
+    playerSrc(media, typeof location === 'undefined' ? undefined : location.origin),
+  );
   private youtube?: YoutubePlayer;
   private lastMode: PlayerMode = 'hidden';
   /** Where the player was on screen in the last frame, start of the move animation. */
   private lastRect?: DOMRect;
-  private frameRequest?: number;
+  private stopFollowing: () => void = () => undefined;
 
   constructor() {
     // A new iframe: listen to its play state
@@ -110,17 +115,10 @@ export class PlayerHost {
       untracked(() => this.place(mode, frame));
     });
 
+    // A click into the video: the page takes the focus back, so a click into a Bandcamp
+    // player right after it is noticed as well (IframeFocus).
+    inject(IframeFocus);
     inject(DestroyRef).onDestroy(() => this.stopFollowing());
-  }
-
-  protected src(media: PlayerMedia): SafeResourceUrl {
-    let src = this.srcCache.get(media);
-    if (!src) {
-      const origin = typeof location === 'undefined' ? undefined : location.origin;
-      src = this.sanitizer.bypassSecurityTrustResourceUrl(playerSrc(media, origin));
-      this.srcCache.set(media, src);
-    }
-    return src;
   }
 
   private onState(state: number): void {
@@ -142,11 +140,14 @@ export class PlayerHost {
       return;
     }
     if (mode === 'docked') {
-      this.follow(frame);
+      this.stopFollowing();
+      this.stopFollowing = followSlot(() => frame, this.player.slot, {
+        height: true,
+        moved: rect => (this.lastRect = rect),
+      });
     } else {
       this.stopFollowing();
-      for (const prop of ['top', 'left', 'width', 'height'] as const)
-        frame.style[prop] = '';
+      clearPlacement(frame);
     }
     const rect = frame.getBoundingClientRect();
     if (previous !== mode && previous !== 'hidden' && this.lastRect) {
@@ -155,36 +156,9 @@ export class PlayerHost {
     this.lastRect = rect;
   }
 
-  /** Keeps the frame on top of the slot, also when the layout around it changes. */
-  private follow(frame: HTMLElement): void {
-    this.stopFollowing();
-    const step = () => {
-      const slot = this.player.slot();
-      if (slot) {
-        const rect = slot.getBoundingClientRect();
-        const style = frame.style;
-        const top = `${rect.top + window.scrollY}px`;
-        const left = `${rect.left + window.scrollX}px`;
-        if (style.top !== top) style.top = top;
-        if (style.left !== left) style.left = left;
-        if (style.width !== `${rect.width}px`) style.width = `${rect.width}px`;
-        if (style.height !== `${rect.height}px`) style.height = `${rect.height}px`;
-        this.lastRect = rect;
-      }
-      this.frameRequest = requestAnimationFrame(step);
-    };
-    if (typeof requestAnimationFrame === 'undefined') return;
-    step();
-  }
-
-  private stopFollowing(): void {
-    if (this.frameRequest !== undefined) cancelAnimationFrame(this.frameRequest);
-    this.frameRequest = undefined;
-  }
-
   private animateFrom(frame: HTMLElement, from: DOMRect, to: DOMRect): void {
     if (typeof frame.animate !== 'function' || !to.width || !to.height) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
     const dx = from.left - to.left;
     const dy = from.top - to.top;
     const sx = from.width / to.width;
