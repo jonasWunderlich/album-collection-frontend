@@ -209,12 +209,17 @@ export function albumVideosOf(album: Album | AlbumDetail): AlbumVideo[] {
     { url: album.urlVideo },
     ...('videos' in album && Array.isArray(album.videos) ? album.videos : []),
   ];
-  const seen = new Set<string>();
   const videos: AlbumVideo[] = [];
   for (const candidate of candidates) {
     const embedUrl = youtubeEmbedUrl(candidate.url);
-    if (!embedUrl || seen.has(embedUrl)) continue;
-    seen.add(embedUrl);
+    if (!embedUrl) continue;
+    const known = videos.find(video => video.embedUrl === embedUrl);
+    if (known) {
+      // The list only knows the address; title and length come with the details
+      known.title ??= candidate.title?.trim() || undefined;
+      known.duration ??= candidate.duration;
+      continue;
+    }
     videos.push({
       embedUrl,
       url: candidate.url!,

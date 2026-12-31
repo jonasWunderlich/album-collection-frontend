@@ -12,6 +12,14 @@
 >
   <app-album-tile-cover [album]="album" [lowPriority]="lowPriority()" />
 
+  @if (hovered() && album.key) {
+    @defer (on immediate) {
+      <app-album-actions class="actions" [album]="album" compact />
+    }
+  } @else if (saved()) {
+    <div class="saved-mark" title="Vermerkt"></div>
+  }
+
   <div class="meta-data" [class.visible]="showInfos()">
     <div class="top-right-icons">
       @if (album.rating) {

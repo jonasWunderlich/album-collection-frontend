@@ -52,6 +52,24 @@
   right: 10px;
 }
 
+// Top left: buttons while the mouse is on the tile, else the mark of a saved album
+
+.actions {
+  @include icon-wrapper();
+  left: 10px;
+}
+
+.saved-mark {
+  position: absolute;
+  top: -2px;
+  left: 12px;
+  z-index: 10;
+  width: 26px;
+  height: 30px;
+  background: var(--color-highlight);
+  mask: var(--icon-bookmark) no-repeat center / contain;
+}
+
 // Icons on the top right side
 
 .rating-circle {

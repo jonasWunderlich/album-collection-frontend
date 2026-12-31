@@ -103,7 +103,7 @@ describe('album links', () => {
         },
       ],
     });
-    expect(videos.map(video => video.title)).toEqual([undefined, 'Other']);
+    expect(videos.map(video => video.title)).toEqual(['Same', 'Other']);
     expect(videos[1].embedUrl).toBe('https://www.youtube-nocookie.com/embed/bbbbbbbbbbb');
   });
 

@@ -31,6 +31,14 @@ was sie bringt, und was sie voraussetzt. Wird eine gebaut, kommt sie hier raus (
   Lösung.
 - **Stand:** offen seit 2026-12-12.
 
+## Quelle eines Albums in der Warteschlange von Hand wechseln
+
+- **Was:** Ein Knopf an der Zeile schaltet ein Album zwischen YouTube und Bandcamp um.
+- **Nutzen:** Die Wahl geschieht automatisch nach der Abdeckung durch YouTube-Videos (`features/queue/youtube-coverage.ts`).
+  Liegt sie daneben, z. B. bei einem falschen Bandcamp-Link, lässt sich das heute nicht ändern.
+- **Voraussetzung:** Warteschlange (gebaut) und ein Album, das beide Quellen hat.
+- **Stand:** vorgeschlagen 2026-12-31.
+
 ## Touch-Ausweichweg, falls iOS den Tipp in den Bandcamp-Player nicht meldet
 
 - **Was:** Startet ein Video, wird jeder geladene Bandcamp-Player angehalten bzw. geschlossen, auch ohne erkannten

@@ -53,6 +53,7 @@ Discogs and MusicBrainz, rankings of related artists and labels, and a map.
 | ♾️ **Infinite scroll**             | Server-side pagination via `IntersectionObserver`, `content-visibility` on tiles, error states with "try again".                                                                                                               |
 | 🔑 **Share-link login**            | A link with a key logs the recipient in without typing the password.                                                                                                                                                           |
 | 📖 **Album details**               | A click on a tile folds out the album's details in the next grid row: all infos as filter links, the YouTube video, links to Discogs, Rate Your Music, Spotify and Apple Music. `←` `→` step through the albums, `Esc` closes. |
+| 🎧 **Queue and saved albums**      | Save an album or put it in the queue, on the tile or in its details. The queue has its own player at the bottom left: all YouTube videos of an album when they cover it, else Bandcamp. Kept in this browser (`localStorage`). |
 | ⌨️ **Keyboard shortcuts**          | `I` album infos, `L` list view, `B` info boxes on/off, remembered in cookies.                                                                                                                                                  |
 
 <table>
@@ -177,6 +178,8 @@ src/app
 │   ├── filter/       filter bar, chips, period picker, search suggestions, URL ↔ filter
 │   ├── summary/      info boxes: entity, category, period, world
 │   ├── nav/          header and main menu
+│   ├── player/       players of the album details: YouTube, Bandcamp
+│   ├── queue/        saved albums, queue and its player
 │   └── password/     login dialog, share-link key
 ├── shared/       query cache, cookies, popover, thumbhash, country shapes, …
 └── ui/           maps, loading bar, smooth height, carousel, error state, …

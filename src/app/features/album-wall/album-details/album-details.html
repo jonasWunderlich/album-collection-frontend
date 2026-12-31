@@ -24,6 +24,8 @@
             }
           </header>
 
+          <app-album-actions [album]="album" />
+
           <dl class="facts">
             @if (album.publisher?.length) {
               <dt>Label</dt>

@@ -4,12 +4,22 @@ import { Injectable } from '@angular/core';
 export interface YoutubePlayer {
   destroy(): void;
   pauseVideo?(): void;
+  playVideo?(): void;
+  loadVideoById?(id: string): void;
+  /** The videos of a playlist and which one plays; empty for a single video. */
+  getPlaylist?(): string[] | null | undefined;
+  getPlaylistIndex?(): number;
 }
 
 export interface YoutubeApi {
   Player: new (
     element: HTMLIFrameElement,
-    options: { events: { onStateChange?: (event: { data: number }) => void } },
+    options: {
+      events: {
+        onStateChange?: (event: { data: number }) => void;
+        onError?: (event: { data: number }) => void;
+      };
+    },
   ) => YoutubePlayer;
 }
 
@@ -22,6 +32,12 @@ export const YT_STATE = {
   BUFFERING: 3,
   CUED: 5,
 } as const;
+
+/**
+ * onError codes for a video that won't play here: invalid id, removed or private, not allowed
+ * outside YouTube. Others (e.g. 153, no referrer) would hit every video.
+ */
+export const YT_UNPLAYABLE: readonly number[] = [2, 100, 101, 150];
 
 type YoutubeWindow = Window & {
   YT?: YoutubeApi;

@@ -1,0 +1,38 @@
+@if (ref()) {
+  <button
+    type="button"
+    class="action"
+    [class.on]="queued()"
+    [attr.aria-pressed]="queued()"
+    aria-label="Warteschlange"
+    [title]="queued() ? 'Aus der Warteschlange nehmen' : 'In die Warteschlange'"
+    (click)="toggleQueued()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      @if (queued()) {
+        <path d="M4 6h16M4 12h8M4 18h8M14 16l3 3 5-6" />
+      } @else {
+        <path d="M4 6h16M4 12h8M4 18h8M18 12v8M14 16h8" />
+      }
+    </svg>
+    @if (!compact()) {
+      Warteschlange
+    }
+  </button>
+  <button
+    type="button"
+    class="action"
+    [class.on]="saved()"
+    [attr.aria-pressed]="saved()"
+    aria-label="Vermerken"
+    [title]="saved() ? 'Nicht mehr vermerken' : 'Vermerken'"
+    (click)="toggleSaved()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path [class.solid]="saved()" d="M7 4h10v16l-5-3-5 3z" />
+    </svg>
+    @if (!compact()) {
+      {{ saved() ? 'Vermerkt' : 'Vermerken' }}
+    }
+  </button>
+}

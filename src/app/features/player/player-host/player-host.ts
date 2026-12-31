@@ -21,7 +21,10 @@ const API_TIMEOUT_MS = 5000;
 const MOVE_MS = 280;
 
 /** The embed address with the API switched on, started at once (the click was the start). */
-export function playerSrc(media: PlayerMedia, origin: string | undefined): string {
+export function playerSrc(
+  media: Pick<PlayerMedia, 'embedUrl'> & Partial<PlayerMedia>,
+  origin: string | undefined,
+): string {
   const params = new URLSearchParams({
     enablejsapi: '1',
     autoplay: '1',

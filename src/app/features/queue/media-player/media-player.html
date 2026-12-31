@@ -1,0 +1,10 @@
+@for (media of frames(); track media) {
+  <iframe
+    #iframe
+    [src]="src(media)"
+    [title]="label()"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+  ></iframe>
+}

@@ -44,6 +44,10 @@ export class FloatingPlayer {
   private readonly pinned = signal(false);
   private readonly pauseRequestState = signal(0);
 
+  private readonly doneState = signal(0);
+  /** Counts up when a video ended or was closed with ×: nobody wants the rest of it. */
+  readonly done = this.doneState.asReadonly();
+
   readonly media = this.mediaState.asReadonly();
   readonly playback = this.playbackState.asReadonly();
   readonly slot = this.tracker.slot;
@@ -90,6 +94,7 @@ export class FloatingPlayer {
   /** Reported by the player (YouTube IFrame API). */
   setPlayback(playback: Playback): void {
     this.playbackState.set(playback);
+    if (playback === 'ended') this.doneState.update(count => count + 1);
     this.update();
   }
 
@@ -100,7 +105,13 @@ export class FloatingPlayer {
     }
   }
 
-  /** × on the floating player: stops and removes the video. */
+  /** × on the floating player. */
+  dismiss(): void {
+    this.doneState.update(count => count + 1);
+    this.close();
+  }
+
+  /** Stops and removes the video. */
   close(): void {
     this.tracker.release();
     this.mediaState.set(undefined);
