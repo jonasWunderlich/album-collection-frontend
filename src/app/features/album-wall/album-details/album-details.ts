@@ -38,6 +38,7 @@ import { FilterLinkList } from '../../filter/filter-link-list/filter-link-list';
 import { FilterLink } from '../../filter/filter-link/filter-link';
 import { AlbumFilter, FlagKey } from '../../filter/types';
 import { FloatingPlayer } from '../../player/floating-player';
+import { AlbumActions } from '../../queue/album-actions/album-actions';
 import { AlbumDetailSections } from '../album-detail-sections/album-detail-sections';
 
 /** The yes/no marks of an album, each a link to all albums with that mark. */
@@ -66,6 +67,7 @@ const MARKS: [key: FlagKey & keyof Album, label: string][] = [
 @Component({
   selector: 'app-album-details',
   imports: [
+    AlbumActions,
     AlbumDetailSections,
     FilterLink,
     FilterLinkList,

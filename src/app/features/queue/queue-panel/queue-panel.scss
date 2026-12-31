@@ -1,0 +1,297 @@
+// Bottom left, opposite the details' players and the view buttons. Small: the player with a
+// bar below (only the bar while nothing plays); opened: larger, the lists below the bar.
+:host {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 950;
+  max-width: calc(100vw - 340px);
+}
+
+:host(.playing) {
+  width: 400px;
+}
+
+:host(.open) {
+  width: 520px;
+  max-width: calc(100vw - 48px);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(760px, calc(100vh - 48px));
+  max-height: min(760px, calc(100dvh - 48px));
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--bg-color);
+  color: var(--text-color-dark);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-filter);
+    outline-offset: -2px;
+  }
+}
+
+svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.solid {
+  fill: currentColor;
+}
+
+.head,
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 12px;
+}
+
+.head {
+  border-bottom: 1px solid var(--border-input);
+}
+
+.tabs {
+  display: flex;
+  gap: 16px;
+
+  button {
+    height: 46px;
+    padding: 0;
+    border-bottom: 3px solid transparent;
+    font-weight: 600;
+
+    &[aria-selected='true'] {
+      border-color: var(--color-control);
+    }
+
+    &:hover {
+      color: var(--color-hover);
+    }
+  }
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-control);
+  font-weight: 600;
+}
+
+.tools {
+  padding-block: 8px;
+
+  &.end {
+    justify-content: flex-end;
+  }
+}
+
+.switch {
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--bg-list-item);
+
+  button {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 13px;
+
+    &[aria-pressed='true'] {
+      background: var(--color-control);
+      color: var(--color-white);
+    }
+  }
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.row,
+.bar {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+}
+
+.row:hover {
+  background: var(--bg-list-item);
+}
+
+.bar {
+  flex: none;
+  min-height: 48px;
+  background: var(--color-black);
+  color: var(--color-white);
+
+  .number {
+    color: var(--color-highlight);
+  }
+}
+
+.entry {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 8px 6px 12px;
+  text-align: left;
+
+  img,
+  .no-cover {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    object-fit: cover;
+    background: var(--bg-cover-placeholder);
+  }
+}
+
+button.entry:hover .title {
+  color: var(--color-hover);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.title,
+.detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.detail {
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 40px;
+  padding: 0;
+  color: var(--color-control);
+
+  &:hover:not(:disabled) {
+    color: var(--color-hover);
+  }
+
+  &:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  &.remove {
+    color: var(--color-critical);
+  }
+
+  &.next {
+    width: 40px;
+    color: var(--color-white);
+  }
+
+  // Bandcamp doesn't go on by itself: the button stands out
+  &.call {
+    border-radius: 6px;
+    background: var(--color-highlight);
+    color: var(--text-color-dark);
+  }
+}
+
+.empty,
+.hint,
+.notice {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.notice {
+  background: var(--color-critical);
+  color: var(--color-white);
+}
+
+.busy {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 11px;
+  box-sizing: border-box;
+  border: 2px solid var(--color-white);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+// Small screens: above the view buttons, unless only the short bar shows.
+@media (max-width: 760px) {
+  :host {
+    left: 12px;
+    max-width: calc(100vw - 24px - 180px - 12px);
+  }
+
+  :host(.playing),
+  :host(.open) {
+    bottom: calc(24px + 48px + 12px);
+    max-width: calc(100vw - 24px);
+
+    .panel {
+      max-height: calc(100vh - 96px);
+      max-height: calc(100dvh - 96px);
+    }
+  }
+
+  :host(.playing:not(.open)) {
+    width: 320px;
+  }
+
+  .tabs {
+    gap: 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}

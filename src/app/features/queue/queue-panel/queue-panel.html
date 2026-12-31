@@ -1,0 +1,218 @@
+@if (visible()) {
+  <section class="panel" aria-label="Warteschlange und vermerkte Alben">
+    @if (player.notice(); as notice) {
+      <p class="notice" role="status">{{ notice }}</p>
+    }
+
+    <!-- Always in the same place: the iframe would load anew if it moved -->
+    @if (current()?.media; as media) {
+      <app-media-player [media]="media" [label]="current()!.album.title" />
+    }
+    @if (open() && player.manual()) {
+      <p class="hint">Bandcamp meldet das Ende nicht. Weiter geht es mit „Nächstes“.</p>
+    }
+    <div class="bar">
+      <button
+        type="button"
+        class="entry"
+        [attr.aria-expanded]="open()"
+        [title]="open() ? 'Verkleinern' : 'Warteschlange und vermerkte Alben öffnen'"
+        (click)="open.set(!open())"
+      >
+        @if (current(); as item) {
+          @if (item.album.cover) {
+            <img [src]="item.album.cover" alt="" />
+          } @else {
+            <span class="no-cover"></span>
+          }
+          <span class="text">
+            <span class="title">{{ item.album.title }}</span>
+            <span class="detail">{{ currentDetail() }}</span>
+          </span>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+          <span class="number" title="In der Warteschlange">{{ count() }}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3-5 3z" /></svg>
+          <span class="number" title="Vermerkt">{{ library.saved().length }}</span>
+        }
+      </button>
+      @if (current() && player.canPause()) {
+        @let paused = player.playback() === 'paused';
+        <button
+          type="button"
+          class="icon next"
+          (click)="player.togglePause()"
+          [attr.aria-label]="paused ? 'Weiterspielen' : 'Pause'"
+          [title]="paused ? 'Weiterspielen' : 'Pause'"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="solid" [attr.d]="paused ? 'M8 5v14l11-7z' : 'M7 5h3v14H7zM14 5h3v14h-3z'" />
+          </svg>
+        </button>
+      }
+      @if (player.starting()) {
+        <span class="busy" role="status" aria-label="Lädt"></span>
+      } @else if (current() || count()) {
+        <button
+          type="button"
+          class="icon next"
+          [class.call]="player.manual()"
+          (click)="player.next()"
+          [attr.aria-label]="current() ? 'Nächstes' : 'Warteschlange abspielen'"
+          [title]="current() ? 'Nächstes' : 'Warteschlange abspielen'"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            @if (current()) {
+              <path class="solid" d="M6 5v14l10-7z" />
+              <path d="M19 5v14" />
+            } @else {
+              <path class="solid" d="M8 5v14l11-7z" />
+            }
+          </svg>
+        </button>
+      }
+      @if (current()) {
+        <button
+          type="button"
+          class="icon next"
+          (click)="player.stop()"
+          aria-label="Beenden"
+          title="Beenden (bleibt vorn in der Warteschlange)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      }
+    </div>
+
+    @if (open()) {
+      <header class="head">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'queue'" (click)="tab.set('queue')">
+            Warteschlange <span class="number">{{ count() }}</span>
+          </button>
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'saved'" (click)="tab.set('saved')">
+            Vermerkt <span class="number">{{ library.saved().length }}</span>
+          </button>
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'played'" (click)="tab.set('played')">
+            Gespielt <span class="number">{{ library.played().length }}</span>
+          </button>
+        </div>
+        <button type="button" class="icon" (click)="close()" aria-label="Verkleinern" title="Verkleinern (Esc)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+      </header>
+
+      @if (tab() === 'queue') {
+        <div class="tools">
+          <div class="switch" role="group" aria-label="Ansicht">
+            <button type="button" [attr.aria-pressed]="library.byAlbum()" (click)="library.setByAlbum(true)">
+              Alben
+            </button>
+            <button type="button" [attr.aria-pressed]="!library.byAlbum()" (click)="library.setByAlbum(false)">
+              Einzelne Videos
+            </button>
+          </div>
+          @if (count()) {
+            <button type="button" class="link-btn control-link" (click)="library.clear()">leeren</button>
+          }
+        </div>
+        <ol class="list">
+          @for (row of rows(); track row.ids[0]; let first = $first, last = $last) {
+            <li class="row">
+              <button type="button" class="entry" (click)="play(row)" [title]="'Ab hier abspielen: ' + row.title">
+                @if (row.album.cover) {
+                  <img [src]="row.album.cover" alt="" loading="lazy" />
+                } @else {
+                  <span class="no-cover"></span>
+                }
+                <span class="text">
+                  <span class="title">{{ row.title }}</span>
+                  <span class="detail">{{ row.detail }}</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                class="icon"
+                [disabled]="first"
+                (click)="library.move(row.ids, -1)"
+                aria-label="Nach oben"
+                title="Nach oben"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+              </button>
+              <button
+                type="button"
+                class="icon"
+                [disabled]="last"
+                (click)="library.move(row.ids, 1)"
+                aria-label="Nach unten"
+                title="Nach unten"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+              </button>
+              <button
+                type="button"
+                class="icon remove"
+                (click)="library.remove(row.ids)"
+                aria-label="Entfernen"
+                title="Entfernen"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </li>
+          } @empty {
+            <li class="empty">Nichts in der Warteschlange.</li>
+          }
+        </ol>
+      } @else {
+        @if (tab() === 'played' && library.played().length) {
+          <div class="tools end">
+            <button type="button" class="link-btn control-link" (click)="library.clearPlayed()">leeren</button>
+          </div>
+        }
+        <ul class="list">
+          @for (row of albums(); track row.album.key) {
+            @let album = row.album;
+            @let queued = library.isQueued(album.key);
+            <li class="row">
+              <div class="entry">
+                @if (album.cover) {
+                  <img [src]="album.cover" alt="" loading="lazy" />
+                } @else {
+                  <span class="no-cover"></span>
+                }
+                <span class="text">
+                  <span class="title" [title]="album.title">{{ album.title }}</span>
+                  <span class="detail">{{ row.detail }}</span>
+                </span>
+              </div>
+              <button
+                type="button"
+                class="icon"
+                [disabled]="queued"
+                (click)="player.enqueue(album)"
+                aria-label="In die Warteschlange"
+                [title]="queued ? 'Schon in der Warteschlange' : 'In die Warteschlange'"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h8M4 18h8M18 12v8M14 16h8" /></svg>
+              </button>
+              <button
+                type="button"
+                class="icon remove"
+                (click)="drop(album)"
+                [attr.aria-label]="tab() === 'played' ? 'Entfernen' : 'Nicht mehr vermerken'"
+                [title]="tab() === 'played' ? 'Entfernen' : 'Nicht mehr vermerken'"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </li>
+          } @empty {
+            <li class="empty">
+              {{ tab() === 'played' ? 'Noch nichts gespielt.' : 'Noch keine Alben vermerkt.' }}
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+}

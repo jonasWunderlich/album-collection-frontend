@@ -1,0 +1,63 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--color-control);
+  color: var(--color-white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.25s;
+
+  &.on {
+    background: var(--color-highlight);
+    color: var(--text-color-dark);
+  }
+
+  &:hover {
+    background: var(--color-hover);
+    color: var(--color-white);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text-color-dark);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .solid {
+    fill: currentColor;
+  }
+}
+
+:host(.compact) {
+  flex-wrap: nowrap;
+  gap: 6px;
+
+  .action {
+    justify-content: center;
+    width: 36px;
+    padding: 0;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  }
+}

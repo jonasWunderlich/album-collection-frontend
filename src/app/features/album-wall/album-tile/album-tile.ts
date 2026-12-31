@@ -1,8 +1,18 @@
-import { Component, computed, DestroyRef, inject, input, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { Album } from '../../../api';
 import { AlbumDetailLoader, PREFETCH_DELAY_MS } from '../../../shared/album-detail-query';
 import { ratingLabel } from '../../../shared/rating-label';
 import { thumbHashPreview } from '../../../shared/thumbhash';
+import { AlbumActions } from '../../queue/album-actions/album-actions';
+import { AlbumLibrary } from '../../queue/album-library';
 import { AlbumTileCover } from '../album-tile-cover/album-tile-cover';
 import { AlbumTileOverlay } from '../album-tile-overlay/album-tile-overlay';
 
@@ -10,7 +20,7 @@ import { AlbumTileOverlay } from '../album-tile-overlay/album-tile-overlay';
   selector: 'app-album-tile',
   templateUrl: './album-tile.html',
   styleUrl: './album-tile.scss',
-  imports: [AlbumTileCover, AlbumTileOverlay],
+  imports: [AlbumActions, AlbumTileCover, AlbumTileOverlay],
   host: {
     '[class.details-open]': 'detailsOpen()',
     '[style.background-color]': 'preview()?.color ?? null',
@@ -20,6 +30,7 @@ import { AlbumTileOverlay } from '../album-tile-overlay/album-tile-overlay';
 export class AlbumTile {
   private readonly detailLoader = inject(AlbumDetailLoader);
   private prefetchTimer?: ReturnType<typeof setTimeout>;
+  private readonly library = inject(AlbumLibrary);
   readonly album = input.required<Album>();
   readonly lowPriority = input(true);
   readonly showInfos = input(true);
@@ -37,10 +48,13 @@ export class AlbumTile {
     this.album().urlCover ? thumbHashPreview(this.album()) : undefined,
   );
   protected readonly ratingLabel = ratingLabel;
+  /** The mouse is on the tile: the buttons for queue and saving show (only built then). */
+  protected readonly hovered = signal(false);
+  protected readonly saved = computed(() => this.library.isSaved(this.album().key));
 
   /** A click on the tile (not on a link inside) opens or closes the album details. */
   onClick(event: MouseEvent): void {
-    if ((event.target as HTMLElement).closest('a')) return;
+    if ((event.target as HTMLElement).closest('a, button')) return;
     this.toggleAlbumDetails.emit();
   }
 
@@ -54,6 +68,7 @@ export class AlbumTile {
    */
   onPointerEnter(event: PointerEvent): void {
     if (event.pointerType !== 'mouse') return;
+    this.hovered.set(true);
     clearTimeout(this.prefetchTimer);
     const key = this.album().key;
     this.prefetchTimer = setTimeout(
@@ -63,6 +78,7 @@ export class AlbumTile {
   }
 
   onPointerLeave(): void {
+    this.hovered.set(false);
     clearTimeout(this.prefetchTimer);
   }
 }

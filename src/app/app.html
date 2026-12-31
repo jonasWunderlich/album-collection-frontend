@@ -3,4 +3,8 @@
   <app-album-wall />
   <app-player-host />
   <app-bandcamp-bar />
+  <!-- In its own chunk: the album wall doesn't wait for it -->
+  @defer (on immediate) {
+    <app-queue-panel />
+  }
 }

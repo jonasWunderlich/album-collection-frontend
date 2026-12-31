@@ -4,10 +4,11 @@ import { PasswordDialog } from './features/password/password-dialog/password-dia
 import { PasswordService } from './features/password/password.service';
 import { BandcampBar } from './features/player/bandcamp-bar/bandcamp-bar';
 import { PlayerHost } from './features/player/player-host/player-host';
+import { QueuePanel } from './features/queue/queue-panel/queue-panel';
 
 @Component({
   selector: 'app-root',
-  imports: [AlbumWall, BandcampBar, PasswordDialog, PlayerHost],
+  imports: [AlbumWall, BandcampBar, PasswordDialog, PlayerHost, QueuePanel],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
