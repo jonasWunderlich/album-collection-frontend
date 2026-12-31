@@ -13,7 +13,9 @@
   <app-album-tile-cover [album]="album" [lowPriority]="lowPriority()" />
 
   @if (hovered() && album.key) {
-    <app-album-actions class="actions" [album]="album" compact />
+    @defer (on immediate) {
+      <app-album-actions class="actions" [album]="album" compact />
+    }
   } @else if (saved()) {
     <div class="saved-mark" title="Vermerkt"></div>
   }
